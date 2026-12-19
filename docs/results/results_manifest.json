@@ -38,7 +38,7 @@
     "benchmark": true,
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
-    "sha256": "c786fb4d1cadc31463829487481e7dc3b839e3de39c7099334a4b11e397be3f1"
+    "sha256": "cea89581448ed993988a1df31a3db601012e73d56fa7cc05f79dbf279b4c567b"
   },
   "docs/results/fabric-E1-seed0-benchmark/curves.png": {
     "command": "python -m ml.training.train_fabric --benchmark",
@@ -60,7 +60,7 @@
     "benchmark": true,
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
-    "sha256": "fc205cc5a985c46171364c4fc8b43fb0369c00bb6482fe55adedc3152d673670"
+    "sha256": "50fc0658e79dc9b82043950d4d7d52facb9c25c003b7cace81d340a6628b0752"
   },
   "docs/results/fabric-E1-seed0-benchmark/run.json": {
     "command": "python -m ml.training.train_fabric --benchmark",
@@ -71,6 +71,6 @@
     "benchmark": true,
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
-    "sha256": "3a9bdbb0f43eb5a786a634f3881359003f960671b19603c0b2c15af06ef40008"
+    "sha256": "b9400956e11f11da1da3904671f9dd13323a56ff804a698fbd964a4f513b48bf"
   }
 }

@@ -38,3 +38,9 @@ Completed `fabric-E1-seed0-benchmark` in 183.5 s. Validation mAP50-95 0.00699, m
 `python -m ml.training.train_fabric --benchmark (budget review)` at `739834c34c63b0182fc6a3e7d5e5975c2258577e`
 
 One cold epoch including model startup, disk cache and final validation took 183.5 s. A naive 150-fold projection is 7.64 h, overestimating recurring costs. Batch 4 used 1.34 GiB in the training log. With 4 GiB shared with the display, use batch 8 at side 640 and a smaller batch at side 960 to leave room for validation. The benchmark is excluded from selection.
+
+## 2026-12-19T20:06:31.523434+00:00
+
+`python -m ml.training.train_fabric --experiment E1 --batch 8` at `d85871c583cbde17570b43fd7eec093bbb1241ba`
+
+Starting `fabric-E1-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 0, epochs 150, batch 8, side 640, workers 2.
