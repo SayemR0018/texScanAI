@@ -76,7 +76,7 @@ def validate(benchmark):
         graph,
         names,
         FABRIC / "BDFD9_v3/valid/images",
-        RUNS / run["run_id"] / "validation_predictions",
+        RUNS / run["run_id"] / "validation_predictions" / sha(graph)[:16],
     )
     assert len(records) == audit["split"]["valid"]
     all_classes, per_class = rankings(records, len(names))

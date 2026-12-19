@@ -49,7 +49,17 @@ def export_candidate(run):
             max_det=config["max_det"],
         )
     )
-    onnx.checker.check_model(str(graph))
+    # Avoid publishing the training machine's absolute path or changing the
+    # graph hash just because a second export occurred at a different time.
+    artifact = onnx.load(str(graph))
+    props = {item.key: item.value for item in artifact.metadata_props}
+    props.pop("date", None)
+    props["description"] = "Ultralytics YOLO26 / BDFD9 v3 fabric surface detection"
+    props["training_started_utc"] = run["utc"]
+    props["checkpoint_sha256"] = run["checkpoint_sha256"]
+    onnx.helper.set_model_props(artifact, props)
+    onnx.checker.check_model(artifact)
+    onnx.save(artifact, str(graph))
     return graph, side, names, parameters
 
 
@@ -92,9 +102,22 @@ def profile(run, count=100):
 
 def compare():
     run = provenance("python -m ml.training.compare_fabric")
-    candidates = [read(RESULTS / f"fabric-{exp}-seed0/run.json") for exp in EXPERIMENTS]
-    profiles = [profile(c) for c in candidates]
+    candidates = read(RESULTS / "fabric_selection.json")["candidates"]
+    if {r["experiment"] for r in candidates} != set(EXPERIMENTS):
+        raise ValueError("Incomplete candidate set")
     report = RESULTS / "fabric_comparison.json"
+    if report.exists():
+        saved = {p["run_id"]: p for p in read(report)["candidates"]}
+        for candidate in candidates:
+            graph = checkpoint(candidate).with_suffix(".onnx")
+            if (
+                not graph.exists()
+                or sha(graph) != saved[candidate["run_id"]]["onnx_sha256"]
+            ):
+                raise ValueError(f"Missing or changed profiled graph: {graph}")
+        print("Existing profile and graph digests verified.")
+        return
+    profiles = [profile(c) for c in candidates]
     table = report.with_suffix(".csv")
     save(
         report,
