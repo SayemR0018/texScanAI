@@ -50,7 +50,8 @@ def weights(variant):
 
 def curves(df, output):
     fig, axes = plt.subplots(2, 2, figsize=(11, 7), layout="constrained")
-    for ax, key in zip(axes.flat, ("box_loss", "cls_loss", "dfl_loss", "mAP")):
+    regression = "dfl_loss" if "train/dfl_loss" in df else "l1_loss"
+    for ax, key in zip(axes.flat, ("box_loss", "cls_loss", regression, "mAP")):
         cols = [c for c in df if key in c]
         for c in cols:
             ax.plot(df["epoch"], df[c], label=c, marker="." if len(df) < 3 else None)
