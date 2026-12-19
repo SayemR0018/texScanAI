@@ -20,6 +20,7 @@ bash scripts/train_all.sh
 python -m ml.training.train_fabric --freeze
 python -m ml.training.compare_fabric
 python -m ml.training.validate_fabric
+python -m ml.training.resolution_probe
 python -m ml.training.repeat_fabric
 ```
 
@@ -39,6 +40,13 @@ maximum detection count. Measure CPU session execution only after warmup,
 excluding file I/O, preprocessing and JSON serialization. Benchmark on the
 same seeded subset of validation frames for every candidate. Parameter counts
 describe the unfused training architecture; graph size describes inference.
+
+As a secondary validation-only check after selection, compare detection recall
+by normalized ground-truth area and by class at a common confidence of 0.25
+and IoU of 0.50. Compare the two small-model input resolutions directly.
+Knot and Yarn Dust are classes, not synonyms for tiny area: report both
+breakdowns. The common cutoff may favor better-calibrated models; it is not
+the optimized deployment cutoff. Do not change the winner based on this probe.
 
 ## Augmentation
 
