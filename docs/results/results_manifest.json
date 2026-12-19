@@ -106,5 +106,49 @@
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "sha256": "fbc3afab021c512cd730612212104e3ea6f3624655a1aefedc86eb6073035f85"
+  },
+  "docs/results/fabric-E2-seed0/args.yaml": {
+    "command": "python -m ml.training.train_fabric --experiment E2 --batch 8",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:13.621347+00:00",
+    "seed": 0,
+    "experiment": "E2",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "sha256": "f2cb3c045b20bdc8bf0686ee37d3debd549f8ef6275df105087f8997e3cd9821"
+  },
+  "docs/results/fabric-E2-seed0/curves.png": {
+    "command": "python -m ml.training.train_fabric --experiment E2 --batch 8",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:13.621347+00:00",
+    "seed": 0,
+    "experiment": "E2",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "sha256": "fa60bffde8197f3c08f2319737afc84ccf60c1198d5fd393829412042434c10b"
+  },
+  "docs/results/fabric-E2-seed0/results.csv": {
+    "command": "python -m ml.training.train_fabric --experiment E2 --batch 8",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:13.621347+00:00",
+    "seed": 0,
+    "experiment": "E2",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "sha256": "a11315fcc389127f8c7c6140bb4544be5e247e7b71f6251a11931e29aae83570"
+  },
+  "docs/results/fabric-E2-seed0/run.json": {
+    "command": "python -m ml.training.train_fabric --experiment E2 --batch 8",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:13.621347+00:00",
+    "seed": 0,
+    "experiment": "E2",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "sha256": "d8557d1ac90970136b0fdf5af381f8d085a7a8797ae8439e722cf7d721f2216b"
   }
 }

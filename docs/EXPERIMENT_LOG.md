@@ -62,3 +62,15 @@ Completed `fabric-E1-seed0` in 5015.6 s. Validation mAP50-95 0.45875, mAP50 0.84
 `python -m ml.training.train_fabric --experiment E2 --batch 8` at `510972b4dc38251f0a66c85bc448468ba8d0774b`
 
 Starting `fabric-E2-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26n.pt`. Seed 0, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-19T21:30:13.621347+00:00
+
+`python -m ml.training.train_fabric --experiment E2 --batch 8` at `510972b4dc38251f0a66c85bc448468ba8d0774b`
+
+Completed `fabric-E2-seed0` in 4052.5 s. Validation mAP50-95 0.45375, mAP50 0.84301. [Full configuration](results/fabric-E2-seed0/args.yaml).
+
+## 2026-12-19T22:37:55.970354+00:00
+
+`python -m ml.training.train_fabric --experiment E3 --batch 3` at `1f5f59480029c9f3f4df6a4ec56cd4d61b65087d`
+
+Starting `fabric-E3-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 0, epochs 150, batch 3, side 960, workers 2.
