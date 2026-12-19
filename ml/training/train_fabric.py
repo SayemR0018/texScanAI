@@ -173,21 +173,53 @@ def freeze():
     target = RESULTS / "fabric_selection.json"
     if target.exists():
         raise FileExistsError(target)
-    candidates = [read(p) for p in RESULTS.glob("fabric-*/run.json")]
-    candidates = [c for c in candidates if not c["benchmark"] and c["seed"] == 0]
+    missing = [
+        exp
+        for exp in EXPERIMENTS
+        if not (RESULTS / f"fabric-{exp}-seed0/run.json").is_file()
+    ]
+    if missing:
+        raise SystemExit(f"Cannot freeze: waiting for {', '.join(missing)}")
+    candidates = []
+    for exp, (variant, size) in EXPERIMENTS.items():
+        name = f"fabric-{exp}-seed0"
+        directory = RESULTS / name
+        run = read(directory / "run.json")
+        args = yaml.safe_load((directory / "args.yaml").read_text())
+        if (
+            run["run_id"] != name
+            or run["seed"] != 0
+            or run["benchmark"]
+            or run["experiment"] != exp
+            or args["imgsz"] != size
+            or not args["model"].endswith(f"yolo26{variant}.pt")
+            or args["split"] != "val"
+            or args["nms"] is not False
+            or not args["deterministic"]
+            or args["seed"] != 0
+            or sha(RUNS / name / "weights/best.pt") != run["checkpoint_sha256"]
+        ):
+            raise ValueError(f"Invalid selection candidate: {name}")
+        history = pd.read_csv(directory / "results.csv", skipinitialspace=True)
+        best = history.sort_values([AP, AP50], ascending=False).iloc[0]
+        if (run["val_map"], run["val_map50"]) != (best[AP], best[AP50]):
+            raise ValueError(f"Validation scores do not match {name} history")
+        curves(history, directory / "curves.png")
+        candidates.append(run)
     winner = max(candidates, key=lambda c: (c["val_map"], c["val_map50"]))
     run = provenance("python -m ml.training.train_fabric --freeze")
-    config = yaml.safe_load((RESULTS / winner["run_id"] / "args.yaml").read_text())
-    assert not config["nms"] and config["split"] == "val"
     save(target, {**run, "selected": winner, "candidates": candidates})
     plot = RESULTS / "fabric_training_curves.png"
     shutil.copyfile(RESULTS / winner["run_id"] / "curves.png", plot)
-    register(run, [target, plot])
+    register(
+        run, [target, plot, *(RESULTS / c["run_id"] / "curves.png" for c in candidates)]
+    )
     log(
         run,
         f"Frozen before test: `{winner['run_id']}` by validation mAP50-95 then mAP50, seed zero. "
         f"Checkpoint SHA-256 `{winner['checkpoint_sha256']}`.",
     )
+    print("Selected:", winner["run_id"], winner["val_map"], winner["val_map50"])
 
 
 if __name__ == "__main__":
