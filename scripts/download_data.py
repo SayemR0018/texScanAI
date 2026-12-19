@@ -136,23 +136,30 @@ def acquire(name, source, workers):
     RAW.mkdir(parents=True, exist_ok=True)
     path = source.resolve() if source else fetch(name, workers)
     info = {"record": RECORDS[name], "archive_sha256": digest(path)}
+    dest = DATA / name
+    marker = dest / ".source.json"
+    if marker.exists():
+        previous = json.loads(marker.read_text())
+        if previous["archive_sha256"] == info["archive_sha256"] or (
+            name == "bdfd9"
+            and previous.get("file_sha256") == info["archive_sha256"] == BDFD_HASH
+        ):
+            print("Already extracted:", previous)
+            return
+        raise ValueError("Different source already extracted")
     if name == "bdfd9":
         if info["archive_sha256"] != BDFD_HASH:
             with ZipFile(path) as outer:
                 (inner,) = [f for f in outer.namelist() if f.endswith("BDFD9_v3.zip")]
-                path = RAW / "BDFD9_v3.zip"
+                path = RAW / "BDFD9_v3.inner.zip"
+                if source and path == source.resolve():
+                    raise ValueError("Use a different filename for the outer archive")
                 with outer.open(inner) as f, path.open("wb") as out:
                     shutil.copyfileobj(f, out)
         if digest(path) != BDFD_HASH:
             raise ValueError("BDFD9 v3 SHA-256 mismatch")
         info["file_sha256"] = BDFD_HASH
     print(info)
-    dest = DATA / name
-    marker = dest / ".source.json"
-    if marker.exists():
-        if json.loads(marker.read_text())["archive_sha256"] != info["archive_sha256"]:
-            raise ValueError("Different source already extracted")
-        return
     with ZipFile(path) as z:
         for item in z.infolist():
             if item.is_dir() or item.filename.startswith("__MACOSX/"):

@@ -26,6 +26,10 @@ from ml.common import (
 )
 
 EXPERIMENTS = {"E1": ("s", 640), "E2": ("n", 640), "E3": ("s", 960)}
+COCO_WEIGHTS = {
+    "n": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "s": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+}
 AP = "metrics/mAP50-95(B)"
 AP50 = "metrics/mAP50(B)"
 
@@ -33,6 +37,7 @@ AP50 = "metrics/mAP50(B)"
 def weights(variant):
     path = CHECKPOINTS / f"yolo26{variant}.pt"
     if not path.exists():
+        partial = path.with_suffix(".part")
         subprocess.run(
             [
                 "curl",
@@ -40,11 +45,16 @@ def weights(variant):
                 "--retry",
                 "3",
                 "-o",
-                str(path),
+                str(partial),
                 f"https://github.com/ultralytics/assets/releases/download/v8.4.0/{path.name}",
             ],
             check=True,
         )
+        if sha(partial) != COCO_WEIGHTS[variant]:
+            raise ValueError(f"Unexpected release asset: {path.name}")
+        partial.replace(path)
+    if sha(path) != COCO_WEIGHTS[variant]:
+        raise ValueError(f"Unexpected COCO checkpoint: {path.name}")
     return path
 
 

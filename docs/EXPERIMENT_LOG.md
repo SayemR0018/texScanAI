@@ -44,3 +44,9 @@ One cold epoch including model startup, disk cache and final validation took 183
 `python -m ml.training.train_fabric --experiment E1 --batch 8` at `d85871c583cbde17570b43fd7eec093bbb1241ba`
 
 Starting `fabric-E1-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 0, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-19T20:35:46.164814+00:00
+
+`python -m backend.tests.test_fabric_parity` at `ce602c90ae791e7b052e5060d91caa38c90f4e84`
+
+Engineering check on the one-epoch benchmark only. Fabric: 30 valid images, 161 matched detections. This does not establish parity for the final checkpoint.
