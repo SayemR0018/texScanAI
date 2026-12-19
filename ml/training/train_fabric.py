@@ -1,0 +1,203 @@
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import torch
+import yaml
+from ultralytics import YOLO
+
+from ml.common import (
+    CHECKPOINTS,
+    FABRIC,
+    RESULTS,
+    RUNS,
+    log,
+    provenance,
+    read,
+    register,
+    save,
+    sha,
+)
+
+EXPERIMENTS = {"E1": ("s", 640), "E2": ("n", 640), "E3": ("s", 960)}
+AP = "metrics/mAP50-95(B)"
+AP50 = "metrics/mAP50(B)"
+
+
+def weights(variant):
+    path = CHECKPOINTS / f"yolo26{variant}.pt"
+    if not path.exists():
+        subprocess.run(
+            [
+                "curl",
+                "-fsSL",
+                "--retry",
+                "3",
+                "-o",
+                str(path),
+                f"https://github.com/ultralytics/assets/releases/download/v8.4.0/{path.name}",
+            ],
+            check=True,
+        )
+    return path
+
+
+def curves(df, output):
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7), layout="constrained")
+    for ax, key in zip(axes.flat, ("box_loss", "cls_loss", "dfl_loss", "mAP")):
+        cols = [c for c in df if key in c]
+        for c in cols:
+            ax.plot(df["epoch"], df[c], label=c, marker="." if len(df) < 3 else None)
+        if cols:
+            ax.legend()
+            ax.set_xlabel("Epoch")
+        else:
+            ax.set_visible(False)
+    fig.savefig(output)
+    plt.close(fig)
+
+
+def archive(directory, run, seconds):
+    name = directory.name
+    dest = RESULTS / name
+    dest.mkdir(exist_ok=True)
+    for file in ("args.yaml", "results.csv"):
+        shutil.copyfile(directory / file, dest / file)
+    df = pd.read_csv(dest / "results.csv", skipinitialspace=True)
+    best = df.sort_values([AP, AP50], ascending=False).iloc[0]
+    checkpoint = directory / "weights/best.pt"
+    summary = dict(
+        run,
+        run_id=name,
+        wall_s=seconds,
+        epochs=len(df),
+        best_epoch=int(best.epoch),
+        val_map=float(best[AP]),
+        val_map50=float(best[AP50]),
+        checkpoint_sha256=sha(checkpoint),
+        checkpoint_bytes=checkpoint.stat().st_size,
+    )
+    save(dest / "run.json", summary)
+    curves(df, dest / "curves.png")
+    register(run, list(dest.iterdir()))
+    log(
+        run,
+        f"Completed `{name}` in {seconds:.1f} s. Validation mAP50-95 {best[AP]:.5f}, "
+        f"mAP50 {best[AP50]:.5f}. [Full configuration](results/{name}/args.yaml).",
+    )
+    print(json.dumps(summary), flush=True)
+
+
+def train(args):
+    audit = read(RESULTS / "fabric_audit.json")
+    assert audit["source"] == read(FABRIC / ".source.json")
+    assert not (audit["cross_split_groups"] or audit["cross_split_sha256"])
+    variant, size = EXPERIMENTS[args.experiment]
+    name = (
+        f"fabric-{args.experiment}-seed{args.seed}"
+        + ("-benchmark" if args.benchmark else "")
+        + args.suffix
+    )
+    directory = RUNS / name
+    if directory.exists():
+        raise FileExistsError(f"{name} exists; use a new --suffix")
+    cuda = torch.cuda.is_available()
+    epochs = 1 if args.benchmark else args.epochs
+    pretrained = weights(variant)
+    run = provenance("python -m ml.training.train_fabric " + " ".join(sys.argv[1:]))
+    run.update(
+        seed=args.seed,
+        experiment=args.experiment,
+        benchmark=args.benchmark,
+        gpu=torch.cuda.get_device_name(0) if cuda else "CPU",
+        pretrained_sha256=sha(pretrained),
+    )
+    config = dict(
+        data=str(FABRIC / "data.yaml"),
+        project=str(RUNS),
+        name=name,
+        device=0 if cuda else "cpu",
+        imgsz=size,
+        batch=args.batch,
+        workers=args.workers,
+        cache="disk",
+        epochs=epochs,
+        patience=30,
+        seed=args.seed,
+        deterministic=True,
+        nms=False,
+        max_det=300,
+        amp=cuda,
+        plots=False,
+        degrees=0.0,
+        flipud=0.5,
+        fliplr=0.5,
+        mosaic=1.0,
+        close_mosaic=min(10, epochs - 1),
+        hsv_h=0.01,
+        hsv_s=0.3,
+        hsv_v=0.25,
+        scale=0.5,
+        translate=0.1,
+        shear=0.0,
+        perspective=0.0,
+    )
+    log(
+        run,
+        f"Starting `{name}` on {run['gpu']} from `{pretrained.name}`. "
+        f"Seed {args.seed}, epochs {epochs}, batch {args.batch}, side {size}, workers {args.workers}.",
+    )
+    start = time.perf_counter()
+    try:
+        model = YOLO(str(pretrained))
+        assert model.model.yaml["end2end"]
+        model.train(**config)
+        assert Path(model.trainer.save_dir).resolve() == directory
+        archive(directory, run, time.perf_counter() - start)
+    except Exception as exc:
+        log(
+            run,
+            f"`{name}` interrupted after {time.perf_counter() - start:.1f} s: {type(exc).__name__}.",
+        )
+        raise
+
+
+def freeze():
+    target = RESULTS / "fabric_selection.json"
+    if target.exists():
+        raise FileExistsError(target)
+    candidates = [read(p) for p in RESULTS.glob("fabric-*/run.json")]
+    candidates = [c for c in candidates if not c["benchmark"] and c["seed"] == 0]
+    winner = max(candidates, key=lambda c: (c["val_map"], c["val_map50"]))
+    run = provenance("python -m ml.training.train_fabric --freeze")
+    config = yaml.safe_load((RESULTS / winner["run_id"] / "args.yaml").read_text())
+    assert not config["nms"] and config["split"] == "val"
+    save(target, {**run, "selected": winner, "candidates": candidates})
+    plot = RESULTS / "fabric_training_curves.png"
+    shutil.copyfile(RESULTS / winner["run_id"] / "curves.png", plot)
+    register(run, [target, plot])
+    log(
+        run,
+        f"Frozen before test: `{winner['run_id']}` by validation mAP50-95 then mAP50, seed zero. "
+        f"Checkpoint SHA-256 `{winner['checkpoint_sha256']}`.",
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--experiment", choices=EXPERIMENTS, default="E1")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--epochs", type=int, default=150)
+    parser.add_argument("--batch", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--suffix", default="")
+    parser.add_argument("--freeze", action="store_true")
+    opts = parser.parse_args()
+    freeze() if opts.freeze else train(opts)
