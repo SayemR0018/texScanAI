@@ -9,6 +9,7 @@ from PIL import Image
 from ml.audit_fabric import read_boxes
 from ml.common import FABRIC, RESULTS, RUNS, log, provenance, read, register, save, sha
 from ml.evaluation.detection import choose_threshold, rankings
+from ml.evaluation.prediction_cache import predict_once
 from ml.inference.fabric import boxes_from_rows, cpu_session, letterbox, timed_forward
 from ml.training.compare_fabric import checkpoint
 
@@ -27,24 +28,35 @@ def ground_truth(path, nc):
     ]
 
 
-def validation_records(graph: Path, names):
+def detector_records(graph: Path, names, images, cache):
     session = cpu_session(graph)
     side = session.get_inputs()[0].shape[-1]
-    images = FABRIC / "BDFD9_v3/valid/images"
-    records = []
-    for path in sorted(images.iterdir()):
-        if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
-            continue
+    paths = sorted(
+        p
+        for p in images.iterdir()
+        if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+    )
+
+    def infer(path):
         with Image.open(path) as im:
             batch, transform = letterbox(im, side)
-        rows, _ = timed_forward(session, batch)
-        records.append(
-            {
-                "filename": path.name,
-                "targets": ground_truth(path, len(names)),
-                "detections": boxes_from_rows(rows, transform, names, AP_FLOOR),
-            }
-        )
+        rows, latency = timed_forward(session, batch)
+        return {
+            "inference_ms": latency,
+            "detections": boxes_from_rows(rows, transform, names, AP_FLOOR),
+        }
+
+    identity = {
+        "onnx_sha256": sha(graph),
+        "side": side,
+        "names": names,
+        "split": images.parent.name,
+        "ap_floor": AP_FLOOR,
+        "preprocessing": sha(Path(__file__).parents[1] / "inference/fabric.py"),
+    }
+    records = predict_once(cache, identity, paths, infer)
+    for record, path in zip(records, paths, strict=True):
+        record["targets"] = ground_truth(path, len(names))
     return records
 
 
@@ -60,7 +72,12 @@ def validate(benchmark):
         profiles = read(RESULTS / "fabric_comparison.json")["candidates"]
         (profile,) = [p for p in profiles if p["run_id"] == run["run_id"]]
         assert sha(graph) == profile["onnx_sha256"]
-    records = validation_records(graph, names)
+    records = detector_records(
+        graph,
+        names,
+        FABRIC / "BDFD9_v3/valid/images",
+        RUNS / run["run_id"] / "validation_predictions",
+    )
     assert len(records) == audit["split"]["valid"]
     all_classes, per_class = rankings(records, len(names))
     decision = choose_threshold(all_classes)
