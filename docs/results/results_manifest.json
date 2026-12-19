@@ -1,0 +1,32 @@
+{
+  "docs/results/fabric_labels.png": {
+    "command": "python -m ml.audit_fabric",
+    "commit": "a5f997be528fb29d20006a954313dd359f3ce977",
+    "utc": "2026-12-19T19:59:48.881024+00:00",
+    "sha256": "41192bb3f13229e4a13533cacd3a8df4a3f6776405d6473bdeee223696c8a81e"
+  },
+  "docs/results/fabric_distributions.png": {
+    "command": "python -m ml.audit_fabric",
+    "commit": "a5f997be528fb29d20006a954313dd359f3ce977",
+    "utc": "2026-12-19T19:59:48.881024+00:00",
+    "sha256": "586729d537ce75dd654765424551dcb1f5a463b1d6493c5e03cd1c1900378e6b"
+  },
+  "docs/results/fabric_audit.json": {
+    "command": "python -m ml.audit_fabric",
+    "commit": "a5f997be528fb29d20006a954313dd359f3ce977",
+    "utc": "2026-12-19T19:59:48.881024+00:00",
+    "sha256": "51712440cb980b83512e80701741e7f43b236f8ecffe04c368d80de8db84e375"
+  },
+  "docs/DATA_AUDIT.md": {
+    "command": "python -m ml.audit_fabric",
+    "commit": "a5f997be528fb29d20006a954313dd359f3ce977",
+    "utc": "2026-12-19T19:59:48.881024+00:00",
+    "sha256": "31aee96ba29808062e84dd057bfd033ee9ecff093c3921d1d0679afdcbfa7a74"
+  },
+  "notebooks/01_data_audit.ipynb": {
+    "command": "python -m scripts.notebooks audit",
+    "commit": "a5f997be528fb29d20006a954313dd359f3ce977",
+    "utc": "2026-12-19T20:01:42.249925+00:00",
+    "sha256": "7c795c99c9124d4304f72b60ade929fc221da3f71caf2c97bd834310af6b4d54"
+  }
+}
