@@ -50,3 +50,15 @@ Starting `fabric-E1-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.p
 `python -m backend.tests.test_fabric_parity` at `ce602c90ae791e7b052e5060d91caa38c90f4e84`
 
 Engineering check on the one-epoch benchmark only. Fabric: 30 valid images, 161 matched detections. This does not establish parity for the final checkpoint.
+
+## 2026-12-19T20:06:31.523434+00:00
+
+`python -m ml.training.train_fabric --experiment E1 --batch 8` at `d85871c583cbde17570b43fd7eec093bbb1241ba`
+
+Completed `fabric-E1-seed0` in 5015.6 s. Validation mAP50-95 0.45875, mAP50 0.84843. [Full configuration](results/fabric-E1-seed0/args.yaml).
+
+## 2026-12-19T21:30:13.621347+00:00
+
+`python -m ml.training.train_fabric --experiment E2 --batch 8` at `510972b4dc38251f0a66c85bc448468ba8d0774b`
+
+Starting `fabric-E2-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26n.pt`. Seed 0, epochs 150, batch 8, side 640, workers 2.

@@ -41,15 +41,10 @@
     "sha256": "cea89581448ed993988a1df31a3db601012e73d56fa7cc05f79dbf279b4c567b"
   },
   "docs/results/fabric-E1-seed0-benchmark/curves.png": {
-    "command": "python -m ml.training.train_fabric --benchmark",
-    "commit": "739834c34c63b0182fc6a3e7d5e5975c2258577e",
-    "utc": "2026-12-19T20:03:10.036421+00:00",
-    "seed": 0,
-    "experiment": "E1",
-    "benchmark": true,
-    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
-    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
-    "sha256": "e850f684fff04e97b1955475a2a4271efaedcbf20ff318d8f01b8c170f847d27"
+    "command": "python -c \"from ml.training.train_fabric import curves;import pandas as pd;curves(pd.read_csv('docs/results/fabric-E1-seed0-benchmark/results.csv'),'docs/results/fabric-E1-seed0-benchmark/curves.png')\"",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:33.646184+00:00",
+    "sha256": "2a15a8afbe060dc56ca6f38070a27e1823e0af7bca9ad0927ec4b297b16c2850"
   },
   "docs/results/fabric-E1-seed0-benchmark/results.csv": {
     "command": "python -m ml.training.train_fabric --benchmark",
@@ -72,5 +67,44 @@
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "sha256": "b9400956e11f11da1da3904671f9dd13323a56ff804a698fbd964a4f513b48bf"
+  },
+  "docs/results/fabric-E1-seed0/args.yaml": {
+    "command": "python -m ml.training.train_fabric --experiment E1 --batch 8",
+    "commit": "d85871c583cbde17570b43fd7eec093bbb1241ba",
+    "utc": "2026-12-19T20:06:31.523434+00:00",
+    "seed": 0,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "86f2ca7d8345f0431fbb8f9463c8999fbc9eff3686da862b39e3cc190624e934"
+  },
+  "docs/results/fabric-E1-seed0/curves.png": {
+    "command": "python -c \"from ml.training.train_fabric import curves;import pandas as pd;curves(pd.read_csv('docs/results/fabric-E1-seed0/results.csv'),'docs/results/fabric-E1-seed0/curves.png')\"",
+    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
+    "utc": "2026-12-19T21:30:32.511291+00:00",
+    "sha256": "46dbad4984ad3473c7e37dc90706152c1e5a89957048ad997bc12ba1665c0a9d"
+  },
+  "docs/results/fabric-E1-seed0/results.csv": {
+    "command": "python -m ml.training.train_fabric --experiment E1 --batch 8",
+    "commit": "d85871c583cbde17570b43fd7eec093bbb1241ba",
+    "utc": "2026-12-19T20:06:31.523434+00:00",
+    "seed": 0,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "c7586c31d11dbc4f971f3cd14dfec01066f1d4c045bfa486dcc18610e3769c5f"
+  },
+  "docs/results/fabric-E1-seed0/run.json": {
+    "command": "python -m ml.training.train_fabric --experiment E1 --batch 8",
+    "commit": "d85871c583cbde17570b43fd7eec093bbb1241ba",
+    "utc": "2026-12-19T20:06:31.523434+00:00",
+    "seed": 0,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "fbc3afab021c512cd730612212104e3ea6f3624655a1aefedc86eb6073035f85"
   }
 }
