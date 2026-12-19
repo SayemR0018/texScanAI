@@ -75,3 +75,13 @@ Closely related captures within a split may make intervals overconfident.
 
 Annotation ambiguities and failures are reported after the freeze. No
 threshold, seed, augmentation or checkpoint changes based on test errors.
+
+For the confusion matrix, match correct classes first at IoU 0.50. Pair
+remaining overlaps class-agnostically to distinguish misclassifications from
+unmatched predictions and targets. Rows are actual classes. The background
+row counts extra detections, not true negatives. Rank extra detections and
+misclassifications by confidence. Rank misses by lowest same-class overlap
+among saved predictions. The gallery prioritizes distinct frames and labels
+the focal box in crowded scenes. A correct class with poor localization may
+contribute both an extra detection and a missed target, even if it looks
+plausible to a viewer.

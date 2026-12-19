@@ -5,6 +5,7 @@ import pytest
 
 from ml.evaluation.bootstrap_ci import intervals
 from ml.evaluation.detection import choose_threshold, match, rankings
+from ml.evaluation.error_analysis import errors
 
 
 def rectangle(start=0, label=0, confidence=None):
@@ -52,3 +53,18 @@ def test_bootstrap_preserves_all_boxes_in_sampled_image():
     ci = intervals(classes)
     assert ci["macro"]["n"] == 1000
     assert np.allclose(ci["macro"]["ap50"], 51 / 101)
+
+
+def test_confusion_preserves_true_positives_before_pairing_class_errors():
+    record = {
+        "filename": "geometry",
+        "targets": [dict(rectangle(), area=0.5), dict(rectangle(0.5), area=0.5)],
+        "detections": [
+            rectangle(label=1, confidence=0.99),
+            rectangle(confidence=0.8),
+            rectangle(0.5, label=1, confidence=0.7),
+        ],
+    }
+    report = errors([record], ["A", "B"], 0.5)
+    assert report["confusion"]["counts"] == [[1, 1, 0], [0, 0, 0], [0, 1, 0]]
+    assert report["recall_by_area"][">=2%"]["recall"] == 0.5
