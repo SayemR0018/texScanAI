@@ -20,3 +20,21 @@ Python platform, Windows GlobalMemoryStatusEx, Get-CimInstance, shutil.disk_usag
 ```
 
 System defaults Python 3.14 and Node 24 were not used. Git Bash with local GNU Make. Times are UTC.
+
+## 2026-12-19T20:03:10.036421+00:00
+
+`python -m ml.training.train_fabric --benchmark` at `739834c34c63b0182fc6a3e7d5e5975c2258577e`
+
+Starting `fabric-E1-seed0-benchmark` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 0, epochs 1, batch 4, side 640, workers 2.
+
+## 2026-12-19T20:03:10.036421+00:00
+
+`python -m ml.training.train_fabric --benchmark` at `739834c34c63b0182fc6a3e7d5e5975c2258577e`
+
+Completed `fabric-E1-seed0-benchmark` in 183.5 s. Validation mAP50-95 0.00699, mAP50 0.01234. [Full configuration](results/fabric-E1-seed0-benchmark/args.yaml).
+
+## 2026-12-19T20:06:25.390014+00:00
+
+`python -m ml.training.train_fabric --benchmark (budget review)` at `739834c34c63b0182fc6a3e7d5e5975c2258577e`
+
+One cold epoch including model startup, disk cache and final validation took 183.5 s. A naive 150-fold projection is 7.64 h, overestimating recurring costs. Batch 4 used 1.34 GiB in the training log. With 4 GiB shared with the display, use batch 8 at side 640 and a smaller batch at side 960 to leave room for validation. The benchmark is excluded from selection.

@@ -1,0 +1,18 @@
+{
+  "command": "python -m ml.training.train_fabric --benchmark",
+  "commit": "739834c34c63b0182fc6a3e7d5e5975c2258577e",
+  "utc": "2026-12-19T20:03:10.036421+00:00",
+  "seed": 0,
+  "experiment": "E1",
+  "benchmark": true,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+  "run_id": "fabric-E1-seed0-benchmark",
+  "wall_s": 183.47149830000126,
+  "epochs": 1,
+  "best_epoch": 1,
+  "val_map": 0.00699,
+  "val_map50": 0.01234,
+  "checkpoint_sha256": "cb847b3ae4f258360b71ef0b9ca1cc0afb230be6ee22498fe9f1803110895998",
+  "checkpoint_bytes": 20294277
+}

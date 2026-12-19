@@ -60,7 +60,10 @@ def audit():
     factories, devices = {}, {}
     examples = {}
     for split in SPLITS:
-        paths = sorted((root / split / "images").glob("*"))
+        # Ultralytics stores its decoded disk cache beside the original images.
+        paths = sorted(
+            p for p in (root / split / "images").glob("*") if p.suffix != ".npy"
+        )
         assert {p.name for p in paths} == {
             r["filename"] for r in rows if r["split"] == split
         }

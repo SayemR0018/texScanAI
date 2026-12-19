@@ -44,6 +44,11 @@ def register(run, files):
     index = RESULTS / "results_manifest.json"
     entries = read(index) if index.exists() else {}
     for path in files:
+        # Hash the same LF bytes a fresh checkout gets on every platform.
+        if path.suffix in {".csv", ".json", ".yaml", ".md", ".ipynb"}:
+            raw = path.read_bytes()
+            if b"\r\n" in raw:
+                path.write_bytes(raw.replace(b"\r\n", b"\n"))
         entries[path.relative_to(ROOT).as_posix()] = {**run, "sha256": sha(path)}
     save(index, entries)
 
