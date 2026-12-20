@@ -22,6 +22,21 @@ def test_readiness_and_models(client):
     assert info["sha256"] == info["evaluation"]["onnx_sha256"]
 
 
+def test_classifier(client):
+    assert client.get("/api/health").json()["status"] == "ok"
+    data = (DATA / "K_00_001.jpg").read_bytes()
+    result = client.post("/api/v1/stitch/classify", files={"file": data})
+    assert result.status_code == 200
+    body = result.json()
+    assert body["predicted_class"] == body["top_k"][0]["class_name"]
+    assert len(body["top_k"]) == 3
+    probs = [r["probability"] for r in body["top_k"]]
+    assert probs == sorted(probs, reverse=True)
+    assert 0 <= body["binary"]["defect_probability"] <= 1
+    threshold = client.get("/api/models").json()["stitch"]["threshold"]
+    assert body["is_uncertain"] == (probs[0] < threshold)
+
+
 def test_detect(client):
     data = (DATA / "BDFD9_0339.webp").read_bytes()
     response = client.post(

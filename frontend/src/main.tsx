@@ -56,6 +56,14 @@ const samples = [
   "0151.webp",
   "1047.jpg",
 ];
+const stitchSamples = [
+  "K_00_001.jpg",
+  "G_01_001.jpg",
+  "K_02_001.jpg",
+  "G_03_001.jpg",
+  "G_05_001.jpg",
+  "G_09_001.jpg",
+];
 const colors = [
   "#56B4E9",
   "#E69F00",
@@ -242,6 +250,12 @@ function Inspect({ seam = false }: { seam?: boolean }) {
           making a quality decision.
         </p>
       )}
+      {seam && (
+        <p className="warning">
+          Research only: the classifier missed every normal crop on the held-out
+          fabrics. Do not use it to accept or reject garments.
+        </p>
+      )}
       <input
         hidden
         ref={input}
@@ -321,30 +335,36 @@ function Inspect({ seam = false }: { seam?: boolean }) {
               onChange={(e) => void scan(e.target.files?.[0])}
             />
           </label>
-          {!seam && (
-            <div className="samples">
-              <b>Try a sample</b>
-              <div>
-                {samples.map((id) => (
-                  <button
-                    key={id}
-                    disabled={busy}
-                    onClick={() => void sample(id)}
-                    aria-label={`Inspect sample ${id}`}
-                  >
-                    <img src={`/samples/BDFD9_${id}`} alt="" />
-                  </button>
-                ))}
-              </div>
-              <small>
-                Held-out test images &middot;{" "}
-                <a href="https://doi.org/10.17632/z49cc7zvfc.3">
-                  BDFD9 v3, Nath et al.
-                </a>{" "}
-                &middot; CC BY 4.0
-              </small>
+          <div className="samples">
+            <b>Try a sample</b>
+            <div>
+              {(seam ? stitchSamples : samples).map((id) => (
+                <button
+                  key={id}
+                  disabled={busy}
+                  onClick={() => void sample(id)}
+                  aria-label={`Inspect sample ${id}`}
+                >
+                  <img src={`/samples/${seam ? "" : "BDFD9_"}${id}`} alt="" />
+                </button>
+              ))}
             </div>
-          )}
+            <small>
+              Held-out test images &middot;{" "}
+              {seam ? (
+                <a href="https://doi.org/10.17632/6tdthsjgfc.1">
+                  StitchingNet, Jung and Kim &middot; CC BY-NC 4.0
+                </a>
+              ) : (
+                <>
+                  <a href="https://doi.org/10.17632/z49cc7zvfc.3">
+                    BDFD9 v3, Nath et al.
+                  </a>{" "}
+                  &middot; CC BY 4.0
+                </>
+              )}
+            </small>
+          </div>
         </article>
         <article aria-live="polite">
           <div className="bar">

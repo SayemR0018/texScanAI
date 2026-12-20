@@ -2,6 +2,37 @@ import { expect, test } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
+test("keyboard stitch inspection uses the live classifier and saves the crop", async ({
+  page,
+}) => {
+  await page.goto("/inspect/stitch");
+  const sample = page.getByRole("button", {
+    name: "Inspect sample K_00_001.jpg",
+  });
+  const pending = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/v1/stitch/classify") &&
+      response.request().method() === "POST",
+    { timeout: 80000 },
+  );
+  await sample.focus();
+  await page.keyboard.press("Enter");
+  const response = await pending;
+  expect(response.ok()).toBeTruthy();
+  const data = await response.json();
+  await expect(page.locator(".results h2")).toHaveText(data.predicted_class);
+  await expect(page.locator(".results progress")).toHaveCount(
+    data.top_k.length,
+  );
+  await expect(page.getByText("Saved to browser history.")).toBeVisible();
+  await page.screenshot({
+    path: "../docs/screenshots/stitch-inspect.png",
+    fullPage: true,
+  });
+  await page.goto("/history");
+  await expect(page.locator(".entry")).toContainText(data.predicted_class);
+});
+
 test("fabric uploads match the evaluated local ONNX graph", async ({
   page,
 }) => {
