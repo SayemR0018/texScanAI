@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: texscan-api
+    runtime: image
+    plan: free
+    image:
+      url: ${TEXSCAN_IMAGE}
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "10"

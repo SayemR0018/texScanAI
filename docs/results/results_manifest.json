@@ -340,5 +340,11 @@
     "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
     "utc": "2026-12-20T15:49:58.940135+00:00",
     "sha256": "0254d4c5cc769226a544319d199d43767f28013b71afaebb9039bd49e45743a3"
+  },
+  "notebooks/02_results_walkthrough.ipynb": {
+    "command": "python -m scripts.notebooks results",
+    "commit": "b988700afec5e32ebecbf35dac947d8d47d06a54",
+    "utc": "2026-12-20T15:58:12.202272+00:00",
+    "sha256": "9a3e3ca269630b16931074639a3bff9f8fc6f86e012e59ac104ec05baea3b554"
   }
 }

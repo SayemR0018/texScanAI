@@ -25,3 +25,9 @@ shell. A local Docker executable was not found. The supplied GitHub repository
 is now configured as `origin`; its initial README commit is preserved.
 Git hosting does not establish a public inference deployment. No public
 application URL has been verified.
+
+The supplied source repository is [SayemR0018/texScanAI](https://github.com/SayemR0018/texScanAI).
+The local shell also lacks `VERCEL_TOKEN`. A connected cloud account outside
+that shell was not used to publish a frontend pointing at localhost.
+After local Modal sign-in, follow the [exact deployment and verification
+commands](DEPLOYMENT.md). A public backend origin is required for the build.

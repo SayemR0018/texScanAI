@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!backend/app/*.py
+!ml/common.py
+!ml/inference/*.py
+!deploy/models/*.onnx
+!deploy/models/*.json
