@@ -262,5 +262,23 @@
     "commit": "29a2d65ca03ada1763b2161861449e6cd6928dd8",
     "utc": "2026-12-20T01:45:12.323978+00:00",
     "sha256": "0c4ca021b6ef1288bf426ba99a9f42056fbbeaf9569c3c8ee61f23984d8f8c37"
+  },
+  "ml/datasets/stitchingnet/splits.json": {
+    "command": "python -m ml.audit_stitch",
+    "commit": "93e823eeaa459ebce862fc7713a27111c561d9b0",
+    "utc": "2026-12-20T15:06:51.512825+00:00",
+    "sha256": "9c26c09eade3ddc228bf2f03588bce6ed14743fb7153addce2fcec3b4e23a82b"
+  },
+  "docs/results/stitch_audit.json": {
+    "command": "python -m ml.audit_stitch",
+    "commit": "93e823eeaa459ebce862fc7713a27111c561d9b0",
+    "utc": "2026-12-20T15:06:51.512825+00:00",
+    "sha256": "07ccd45a9f0176516c1a4ae11a5b1a16c3922cba1872fdeadc84662f594ea21f"
+  },
+  "docs/DATA_AUDIT_stitching.md": {
+    "command": "python -m ml.audit_stitch",
+    "commit": "93e823eeaa459ebce862fc7713a27111c561d9b0",
+    "utc": "2026-12-20T15:06:51.512825+00:00",
+    "sha256": "b77b3cc307f7c1fd4d456f005750f3d0dcd22622583ac9385f37ca16357ab0c0"
   }
 }

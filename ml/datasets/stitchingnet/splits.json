@@ -1,0 +1,48 @@
+{
+  "seed": 0,
+  "classes": [
+    "Normal",
+    "Skipped stitch",
+    "Broken stitch",
+    "Pinched fabric",
+    "Crooked seam",
+    "Thread sagging",
+    "Puckering",
+    "Stain and damage",
+    "Needle mark",
+    "Bobbin thread pulling up",
+    "Overlapped stitch"
+  ],
+  "fabrics": {
+    "train": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "H",
+      "J"
+    ],
+    "valid": [
+      "F",
+      "I"
+    ],
+    "test": [
+      "G",
+      "K"
+    ]
+  },
+  "images": {
+    "train": 9418,
+    "valid": 2566,
+    "test": 2581
+  },
+  "inventory_sha256": "b57294fa55620b4c6d41305041ace41f01abe329e1cd6775275254b2737efe13",
+  "archive": {
+    "record": [
+      "6tdthsjgfc",
+      1
+    ],
+    "archive_sha256": "15b57c2fdcac95b32babd86752dd87cb360a1f416cb0d2cecd0a3a0189d23317"
+  }
+}
