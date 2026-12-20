@@ -63,6 +63,15 @@ Fabric test: `fabric-E1-seed0`, scored by `bash scripts/evaluate_all.sh fabric` 
 | mAP50-95 | 47.05% | 44.20% to 52.28% |
 
 At the validation-selected confidence of 25%: precision 75.14%, recall 82.10%, F1 78.47%. 133 matches, 44 false positives and 29 misses. ONNX Runtime CPU (1 thread, forward only): median 381.1 ms, p95 400.0 ms.
+
+StitchingNet: `stitch-b0-seed0` scored by `bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`. Training took 36.9 min. Best validation macro-F1 42.50% at epoch 23.
+
+| Held-out fabrics (2,581 crops) | Estimate | Image bootstrap interval |
+|---|---:|---:|
+| Accuracy | 29.79% | 28.01% to 31.46% |
+| Macro-F1 | 29.92% | 28.27% to 31.49% |
+
+Majority baseline accuracy: 16.74%. Defect-vs-normal AUROC: 0.5768; multiclass ECE: 0.4570. **Normal recall was 0.00%. Do not use this classifier for pass/fail decisions.** [Full classifier report](docs/results/stitch_test_report.json).
 <!-- generated:end -->
 
 These are within-collection scores, not a guarantee on unseen factories.

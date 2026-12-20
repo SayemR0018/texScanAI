@@ -44,6 +44,25 @@ def render():
         f"ONNX Runtime CPU ({latency['threads']} thread, forward only): "
         f"median {latency['median_ms']:.1f} ms, p95 {latency['p95_ms']:.1f} ms."
     )
+    stitch = read(RESULTS / "stitch_test_report.json")
+    training = read(RESULTS / stitch["run_id"] / "run.json")
+    lines.append(
+        f"\nStitchingNet: `{stitch['run_id']}` scored by `{stitch['command']}` at `{stitch['commit']}`. "
+        f"Training took {training['wall_s'] / 60:.1f} min. Best validation macro-F1 "
+        f"{training['val_macro_f1']:.2%} at epoch {training['best_epoch']}."
+    )
+    lines.append(
+        f"\n| Held-out fabrics ({stitch['images']:,} crops) | Estimate | Image bootstrap interval |\n|---|---:|---:|"
+    )
+    for key, display in [("accuracy", "Accuracy"), ("macro_f1", "Macro-F1")]:
+        low, high = stitch["ci"][key]
+        lines.append(f"| {display} | {stitch[key]:.2%} | {low:.2%} to {high:.2%} |")
+    lines.append(
+        f"\nMajority baseline accuracy: {stitch['majority_baseline']['accuracy']:.2%}. "
+        f"Defect-vs-normal AUROC: {stitch['binary']['auroc']:.4f}; multiclass ECE: {stitch['ece']:.4f}. "
+        f"**Normal recall was {stitch['per_class']['Normal']['recall']:.2%}. Do not use this classifier for pass/fail decisions.** "
+        "[Full classifier report](docs/results/stitch_test_report.json)."
+    )
     path = ROOT / "README.md"
     before, rest = path.read_text(encoding="utf-8").split("<!-- generated:start -->")
     _, after = rest.split("<!-- generated:end -->")
