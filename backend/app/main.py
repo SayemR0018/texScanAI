@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException as HTTPError
 from backend.app.uploads import decode, receive_image
 from ml.common import MODELS, read
 from ml.inference.fabric import FabricDetector
+from ml.inference.stitch import StitchClassifier
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -85,11 +86,14 @@ def create_app(settings=None):
         models["fabric"] = FabricDetector(
             cfg.model_dir, max_side=cfg.max_side, conf_floor=cfg.conf_floor
         )
+        if (cfg.model_dir / "stitch.onnx").is_file():
+            models["stitch"] = StitchClassifier(cfg.model_dir, max_side=cfg.max_side)
         for name, model in models.items():
             report = read(cfg.model_dir / f"{name}_test_report.json")
             if model.info["sha256"] != report["onnx_sha256"]:
                 raise ValueError("Report and graph do not match")
             metadata[name] = {**model.info, "evaluation": report}
+        metadata["fabric"]["conf_floor"] = models["fabric"].floor
         yield
         models.clear()
         metadata.clear()

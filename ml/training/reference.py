@@ -3,6 +3,28 @@
 import torch
 from ultralytics import YOLO
 
+from ml.common import sha
+from ml.training.train_stitch import build
+
+
+def stitch_model(path, run):
+    if sha(path) != run["checkpoint_sha256"]:
+        raise ValueError("Stitch checkpoint digest mismatch")
+    torch.set_num_threads(1)
+    net = build(len(run["class_weights"]))
+    net.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+    return net.eval()
+
+
+def stitch_forward(path, run):
+    net = stitch_model(path, run)
+
+    @torch.inference_mode()
+    def forward(batch):
+        return net(torch.from_numpy(batch)).numpy()
+
+    return forward
+
 
 def fabric_forward(path, max_det):
     torch.set_num_threads(1)
