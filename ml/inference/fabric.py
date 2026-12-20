@@ -1,10 +1,14 @@
 """CPU inference primitives shared between candidate profiling and serving."""
 
+from importlib import import_module
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageOps
+
+from ml.common import MODELS, RUNS, read, sha
 
 
 def cpu_session(path):
@@ -70,3 +74,67 @@ def timed_forward(session, tensor):
     start = perf_counter()
     output = session.run(None, {name: tensor})[0]
     return output, (perf_counter() - start) * 1000
+
+
+class FabricDetector:
+    def __init__(
+        self, model_dir=MODELS, backend="onnx", max_side=4096, conf_floor=None
+    ):
+        directory = Path(model_dir)
+        self.info = read(directory / "fabric_inference_config.json")
+        self.max_side = max_side
+        self.backend = backend
+        self.floor = self.info["conf_floor"] if conf_floor is None else conf_floor
+        if not 0 < self.floor <= self.info["threshold"]:
+            raise ValueError(
+                "Confidence floor must be positive and no higher than the display threshold"
+            )
+        if backend == "onnx":
+            graph = directory / "fabric.onnx"
+            if sha(graph) != self.info["sha256"]:
+                raise ValueError("Detector digest mismatch")
+            self.session = cpu_session(graph)
+            if self.session.get_inputs()[0].shape != [
+                1,
+                3,
+                self.info["input_size"],
+                self.info["input_size"],
+            ]:
+                raise ValueError("Inconsistent detector input size")
+        elif backend == "torch":
+            path = RUNS / self.info["version"] / "weights/best.pt"
+            if sha(path) != self.info["training"]["checkpoint_sha256"]:
+                raise ValueError("Checkpoint digest mismatch")
+            self.forward = import_module("ml.training.reference").fabric_forward(
+                path, self.info["settings"]["max_det"]
+            )
+        else:
+            raise ValueError("Unknown inference backend")
+
+    def predict(self, image: Image.Image, conf=None) -> dict:
+        threshold = self.floor if conf is None else conf
+        if not self.floor <= threshold <= 1:
+            raise ValueError("Confidence outside supported range")
+        tensor, transform = letterbox(image, self.info["input_size"], self.max_side)
+        if self.backend == "onnx":
+            rows, elapsed = timed_forward(self.session, tensor)
+        else:
+            start = perf_counter()
+            rows = self.forward(tensor)
+            elapsed = (perf_counter() - start) * 1000
+        width, height = transform[0]
+        return {
+            "model": {
+                "name": self.info["name"],
+                "version": self.info["version"],
+                "sha256_short": self.info["sha256"][:12],
+            },
+            "image": {"width": width, "height": height},
+            "inference_ms": elapsed,
+            "conf_floor": threshold,
+            "display_threshold": max(threshold, self.info["threshold"]),
+            "detections": boxes_from_rows(
+                rows, transform, self.info["classes"], threshold
+            ),
+            "notes": ["Fabric surface only. No detection does not rule out a defect."],
+        }

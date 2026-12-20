@@ -98,3 +98,15 @@ Frozen validation micro-F1 threshold 0.25, floor 0.1. IoU 0.5, class-aware, ties
 `bash scripts/evaluate_all.sh fabric` at `0f43cd31507933e84b086bfd8b16d8eeaaf9b805`
 
 Frozen fabric test: mAP50 0.85542, mAP50-95 0.47054, F1 0.78466. Scoring and plotting 78.9 s. [Report](results/fabric_test_report.json).
+
+## 2026-12-20T01:45:16.539277+00:00
+
+`python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2` at `29a2d65ca03ada1763b2161861449e6cd6928dd8`
+
+Starting `fabric-E1-seed1` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 1, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-20T01:45:12.323978+00:00
+
+`python -m ml.training.resolution_probe` at `29a2d65ca03ada1763b2161861449e6cd6928dd8`
+
+Validation resolution probe at common confidence 0.25. [Bucket and class recall](results/fabric_resolution_probe.json). Selection unchanged.

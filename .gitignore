@@ -11,6 +11,7 @@ ml/checkpoints/
 runs/
 *.pt
 *.pth
+deploy/models/*.onnx
 *.zip
 .env*
 !.env.example

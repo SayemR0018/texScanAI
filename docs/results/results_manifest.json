@@ -256,5 +256,11 @@
     "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
     "utc": "2026-12-20T01:42:35.464735+00:00",
     "sha256": "9631edef5c347ff3eb8f82c6e95e9a18ee5b2c20e691affae0cc257e4cd296bd"
+  },
+  "docs/results/fabric_resolution_probe.json": {
+    "command": "python -m ml.training.resolution_probe",
+    "commit": "29a2d65ca03ada1763b2161861449e6cd6928dd8",
+    "utc": "2026-12-20T01:45:12.323978+00:00",
+    "sha256": "0c4ca021b6ef1288bf426ba99a9f42056fbbeaf9569c3c8ee61f23984d8f8c37"
   }
 }
