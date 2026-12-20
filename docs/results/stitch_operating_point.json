@@ -1,0 +1,10 @@
+{
+  "command": "bash scripts/evaluate_all.sh stitch",
+  "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+  "utc": "2026-12-20T15:48:08.019644+00:00",
+  "threshold": 0.30377269327059253,
+  "coverage": 0.8000779423226813,
+  "accuracy_when_retained": 0.5124208475401851,
+  "checkpoint_sha256": "19f8e557e17425f3ac5b4e0f1921cfa92676644c1a2f2804b72285c95d7d43e9",
+  "onnx_sha256": "1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94"
+}

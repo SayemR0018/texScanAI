@@ -280,5 +280,65 @@
     "commit": "93e823eeaa459ebce862fc7713a27111c561d9b0",
     "utc": "2026-12-20T15:06:51.512825+00:00",
     "sha256": "b77b3cc307f7c1fd4d456f005750f3d0dcd22622583ac9385f37ca16357ab0c0"
+  },
+  "docs/results/stitch-b0-seed0/args.json": {
+    "command": "python -m ml.training.train_stitch --batch 24 --workers 1",
+    "commit": "2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2",
+    "utc": "2026-12-20T15:10:40.236919+00:00",
+    "sha256": "85a8d9838efb99464cea0877b4467a8ae18cfb295b157d55df339a1f535276c7"
+  },
+  "docs/results/stitch-b0-seed0/results.csv": {
+    "command": "python -m ml.training.train_stitch --batch 24 --workers 1",
+    "commit": "2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2",
+    "utc": "2026-12-20T15:10:40.236919+00:00",
+    "sha256": "c66bde76e2986526e31f690de62436254db28e7b38ec4a331be1ac220efb8b78"
+  },
+  "docs/results/stitch-b0-seed0/run.json": {
+    "command": "python -m ml.training.train_stitch --batch 24 --workers 1",
+    "commit": "2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2",
+    "utc": "2026-12-20T15:10:40.236919+00:00",
+    "sha256": "68f1773c7e8e0368992364e91263372acdfa6807dd508093d14909d5ccc5031c"
+  },
+  "docs/results/stitch_training_curves.png": {
+    "command": "python -m ml.training.train_stitch --batch 24 --workers 1",
+    "commit": "2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2",
+    "utc": "2026-12-20T15:10:40.236919+00:00",
+    "sha256": "9fbcf4a98dc738ab720d797c6c172e88602143f84bea46d8efb2e657d8e11990"
+  },
+  "docs/results/stitch_operating_point.json": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:48:08.019644+00:00",
+    "sha256": "010a9858d45c18bcf28e429f6b430e621a6e478b55d6d1dcbeb4714fbf37f228"
+  },
+  "docs/results/stitch_test_report.json": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:49:58.940135+00:00",
+    "sha256": "909984506e754e66e455a916bd3eba7835ce01030123d4de4fe680ad9a335320"
+  },
+  "deploy/models/stitch_inference_config.json": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:49:58.940135+00:00",
+    "sha256": "f4efc3acf839762acbba371e3685e330b3fc5f6dd59819f9a02a16a01a49db37"
+  },
+  "docs/results/stitch_confusion_matrix.png": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:49:58.940135+00:00",
+    "sha256": "c157dc7c9060e5704eaf90ae161cca48dd0c842442bf34caac7ccb67dc762724"
+  },
+  "docs/results/stitch_per_class_f1.png": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:49:58.940135+00:00",
+    "sha256": "50f7553e68fc325bacd1961b8d54bdb56ee616e1cb1e11578ce294529be9501c"
+  },
+  "docs/results/stitch_roc.png": {
+    "command": "bash scripts/evaluate_all.sh stitch",
+    "commit": "a71391a26574c539c5b10fda81700accb3b978cf",
+    "utc": "2026-12-20T15:49:58.940135+00:00",
+    "sha256": "0254d4c5cc769226a544319d199d43767f28013b71afaebb9039bd49e45743a3"
   }
 }

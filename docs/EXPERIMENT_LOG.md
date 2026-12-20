@@ -122,3 +122,21 @@ Starting stitch-b0-seed0 on NVIDIA GeForce RTX 3050 Laptop GPU, seed 0, batch 24
 `python -m ml.training.repeat_fabric` at `2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2`
 
 Interruption noted at restart: the seed-one process stopped before completion, last completed epoch 48, trainer elapsed 1399.86 s. No repeat result reported. Prioritizing the primary classifier; frozen seed-zero choice unchanged.
+
+## 2026-12-20T15:10:40.236919+00:00
+
+`python -m ml.training.train_stitch --batch 24 --workers 1` at `2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2`
+
+Frozen before test: stitch-b0-seed0, epoch 23, validation macro-F1 0.42498, 2211.6 seconds, checkpoint `19f8e557e17425f3ac5b4e0f1921cfa92676644c1a2f2804b72285c95d7d43e9`.
+
+## 2026-12-20T15:48:08.019644+00:00
+
+`bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`
+
+Frozen before classifier test: validation max-softmax 20th percentile 0.303773. Graph `1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94`. Classification scores include uncertain crops.
+
+## 2026-12-20T15:49:58.940135+00:00
+
+`bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`
+
+Stitch test accuracy 0.29795, macro-F1 0.29924, binary AUROC 0.57680, ECE 0.45699. Export and scoring 244.3 s.

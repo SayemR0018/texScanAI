@@ -1,0 +1,62 @@
+{
+  "command": "python -m ml.training.train_stitch --batch 24 --workers 1",
+  "commit": "2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2",
+  "utc": "2026-12-20T15:10:40.236919+00:00",
+  "run_id": "stitch-b0-seed0",
+  "seed": 0,
+  "deterministic": true,
+  "batch": 24,
+  "workers": 1,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "label_smoothing": 0.1,
+  "patience": 6,
+  "phases": [
+    [
+      "head",
+      5,
+      0.001
+    ],
+    [
+      "full",
+      25,
+      0.0001
+    ]
+  ],
+  "normalization": [
+    [
+      0.485,
+      0.456,
+      0.406
+    ],
+    [
+      0.229,
+      0.224,
+      0.225
+    ]
+  ],
+  "augmentation": {
+    "horizontal_flip": 0.5,
+    "vertical_flip": 0.5,
+    "brightness": 0.1,
+    "contrast": 0.1
+  },
+  "pretrained_sha256": "7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934",
+  "split_sha256": "9c26c09eade3ddc228bf2f03588bce6ed14743fb7153addce2fcec3b4e23a82b",
+  "input_size": 224,
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.11.0+cu128",
+  "class_weights": [
+    0.5429180838185277,
+    1.0570145903479238,
+    1.099078072120434,
+    1.1206568300809139,
+    1.0596309630963097,
+    1.1310195748769065,
+    1.0622603203248364,
+    1.1712473572938689,
+    1.0824043213423744,
+    1.0466770393420761,
+    1.1019071019071018
+  ]
+}
