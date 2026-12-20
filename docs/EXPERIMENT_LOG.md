@@ -110,3 +110,15 @@ Starting `fabric-E1-seed1` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.p
 `python -m ml.training.resolution_probe` at `29a2d65ca03ada1763b2161861449e6cd6928dd8`
 
 Validation resolution probe at common confidence 0.25. [Bucket and class recall](results/fabric_resolution_probe.json). Selection unchanged.
+
+## 2026-12-20T15:10:40.236919+00:00
+
+`python -m ml.training.train_stitch --batch 24 --workers 1` at `2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2`
+
+Starting stitch-b0-seed0 on NVIDIA GeForce RTX 3050 Laptop GPU, seed 0, batch 24. Frozen head then full network, selecting by held-out fabric validation macro-F1.
+
+## 2026-12-20T15:12:07.274604+00:00
+
+`python -m ml.training.repeat_fabric` at `2aaa7cc1ebbd4a5050e3ef1bfc292a7bd1ac5ca2`
+
+Interruption noted at restart: the seed-one process stopped before completion, last completed epoch 48, trainer elapsed 1399.86 s. No repeat result reported. Prioritizing the primary classifier; frozen seed-zero choice unchanged.

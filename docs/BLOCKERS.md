@@ -21,6 +21,7 @@ and `MODAL_TOKEN_SECRET` via the execution environment. Do not paste credentials
 in chat. Confirm which workspace and budget are approved before public deployment.
 
 The fallback Render and Hugging Face credentials were also absent from the
-shell. A local Docker executable was not found. Git initially had no remote;
-publication requires an approved public destination. No public inference URL
-has been verified.
+shell. A local Docker executable was not found. The supplied GitHub repository
+is now configured as `origin`; its initial README commit is preserved.
+Git hosting does not establish a public inference deployment. No public
+application URL has been verified.
