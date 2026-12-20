@@ -32,3 +32,6 @@ measurement of false alarms and a human escalation policy.
 StitchingNet is non-commercial. A fabric holdout reduces leakage between
 similar frames but does not test new sewing machines or isolate thread
 effects. Softmax is not a guarantee of correctness on an unfamiliar image.
+The [actual held-out evaluation](results/stitch_test_report.json) found no
+correct normal predictions, even though aggregate accuracy exceeded the
+majority baseline. Do not rely on this classifier to accept or reject work.

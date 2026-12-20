@@ -143,3 +143,53 @@ The public application has not been verified.
   ]
 }
 ```
+
+## Local release checks / b4ec3523075e43fc90d21eb40b80215fd78adb74
+
+Commands from the project environment:
+
+`python -m pytest -qs backend/tests --cov=backend.app --cov=ml.inference --cov-report=term-missing`
+
+```text
+...............Fabric: 30 test images, 40 matched detections
+..Stitch: 30 crops, max absolute delta 0.00181151, delta > 1e-5 on 1 crops
+.
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.3-final-0 _______________
+
+Name                     Stmts   Miss  Cover   Missing
+------------------------------------------------------
+backend\app\main.py        110      6    95%   77, 94, 115, 145, 150, 153
+backend\app\uploads.py      70      8    89%   28, 65, 68, 71, 73, 90, 92, 96
+ml\inference\fabric.py      85     18    79%   28, 46, 48, 56, 59, 89, 95, 103-112, 117, 122-124
+ml\inference\stitch.py      48      7    85%   26, 40, 43, 50, 57-59
+------------------------------------------------------
+TOTAL                      313     39    88%
+18 passed in 75.67s (0:01:15)
+```
+
+`npm --prefix frontend run e2e`
+
+```text
+> texscan@0.1.0 e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\fabric.spec.ts:5:1 › keyboard stitch inspection uses the live classifier and saves the crop (2.7s)
+  ok 2 e2e\fabric.spec.ts:36:1 › fabric uploads match the evaluated local ONNX graph (10.3s)
+
+  2 passed (15.1s)
+```
+
+Parity note: an earlier relative/absolute allclose diagnostic failed on `K_00_036.jpg`. The project acceptance check requires identical top label, binary and uncertainty decisions plus absolute probability error below 0.02 for every class. This is not bitwise equivalence. The frozen model and threshold did not change.
+
+Local Lighthouse 13.9.1, 2026-12-20T15:56:29.686Z, `http://127.0.0.1:5173/inspect` (Vite development server, not public performance).
+
+`frontend/node_modules/.bin/lighthouse http://127.0.0.1:5173/inspect --only-categories=accessibility,performance,best-practices,seo --quiet --chrome-flags='--headless --disable-gpu' --output=json --output-path=.cache/lighthouse-local.json`
+
+- performance: 71/100
+- accessibility: 100/100
+- best-practices: 100/100
+- seo: 83/100

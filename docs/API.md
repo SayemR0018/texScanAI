@@ -10,7 +10,7 @@ under `MODEL_DIR`. The graph digest is verified before requests are served.
 | `GET /api/health` | Uptime and per-model readiness. `partial` means at least one model is unavailable. |
 | `GET /api/models` | Configuration, classes, training history and generated evaluation reports for loaded models. |
 | `POST /api/v1/fabric/detect` | Multipart `file`, optional `conf` from the configured floor through one. |
-| `POST /api/v1/stitch/classify` | Returns `503` when the classifier is not loaded. |
+| `POST /api/v1/stitch/classify` | Multipart `file`. Returns ranked `top_k`, `predicted_class`, `is_uncertain`, `binary.defect_probability`, model identity, image size, latency, request ID and notes. Returns `503` when the classifier is not loaded. |
 
 The fabric response includes a request ID, graph identity, oriented image
 size, forward latency in milliseconds, returned confidence floor, initial

@@ -103,6 +103,10 @@ bash scripts/evaluate_all.sh fabric
 bash scripts/export_models.sh fabric
 python -m ml.training.resolution_probe
 python -m ml.training.train_stitch --batch 24 --workers 1
+bash scripts/evaluate_all.sh stitch
+bash scripts/export_models.sh stitch
+python -m scripts.landing
+python -m scripts.notebooks results
 ```
 
 To verify the committed reports, run `python -m scripts.verify_results --committed`
@@ -130,6 +134,22 @@ Open `http://127.0.0.1:5173/inspect`. With both servers running, use
 training environment and local checkpoints, run `python -m pytest -q backend/tests`.
 See [API](docs/API.md) and [deployment prerequisites](docs/BLOCKERS.md).
 No public application deployment is claimed.
+
+## Project guide
+
+With both releases staged, `make dev` starts both local servers. Stop them
+before launching another copy. `make test` expects both running plus the
+training artifacts and Playwright Chromium; use `npm --prefix frontend exec
+-- playwright install chromium` if necessary. `make train-fabric ARGS="--experiment E1 --batch 8"`
+trains the primary candidate, not all candidates. `make train-stitch` runs
+both fine-tuning phases. `make evaluate` and `make export` handle both
+frozen releases. Dataset download and installation times depend on the
+network. Training timings and inference latency are measured above.
+
+- [Academic report](docs/REPORT.md) and [viva Q&A](docs/VIVA_QA.md)
+- [Fabric model card](docs/MODEL_CARD_fabric.md) and [stitch model card](docs/MODEL_CARD_stitch.md)
+- [Deployment](docs/DEPLOYMENT.md) and [actual local evidence](docs/DEPLOYMENT_EVIDENCE.md)
+- [Results notebook](notebooks/02_results_walkthrough.ipynb) and [screenshots](docs/screenshots)
 
 ## Data, acknowledgements and license
 

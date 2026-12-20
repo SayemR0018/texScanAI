@@ -74,6 +74,20 @@ def render():
         + after,
         encoding="utf-8",
     )
+    report_path = ROOT / "docs/REPORT.md"
+    prefix, remaining = report_path.read_text(encoding="utf-8").split(
+        "<!-- generated:start -->"
+    )
+    _, suffix = remaining.split("<!-- generated:end -->")
+    block = "\n".join(lines).replace("(docs/results/", "(results/")
+    report_path.write_text(
+        prefix
+        + "<!-- generated:start -->\n"
+        + block
+        + "\n<!-- generated:end -->"
+        + suffix,
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":
