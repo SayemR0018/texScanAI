@@ -146,3 +146,27 @@ Stitch test accuracy 0.29795, macro-F1 0.29924, binary AUROC 0.57680, ECE 0.4569
 `python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart` at `155b5500a4168f0b98bb0aec9757581df5b09efb`
 
 Starting `fabric-E1-seed1-restart` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 1, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-20T16:05:05.415668+00:00
+
+`python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart` at `155b5500a4168f0b98bb0aec9757581df5b09efb`
+
+Completed `fabric-E1-seed1-restart` in 4613.3 s. Validation mAP50-95 0.44902, mAP50 0.84794. [Full configuration](results/fabric-E1-seed1-restart/args.yaml).
+
+## 2026-12-20T17:22:08.331462+00:00
+
+`python -m ml.training.train_fabric --seed 2 --experiment E1 --batch 8 --epochs 150 --workers 2` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Starting `fabric-E1-seed2` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 2, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-20T17:35:12.415457+00:00
+
+`python -m scripts.measure_memory` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Runtime RSS: fabric load +47.7 MiB, peak +225.8 MiB; stitch load +17.4 MiB, peak +43.2 MiB.
+
+## 2026-12-20T17:42:56.482183+00:00
+
+`python -m scripts.qualitative_predictions` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Recorded released-ONNX predictions and ground truth for committed sample images.

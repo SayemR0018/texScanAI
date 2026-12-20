@@ -1,0 +1,28 @@
+{
+  "command": "python -m scripts.measure_memory",
+  "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
+  "utc": "2026-12-20T17:35:12.415457+00:00",
+  "method": "psutil RSS on one process per model; 3 passes over 3 real samples; sequential ORT CPU session",
+  "fabric": {
+    "files": "BDFD9_0151.webp..BDFD9_0339.webp",
+    "calls": 9,
+    "rss_before_load_mib": 53.3359375,
+    "rss_after_load_mib": 101.07421875,
+    "rss_peak_mib": 279.140625,
+    "load_delta_mib": 47.73828125,
+    "peak_delta_mib": 225.8046875,
+    "graph_bytes": 38132066,
+    "graph_sha256": "4326d66f71b476e8659942ab2e7ace59dfae041f5b4c1aaeea90035cd65f0307"
+  },
+  "stitch": {
+    "files": "G_01_001.jpg..G_05_001.jpg",
+    "calls": 9,
+    "rss_before_load_mib": 63.49609375,
+    "rss_after_load_mib": 80.90625,
+    "rss_peak_mib": 106.6484375,
+    "load_delta_mib": 17.41015625,
+    "peak_delta_mib": 43.15234375,
+    "graph_bytes": 16076553,
+    "graph_sha256": "1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94"
+  }
+}

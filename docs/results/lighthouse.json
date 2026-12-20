@@ -1,0 +1,13 @@
+{
+  "command": "extract lighthouse scores from .cache/lighthouse-local.json",
+  "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
+  "utc": "2026-12-20T17:43:53.486026+00:00",
+  "url": "http://127.0.0.1:5173/inspect",
+  "lighthouse_version": "13.9.1",
+  "categories": {
+    "performance": 0.71,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 0.83
+  }
+}

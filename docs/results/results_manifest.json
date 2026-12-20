@@ -358,5 +358,67 @@
     "commit": "1f4db625ced5bbcc501eb98e59d8afd144c655f6",
     "utc": "2026-12-20T15:59:47.375598+00:00",
     "sha256": "2ca3b58d3f9fa11031c57ef7aa4ed54e47e9a14313f447a87be272211d59ff63"
+  },
+  "docs/results/fabric-E1-seed1-restart/args.yaml": {
+    "command": "python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart",
+    "commit": "155b5500a4168f0b98bb0aec9757581df5b09efb",
+    "utc": "2026-12-20T16:05:05.415668+00:00",
+    "seed": 1,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "ec6eca781d50e7fe9d8b9d934d00d91921c3c650bbc23bccd8984b2536474108"
+  },
+  "docs/results/fabric-E1-seed1-restart/curves.png": {
+    "command": "python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart",
+    "commit": "155b5500a4168f0b98bb0aec9757581df5b09efb",
+    "utc": "2026-12-20T16:05:05.415668+00:00",
+    "seed": 1,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "8abffe402662a098cf85f6d2f4d4d1002a9b9b0cd9d63205b6dce1212570caea"
+  },
+  "docs/results/fabric-E1-seed1-restart/results.csv": {
+    "command": "python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart",
+    "commit": "155b5500a4168f0b98bb0aec9757581df5b09efb",
+    "utc": "2026-12-20T16:05:05.415668+00:00",
+    "seed": 1,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "113ce89cbbc58fd6423c3126cace88e32317dd6bfe77078505042114338faa70"
+  },
+  "docs/results/fabric-E1-seed1-restart/run.json": {
+    "command": "python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart",
+    "commit": "155b5500a4168f0b98bb0aec9757581df5b09efb",
+    "utc": "2026-12-20T16:05:05.415668+00:00",
+    "seed": 1,
+    "experiment": "E1",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "6606b3b61bcf9f83731971342e0629bbad8b5e98d08ee0579e4e5ca8f1f212c5"
+  },
+  "docs/results/runtime_memory.json": {
+    "command": "python -m scripts.measure_memory",
+    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
+    "utc": "2026-12-20T17:35:12.415457+00:00",
+    "sha256": "ad7e655c22a675ea9fe91631806b47d7052d8e751f6dd372ac19ae1bcc0a99bb"
+  },
+  "docs/results/qualitative_predictions.json": {
+    "command": "python -m scripts.qualitative_predictions",
+    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
+    "utc": "2026-12-20T17:42:56.482183+00:00",
+    "sha256": "5041098cbfd959856ee87b4c8f00f94b981f4a05937f59264bce97ced2e1ad61"
+  },
+  "docs/results/lighthouse.json": {
+    "command": "extract lighthouse scores from .cache/lighthouse-local.json",
+    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
+    "utc": "2026-12-20T17:43:53.486026+00:00",
+    "sha256": "c0a315ac2637d7077f8a134145eb741ab9ed1fde2f95a5c70b2a50fb824a84dc"
   }
 }
