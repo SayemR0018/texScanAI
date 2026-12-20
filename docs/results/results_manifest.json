@@ -346,5 +346,17 @@
     "commit": "b988700afec5e32ebecbf35dac947d8d47d06a54",
     "utc": "2026-12-20T15:58:12.202272+00:00",
     "sha256": "9a3e3ca269630b16931074639a3bff9f8fc6f86e012e59ac104ec05baea3b554"
+  },
+  "frontend/public/inspection.webp": {
+    "command": "python -m scripts.landing",
+    "commit": "1f4db625ced5bbcc501eb98e59d8afd144c655f6",
+    "utc": "2026-12-20T15:59:47.375598+00:00",
+    "sha256": "911af6ed0ea417ecbb8e34e1c27928dabb81d288557d3f48517e535793e17a6e"
+  },
+  "frontend/src/headlines.json": {
+    "command": "python -m scripts.landing",
+    "commit": "1f4db625ced5bbcc501eb98e59d8afd144c655f6",
+    "utc": "2026-12-20T15:59:47.375598+00:00",
+    "sha256": "2ca3b58d3f9fa11031c57ef7aa4ed54e47e9a14313f447a87be272211d59ff63"
   }
 }

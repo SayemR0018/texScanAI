@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  Component,
   lazy,
   Suspense,
   useCallback,
@@ -77,6 +78,24 @@ const colors = [
 ];
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 const client = new QueryClient();
+const Home = lazy(() => import("./home"));
+class Boundary extends Component<{ children: React.ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <main>
+        <h1>Workspace unavailable</h1>
+        <p>Reload to try again. Your local inspections are not removed.</p>
+        <a href="/inspect">Reload inspection</a>
+      </main>
+    ) : (
+      this.props.children
+    );
+  }
+}
 const Records = lazy(() => import("./records"));
 const ModelInfo = lazy(() =>
   import("./records").then((m) => ({ default: m.ModelInfo })),
@@ -557,7 +576,7 @@ function App() {
       </header>
       <Suspense fallback={<main>Loading workspace...</main>}>
         <Routes>
-          <Route path="/" element={<Inspect />} />
+          <Route path="/" element={<Home />} />
           <Route path="/inspect" element={<Inspect key="fabric" />} />
           <Route
             path="/inspect/stitch"
@@ -640,7 +659,9 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
     <BrowserRouter>
-      <App />
+      <Boundary>
+        <App />
+      </Boundary>
     </BrowserRouter>
   </QueryClientProvider>,
 );

@@ -1,4 +1,103 @@
 @import "tailwindcss";
+.hero,
+.numbers,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0 44px;
+}
+.hero {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5%;
+  background-image:
+    linear-gradient(90deg, #6199880b 1px, transparent 1px),
+    linear-gradient(#6199880b 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.hero h1 {
+  font-size: clamp(38px, 4.6vw, 68px);
+  line-height: 1.06;
+  margin: 24px 0;
+  letter-spacing: -0.06em;
+}
+.hero h1 em,
+.steps svg,
+main p a {
+  font-style: normal;
+  color: var(--accent);
+}
+.hero p {
+  max-width: 470px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.hero .cta {
+  margin: 0;
+}
+.hero .action {
+  padding: 12px 18px;
+}
+.hero figure {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+}
+figcaption {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  padding: 14px 18px;
+}
+.numbers {
+  padding: 28px 0;
+  border-block: 1px solid var(--edge);
+}
+.numbers b {
+  display: block;
+  font: 500 clamp(20px, 3.2vw, 44px) var(--mono);
+  letter-spacing: -0.05em;
+}
+.steps article {
+  padding: 26px;
+  gap: 14px;
+}
+@media (max-width: 800px) {
+  .hero,
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hero {
+    margin-top: 0;
+  }
+  .numbers {
+    gap: 10px;
+  }
+  .numbers small {
+    font-size: 10px;
+    display: block;
+    min-height: 38px;
+  }
+  .hero .bar {
+    padding: 0 12px;
+  }
+  .hero .bar small {
+    font-size: 10px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .hero .tools {
+    font-size: 13px;
+  }
+  .hero .action,
+  .hero .cta {
+    padding: 12px;
+  }
+}
 .links,
 .tools {
   display: flex;

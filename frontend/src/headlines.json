@@ -1,0 +1,10 @@
+{
+  "command": "python -m scripts.landing",
+  "commit": "1f4db625ced5bbcc501eb98e59d8afd144c655f6",
+  "utc": "2026-12-20T15:59:47.375598+00:00",
+  "map50": 0.8554177683657903,
+  "map": 0.4705363339791153,
+  "accuracy": 0.29794653235180163,
+  "photo": "BDFD9_0658.jpg",
+  "graph": "4326d66f71b4"
+}
