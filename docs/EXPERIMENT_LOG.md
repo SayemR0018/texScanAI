@@ -140,3 +140,9 @@ Frozen before classifier test: validation max-softmax 20th percentile 0.303773. 
 `bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`
 
 Stitch test accuracy 0.29795, macro-F1 0.29924, binary AUROC 0.57680, ECE 0.45699. Export and scoring 244.3 s.
+
+## 2026-12-20T16:05:05.415668+00:00
+
+`python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart` at `155b5500a4168f0b98bb0aec9757581df5b09efb`
+
+Starting `fabric-E1-seed1-restart` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 1, epochs 150, batch 8, side 640, workers 2.
