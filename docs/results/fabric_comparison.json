@@ -1,0 +1,74 @@
+{
+  "command": "python -m ml.training.compare_fabric",
+  "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+  "utc": "2026-12-20T01:07:22.648132+00:00",
+  "method": "ONNX CPU forward only, validation images, 5 warmups",
+  "candidates": [
+    {
+      "run_id": "fabric-E1-seed0",
+      "seed": 0,
+      "side": 640,
+      "epochs": 150,
+      "best_epoch": 136,
+      "val_map": 0.45875,
+      "val_map50": 0.84843,
+      "train_wall_s": 5015.561002499991,
+      "parameters_before_export": 9954830,
+      "onnx_bytes": 38132066,
+      "onnx_sha256": "4326d66f71b476e8659942ab2e7ace59dfae041f5b4c1aaeea90035cd65f0307",
+      "output_shape": [
+        1,
+        300,
+        6
+      ],
+      "val_cpu_median_ms": 341.792399995029,
+      "val_cpu_p95_ms": 355.5440250063839,
+      "profile_count": 100,
+      "cpu_threads": 1
+    },
+    {
+      "run_id": "fabric-E2-seed0",
+      "seed": 0,
+      "side": 640,
+      "epochs": 131,
+      "best_epoch": 101,
+      "val_map": 0.45375,
+      "val_map50": 0.84301,
+      "train_wall_s": 4052.483559100001,
+      "parameters_before_export": 2537774,
+      "onnx_bytes": 9823971,
+      "onnx_sha256": "576843f1ceab5b311440bf3d87becaaa6eed8ff2fd4ab508f8d0a9c8e06a1901",
+      "output_shape": [
+        1,
+        300,
+        6
+      ],
+      "val_cpu_median_ms": 101.10395000083372,
+      "val_cpu_p95_ms": 106.35509001003811,
+      "profile_count": 100,
+      "cpu_threads": 1
+    },
+    {
+      "run_id": "fabric-E3-seed0",
+      "seed": 0,
+      "side": 960,
+      "epochs": 121,
+      "best_epoch": 91,
+      "val_map": 0.4232,
+      "val_map50": 0.81764,
+      "train_wall_s": 8954.059995899996,
+      "parameters_before_export": 9954830,
+      "onnx_bytes": 38342069,
+      "onnx_sha256": "8e64ef90370aeafa6bad8636c9da6ba5325f2397ea27de1011b02ad19178801e",
+      "output_shape": [
+        1,
+        300,
+        6
+      ],
+      "val_cpu_median_ms": 808.4453999981633,
+      "val_cpu_p95_ms": 944.8725649999687,
+      "profile_count": 100,
+      "cpu_threads": 1
+    }
+  ]
+}

@@ -74,3 +74,21 @@ Completed `fabric-E2-seed0` in 4052.5 s. Validation mAP50-95 0.45375, mAP50 0.84
 `python -m ml.training.train_fabric --experiment E3 --batch 3` at `1f5f59480029c9f3f4df6a4ec56cd4d61b65087d`
 
 Starting `fabric-E3-seed0` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 0, epochs 150, batch 3, side 960, workers 2.
+
+## 2026-12-19T22:37:55.970354+00:00
+
+`python -m ml.training.train_fabric --experiment E3 --batch 3` at `1f5f59480029c9f3f4df6a4ec56cd4d61b65087d`
+
+Completed `fabric-E3-seed0` in 8954.1 s. Validation mAP50-95 0.42320, mAP50 0.81764. [Full configuration](results/fabric-E3-seed0/args.yaml).
+
+## 2026-12-20T01:07:15.879950+00:00
+
+`python -m ml.training.train_fabric --freeze` at `091206cf355d11643a92de28b8c48bf2cc8b4839`
+
+Frozen before test: `fabric-E1-seed0` by validation mAP50-95 then mAP50, seed zero. Checkpoint SHA-256 `84567654842afa7ea493a4a5cecac3fa40038b90fc268a73a1b5aa5804f625f0`.
+
+## 2026-12-20T01:12:03.317924+00:00
+
+`python -m ml.training.validate_fabric` at `091206cf355d11643a92de28b8c48bf2cc8b4839`
+
+Frozen validation micro-F1 threshold 0.25, floor 0.1. IoU 0.5, class-aware, ties favor the higher threshold.

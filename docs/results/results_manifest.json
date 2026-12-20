@@ -80,9 +80,9 @@
     "sha256": "86f2ca7d8345f0431fbb8f9463c8999fbc9eff3686da862b39e3cc190624e934"
   },
   "docs/results/fabric-E1-seed0/curves.png": {
-    "command": "python -c \"from ml.training.train_fabric import curves;import pandas as pd;curves(pd.read_csv('docs/results/fabric-E1-seed0/results.csv'),'docs/results/fabric-E1-seed0/curves.png')\"",
-    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
-    "utc": "2026-12-19T21:30:32.511291+00:00",
+    "command": "python -m ml.training.train_fabric --freeze",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:15.879950+00:00",
     "sha256": "46dbad4984ad3473c7e37dc90706152c1e5a89957048ad997bc12ba1665c0a9d"
   },
   "docs/results/fabric-E1-seed0/results.csv": {
@@ -119,14 +119,9 @@
     "sha256": "f2cb3c045b20bdc8bf0686ee37d3debd549f8ef6275df105087f8997e3cd9821"
   },
   "docs/results/fabric-E2-seed0/curves.png": {
-    "command": "python -m ml.training.train_fabric --experiment E2 --batch 8",
-    "commit": "510972b4dc38251f0a66c85bc448468ba8d0774b",
-    "utc": "2026-12-19T21:30:13.621347+00:00",
-    "seed": 0,
-    "experiment": "E2",
-    "benchmark": false,
-    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
-    "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "command": "python -m ml.training.train_fabric --freeze",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:15.879950+00:00",
     "sha256": "fa60bffde8197f3c08f2319737afc84ccf60c1198d5fd393829412042434c10b"
   },
   "docs/results/fabric-E2-seed0/results.csv": {
@@ -150,5 +145,74 @@
     "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
     "pretrained_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
     "sha256": "d8557d1ac90970136b0fdf5af381f8d085a7a8797ae8439e722cf7d721f2216b"
+  },
+  "docs/results/fabric-E3-seed0/args.yaml": {
+    "command": "python -m ml.training.train_fabric --experiment E3 --batch 3",
+    "commit": "1f5f59480029c9f3f4df6a4ec56cd4d61b65087d",
+    "utc": "2026-12-19T22:37:55.970354+00:00",
+    "seed": 0,
+    "experiment": "E3",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "889755b843782e50c9a5de8d4a38ccd9fd0e5d4727498111b3b0d384526e4048"
+  },
+  "docs/results/fabric-E3-seed0/curves.png": {
+    "command": "python -m ml.training.train_fabric --freeze",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:15.879950+00:00",
+    "sha256": "173fbeecc3bc3a9fc9bb86249218865832635a1c813eed23e9add6835fea4880"
+  },
+  "docs/results/fabric-E3-seed0/results.csv": {
+    "command": "python -m ml.training.train_fabric --experiment E3 --batch 3",
+    "commit": "1f5f59480029c9f3f4df6a4ec56cd4d61b65087d",
+    "utc": "2026-12-19T22:37:55.970354+00:00",
+    "seed": 0,
+    "experiment": "E3",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "49ebb0f1bf4605128247b879e48292eb2253775c0e134b542eef3d573bd8fa62"
+  },
+  "docs/results/fabric-E3-seed0/run.json": {
+    "command": "python -m ml.training.train_fabric --experiment E3 --batch 3",
+    "commit": "1f5f59480029c9f3f4df6a4ec56cd4d61b65087d",
+    "utc": "2026-12-19T22:37:55.970354+00:00",
+    "seed": 0,
+    "experiment": "E3",
+    "benchmark": false,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pretrained_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "sha256": "9cd87a4eb83631bb14495284aff3bfd2d7d0368a87606ef68916cc8eb970716d"
+  },
+  "docs/results/fabric_selection.json": {
+    "command": "python -m ml.training.train_fabric --freeze",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:15.879950+00:00",
+    "sha256": "95ea013b105345448b1c43c1f82a4360957d3b1d6acdb787193ed4538c777e30"
+  },
+  "docs/results/fabric_training_curves.png": {
+    "command": "python -m ml.training.train_fabric --freeze",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:15.879950+00:00",
+    "sha256": "46dbad4984ad3473c7e37dc90706152c1e5a89957048ad997bc12ba1665c0a9d"
+  },
+  "docs/results/fabric_comparison.json": {
+    "command": "python -m ml.training.compare_fabric",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:22.648132+00:00",
+    "sha256": "51baf3ce7535adc7047e92895782996109180ddc868eaffd290f1123eeecd070"
+  },
+  "docs/results/fabric_comparison.csv": {
+    "command": "python -m ml.training.compare_fabric",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:07:22.648132+00:00",
+    "sha256": "dad6d855e267769d813d85a6c2abbb422e6b9c52a00e41beaaaa9faac2622890"
+  },
+  "docs/results/fabric_operating_point.json": {
+    "command": "python -m ml.training.validate_fabric",
+    "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
+    "utc": "2026-12-20T01:12:03.317924+00:00",
+    "sha256": "752c992ba52c12bca22e94a6e8d4b7f0e6148913c4a6ee32120bef655f3f09a2"
   }
 }
