@@ -113,6 +113,40 @@ function save(result: Result) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+async function exportPng(file: File, items: Detection[]) {
+  const image = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(image, 0, 0);
+  image.close();
+  const font = Math.max(14, Math.round(canvas.width / 55));
+  ctx.font = `600 ${font}px Inter`;
+  ctx.lineWidth = Math.max(2, font / 7);
+  for (const d of items) {
+    const [x, y, right, bottom] = d.bbox_xyxy_px;
+    ctx.strokeStyle = colors[d.class_id];
+    ctx.strokeRect(x, y, right - x, bottom - y);
+    const text = `${d.class_name} ${pct(d.confidence)}`;
+    const w = ctx.measureText(text).width + 16;
+    const left = Math.max(0, Math.min(x, canvas.width - w));
+    const top = Math.max(0, y - font - 12);
+    ctx.fillStyle = "#101820";
+    ctx.fillRect(left, top, w, font + 12);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(text, left + 8, top + font + 2);
+  }
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(Error("Encoding failed")))),
+  );
+  const link = document.createElement("a");
+  link.download = "inspection.png";
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 function Overlay({
   items,
   active,
@@ -172,8 +206,14 @@ function Inspect({ seam = false }: { seam?: boolean }) {
   const [threshold, setThreshold] = useState(0);
   const [active, setActive] = useState(-1);
   const [drag, setDrag] = useState(false);
+  const [hidden, setHidden] = useState<number[]>([]);
+  const legend = new Map(
+    result?.detections.map((d) => [d.class_id, d.class_name]),
+  );
   const items =
-    result?.detections.filter((d) => d.confidence >= threshold) ?? [];
+    result?.detections.filter(
+      (d) => d.confidence >= threshold && !hidden.includes(d.class_id),
+    ) ?? [];
   useEffect(
     () => () => {
       if (url) URL.revokeObjectURL(url);
@@ -186,6 +226,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
       setError("");
       setFile(undefined);
       setResult(undefined);
+      setHidden([]);
       setClassification(undefined);
       setNotice("");
       setActive(-1);
@@ -450,7 +491,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
             <div className="results">
               <h2>
                 {items.length} {items.length === 1 ? "detection" : "detections"}{" "}
-                above threshold
+                above threshold{hidden.length ? " (filtered)" : ""}
               </h2>
               <label>
                 Confidence threshold{" "}
@@ -467,6 +508,25 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                   }}
                 />
               </label>
+              <div className="legend">
+                {Array.from(legend, ([id, name]) => (
+                  <button
+                    key={id}
+                    aria-pressed={!hidden.includes(id)}
+                    onClick={() => {
+                      setActive(-1);
+                      setHidden((old) =>
+                        old.includes(id)
+                          ? old.filter((x) => x !== id)
+                          : [...old, id],
+                      );
+                    }}
+                  >
+                    <i style={{ backgroundColor: colors[id] }} />
+                    {name}
+                  </button>
+                ))}
+              </div>
               {items.map((d, i) => (
                 <button
                   className={`finding ${active === i ? "active" : ""}`}
@@ -495,6 +555,32 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                 </button>
               ))}
               <p>{result.notes.join(" ")}</p>
+              <button
+                className="action"
+                onClick={() =>
+                  file &&
+                  exportPng(file, items).catch(() =>
+                    setNotice("Could not encode image."),
+                  )
+                }
+              >
+                Download annotated PNG
+              </button>
+              <button
+                className="action"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(
+                      JSON.stringify(result, null, 2),
+                    );
+                    setNotice("JSON copied.");
+                  } catch {
+                    setNotice("Clipboard blocked. Use Download JSON.");
+                  }
+                }}
+              >
+                Copy JSON
+              </button>
               <button className="action" onClick={() => save(result)}>
                 <FileJson size={17} /> Download JSON <Download size={15} />
               </button>
@@ -532,11 +618,16 @@ function App() {
   const [light, setLight] = useState(
     () => localStorage.getItem("theme") === "light",
   );
-  const { data, isError } = useQuery({
+  const { data, isError, isPending } = useQuery({
     queryKey: ["health"],
     queryFn: health,
     retry: 2,
   });
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 2500);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark";
     localStorage.setItem("theme", light ? "light" : "dark");
@@ -574,6 +665,11 @@ function App() {
           </button>
         </nav>
       </header>
+      {isPending && slow && (
+        <p className="banner" role="status">
+          Server is waking up. The first request can take about a minute.
+        </p>
+      )}
       <Suspense fallback={<main>Loading workspace...</main>}>
         <Routes>
           <Route path="/" element={<Home />} />

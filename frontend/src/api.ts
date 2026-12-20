@@ -62,6 +62,8 @@ export const models = async () => {
         pretrained: z.string(),
         classes: z.array(z.string()),
         threshold: unit,
+        settings: z.record(z.string(), z.unknown()).optional(),
+        training: z.record(z.string(), z.unknown()),
         dataset: z.object({
           name: z.string(),
           license: z.string(),
@@ -74,6 +76,15 @@ export const models = async () => {
         evaluation: z.object({
           images: z.number(),
           parameters: z.number(),
+          ci: z.object({
+            macro: z
+              .object({ ap50: z.array(unit), ap50_95: z.array(unit) })
+              .optional(),
+            accuracy: z.array(unit).optional(),
+            macro_f1: z.array(unit).optional(),
+          }),
+          recall_grid: z.array(unit).optional(),
+          utc: z.string(),
           map50: unit.optional(),
           map50_95: unit.optional(),
           accuracy: unit.optional(),
@@ -83,6 +94,7 @@ export const models = async () => {
             z.string(),
             z.object({
               ap50: unit.optional(),
+              pr50: z.array(unit).optional(),
               ap50_95: unit.optional(),
               precision: unit,
               recall: unit,

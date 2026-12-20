@@ -14,6 +14,132 @@ import {
 import { erase, labels, records, summarize, type Entry } from "./store";
 import { models } from "./api";
 
+function Activity({ entries }: { entries: Entry[] }) {
+  const days = new Map<string, number>();
+  const bins = Array.from({ length: 10 }, (_, i) => ({
+    name: `${i * 10}-${i * 10 + 10}`,
+    count: 0,
+  }));
+  for (const e of entries) {
+    const day = new Date(e.at).toLocaleDateString("sv-SE");
+    days.set(day, (days.get(day) ?? 0) + 1);
+    const r = e.result;
+    const values =
+      "detections" in r
+        ? r.detections
+            .filter((d) => d.confidence >= r.display_threshold)
+            .map((d) => d.confidence)
+        : [r.top_k[0].probability];
+    values.forEach((v) => bins[Math.min(9, Math.floor(v * 10))].count++);
+  }
+  const activity = Array.from(days, ([name, count]) => ({
+    name,
+    count,
+  })).reverse();
+  return (
+    <>
+      {[
+        { title: "Confidence distribution (%)", data: bins },
+        { title: "Inspections by day", data: activity },
+      ].map(({ title, data }) => (
+        <article key={title}>
+          <b>{title}</b>
+          <ResponsiveContainer width="100%" height={210}>
+            <BarChart data={data}>
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+              <YAxis allowDecimals={false} width={32} />
+              <Tooltip />
+              <Bar dataKey="count" fill="var(--accent)" maxBarSize={44} />
+            </BarChart>
+          </ResponsiveContainer>
+        </article>
+      ))}
+    </>
+  );
+}
+
+function Analysis({
+  model: m,
+}: {
+  model: Awaited<ReturnType<typeof models>>[string];
+}) {
+  const r = m.evaluation;
+  const range = (pair: number[]) =>
+    pair.map((v) => `${(v * 100).toFixed(2)}%`).join(" to ");
+  const intervals = r.ci.macro
+    ? `mAP50 ${range(r.ci.macro.ap50)} / mAP50-95 ${range(r.ci.macro.ap50_95)}`
+    : `Accuracy ${range(r.ci.accuracy!)} / Macro-F1 ${range(r.ci.macro_f1!)}`;
+  const history = m.history.map((row) => ({
+    epoch: row.epoch,
+    train: row.train_loss ?? row["train/box_loss"],
+    validation: row.valid_loss ?? row["val/box_loss"],
+  }));
+  const [selected, setSelected] = useState(m.classes[0]);
+  const pr = r.recall_grid?.map((recall, i) => ({
+    recall,
+    precision: r.per_class[selected].pr50?.[i],
+  }));
+  return (
+    <>
+      <p>95% image bootstrap: {intervals}</p>
+      <p>
+        {r.map50 !== undefined
+          ? "Factory and class are confounded. Extra Hole boxes were observed near DropStitch; small defects can be missed."
+          : "Normal crops were not correctly recognized on the held-out fabrics. Do not rely on confidence alone."}
+      </p>
+      <details>
+        <summary>Training configuration and learning curves</summary>
+        <p>
+          {pr ? "Box loss" : "Cross-entropy loss"} / training in teal,
+          validation in amber
+        </p>
+        <ResponsiveContainer width="100%" height={240}>
+          <LineChart data={history}>
+            <XAxis dataKey="epoch" />
+            <YAxis />
+            <Tooltip />
+            <Line dataKey="train" dot={false} stroke="var(--accent)" />
+            <Line dataKey="validation" dot={false} stroke="#dd983c" />
+          </LineChart>
+        </ResponsiveContainer>
+        <pre>{JSON.stringify(m.settings ?? m.training, null, 2)}</pre>
+      </details>
+      {pr && (
+        <details>
+          <summary>Precision vs recall at IoU 0.50</summary>
+          <div className="tools">
+            <select
+              aria-label="PR curve class"
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+            >
+              {m.classes.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <LineChart data={pr}>
+              <XAxis dataKey="recall" type="number" domain={[0, 1]} />
+              <YAxis domain={[0, 1]} />
+              <Tooltip />
+              <Line
+                type="stepAfter"
+                dataKey="precision"
+                dot={false}
+                stroke="var(--accent)"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </details>
+      )}
+      <small>
+        Evaluation release: {r.utc} / {m.version}
+      </small>
+    </>
+  );
+}
+
 function exportList(rows: Entry[], csv: boolean) {
   const cell = (s: string) =>
     `"${(/^[=+\-@\t\r]/.test(s) ? "'" : "") + s.replaceAll('"', '""')}"`;
@@ -152,6 +278,7 @@ export default function Records({
                     </LineChart>
                   </ResponsiveContainer>
                 </article>
+                <Activity entries={entries} />
               </section>
               <h2>Recent inspections</h2>
             </>
@@ -372,6 +499,7 @@ export function ModelInfo({ compact = false }: { compact?: boolean }) {
                       </tbody>
                     </table>
                   </div>
+                  <Analysis model={m} />
                   <details>
                     <summary>
                       Confusion matrix &middot; actual rows, predicted columns

@@ -1,4 +1,42 @@
 @import "tailwindcss";
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.legend button {
+  font-size: 12px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.legend button[aria-pressed="false"] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.legend i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.banner {
+  text-align: center;
+  padding: 12px;
+  background: var(--panel);
+}
+.model pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font: 12px var(--mono);
+  margin: 16px 0;
+}
+[data-theme="light"] .warning {
+  color: #8b4500;
+}
 .hero,
 .numbers,
 .steps {
