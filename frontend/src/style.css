@@ -1,4 +1,188 @@
 @import "tailwindcss";
+.links,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.links {
+  margin-left: 4%;
+  gap: 18px;
+}
+.links a,
+.tabs a {
+  text-transform: capitalize;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 0;
+}
+.links .active,
+.tabs .active {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 -2px var(--accent);
+}
+.tools {
+  margin: 22px 0;
+}
+.tabs {
+  margin: 8px 0 14px;
+  gap: 22px;
+}
+.tools input,
+.tools select {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--panel);
+  max-width: 100%;
+}
+.kpis,
+.charts {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.charts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kpis article,
+.charts article,
+.model,
+dialog {
+  padding: 24px;
+  gap: 14px;
+}
+.model,
+.empty {
+  margin: 24px 0;
+}
+.model a,
+footer a {
+  color: var(--accent);
+}
+h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.entry {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--edge);
+  padding: 16px 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.entry:hover {
+  color: var(--accent);
+}
+.entry span {
+  flex: 1;
+}
+.entry b {
+  max-width: 35%;
+}
+.entry small {
+  display: block;
+  margin-top: 6px;
+}
+.entry img {
+  width: 72px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+dialog {
+  margin: auto;
+  max-width: min(500px, 92%);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--edge);
+}
+dialog::backdrop {
+  background: #02060acc;
+}
+dialog button {
+  margin-top: 16px;
+  width: 100%;
+}
+.savedPhoto {
+  position: relative;
+  width: fit-content;
+  margin: 16px auto;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  font: 13px var(--mono);
+  width: 100%;
+}
+td,
+th {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+th {
+  color: var(--muted);
+}
+summary {
+  cursor: pointer;
+}
+.warning {
+  color: #efab4e;
+}
+progress,
+meter {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+  height: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 930px) {
+  header nav {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 14px 0 0;
+  }
+  .links {
+    margin: 0;
+    order: 4;
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .links a {
+    font-size: 13px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  .kpis article,
+  .model {
+    padding: 16px;
+  }
+  .entry {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .entry small {
+    font-size: 10px;
+  }
+}
 :root {
   color-scheme: dark;
   --bg: #0b1015;

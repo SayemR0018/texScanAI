@@ -15,15 +15,37 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link } from "react-router-dom";
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/jetbrains-mono/latin-500.css";
-import { detect, health, type Detection, type Fabric } from "./api";
+import {
+  detect,
+  health,
+  type Detection,
+  type Fabric,
+  type Stitch,
+  type Result,
+} from "./api";
+import { remember } from "./store";
 import "./style.css";
 
 const samples = [
@@ -47,8 +69,14 @@ const colors = [
 ];
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 const client = new QueryClient();
+const Records = lazy(() => import("./records"));
+const ModelInfo = lazy(() =>
+  import("./records").then((m) => ({ default: m.ModelInfo })),
+);
+const source =
+  import.meta.env.VITE_SOURCE_URL || "https://github.com/SayemR0018/texScanAI";
 
-function save(result: Fabric) {
+function save(result: Result) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }),
@@ -105,13 +133,15 @@ function Overlay({
   );
 }
 
-function Inspect() {
+function Inspect({ seam = false }: { seam?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Fabric>();
+  const [classification, setClassification] = useState<Stitch>();
+  const [notice, setNotice] = useState("");
   const [threshold, setThreshold] = useState(0);
   const [active, setActive] = useState(-1);
   const [drag, setDrag] = useState(false);
@@ -129,6 +159,8 @@ function Inspect() {
       setError("");
       setFile(undefined);
       setResult(undefined);
+      setClassification(undefined);
+      setNotice("");
       setActive(-1);
       setUrl("");
       if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
@@ -143,9 +175,18 @@ function Inspect() {
       setUrl(URL.createObjectURL(f));
       setBusy(true);
       try {
-        const response = await detect(f);
-        setResult(response);
-        setThreshold(response.display_threshold);
+        const response = await detect(f, seam);
+        if ("detections" in response) {
+          setResult(response);
+          setThreshold(response.display_threshold);
+        } else setClassification(response);
+        try {
+          await remember(f, response);
+          await client.invalidateQueries({ queryKey: ["inspections"] });
+          setNotice("Saved to browser history.");
+        } catch {
+          setNotice("Browser storage unavailable. Download the JSON instead.");
+        }
       } catch (e) {
         setError(
           e instanceof TypeError
@@ -158,7 +199,7 @@ function Inspect() {
         setBusy(false);
       }
     },
-    [busy],
+    [busy, seam],
   );
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
@@ -168,7 +209,7 @@ function Inspect() {
     return () => document.removeEventListener("paste", paste);
   }, [scan]);
   async function sample(id: string) {
-    const name = `BDFD9_${id}`;
+    const name = seam ? id : `BDFD9_${id}`;
     try {
       const res = await fetch(`/samples/${name}`);
       if (!res.ok) throw Error();
@@ -183,17 +224,30 @@ function Inspect() {
       <div className="eyebrow">
         <ScanLine size={16} /> INSPECTION WORKSPACE
       </div>
-      <h1>Fabric surface</h1>
-      <p>
-        Locate visible defects in a fabric photo. Review every finding before
-        making a quality decision.
-      </p>
+      <h1>{seam ? "Seam / stitch" : "Fabric surface"}</h1>
+      <div className="tools tabs">
+        <NavLink end to="/inspect">
+          Fabric surface
+        </NavLink>
+        <NavLink to="/inspect/stitch">Seam / stitch</NavLink>
+      </div>
+      {seam ? (
+        <p>
+          Use a close-up stitch crop like StitchingNet. Images are resized to
+          224 x 224. Whole garments are out of scope.
+        </p>
+      ) : (
+        <p>
+          Locate visible defects in a fabric photo. Review every finding before
+          making a quality decision.
+        </p>
+      )}
       <input
         hidden
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        aria-label="Fabric image"
+        aria-label={seam ? "Stitch image" : "Fabric image"}
         onChange={(e) => {
           void scan(e.target.files?.[0]);
           e.target.value = "";
@@ -212,6 +266,8 @@ function Inspect() {
                   setUrl("");
                   setFile(undefined);
                   setResult(undefined);
+                  setClassification(undefined);
+                  setNotice("");
                   setError("");
                 }}
               >
@@ -222,7 +278,10 @@ function Inspect() {
           {url ? (
             <div className="stage">
               <div className="photo">
-                <img src={url} alt="Uploaded fabric" />
+                <img
+                  src={url}
+                  alt={seam ? "Uploaded stitch crop" : "Uploaded fabric"}
+                />
                 <Overlay items={items} active={active} focus={setActive} />
               </div>
             </div>
@@ -242,7 +301,9 @@ function Inspect() {
               onClick={() => input.current?.click()}
             >
               <ImageUp size={34} strokeWidth={1.5} />
-              <strong>Drop a fabric photo here</strong>
+              <strong>
+                Drop a {seam ? "stitch crop" : "fabric photo"} here
+              </strong>
               <span>or paste an image from your clipboard</span>
               <span className="cta">
                 Browse files <ArrowUpRight size={17} />
@@ -260,28 +321,30 @@ function Inspect() {
               onChange={(e) => void scan(e.target.files?.[0])}
             />
           </label>
-          <div className="samples">
-            <b>Try a sample</b>
-            <div>
-              {samples.map((id) => (
-                <button
-                  key={id}
-                  disabled={busy}
-                  onClick={() => void sample(id)}
-                  aria-label={`Inspect sample ${id}`}
-                >
-                  <img src={`/samples/BDFD9_${id}`} alt="" />
-                </button>
-              ))}
+          {!seam && (
+            <div className="samples">
+              <b>Try a sample</b>
+              <div>
+                {samples.map((id) => (
+                  <button
+                    key={id}
+                    disabled={busy}
+                    onClick={() => void sample(id)}
+                    aria-label={`Inspect sample ${id}`}
+                  >
+                    <img src={`/samples/BDFD9_${id}`} alt="" />
+                  </button>
+                ))}
+              </div>
+              <small>
+                Held-out test images &middot;{" "}
+                <a href="https://doi.org/10.17632/z49cc7zvfc.3">
+                  BDFD9 v3, Nath et al.
+                </a>{" "}
+                &middot; CC BY 4.0
+              </small>
             </div>
-            <small>
-              Held-out test images &middot;{" "}
-              <a href="https://doi.org/10.17632/z49cc7zvfc.3">
-                BDFD9 v3, Nath et al.
-              </a>{" "}
-              &middot; CC BY 4.0
-            </small>
-          </div>
+          )}
         </article>
         <article aria-live="polite">
           <div className="bar">
@@ -307,8 +370,42 @@ function Inspect() {
           ) : busy ? (
             <div className="empty">
               <ScanLine size={32} />
-              <b>Inspecting fabric...</b>
+              <b>Inspecting image...</b>
               <progress />
+            </div>
+          ) : classification ? (
+            <div className="results">
+              <small>
+                {classification.model.name} /{" "}
+                {Math.round(classification.inference_ms)} ms
+              </small>
+              <h2>{classification.predicted_class}</h2>
+              {classification.is_uncertain && (
+                <b className="warning">
+                  Uncertain &middot; manual review recommended
+                </b>
+              )}
+              {classification.top_k.map((d) => (
+                <div key={d.class_name}>
+                  {d.class_name}
+                  <strong>{pct(d.probability)}</strong>
+                  <progress value={d.probability} max={1} />
+                </div>
+              ))}
+              <label>
+                Defect probability{" "}
+                <strong>{pct(classification.binary.defect_probability)}</strong>
+                <meter
+                  min={0}
+                  max={1}
+                  value={classification.binary.defect_probability}
+                />
+              </label>
+              <p>{classification.notes.join(" ")}</p>
+              <button className="action" onClick={() => save(classification)}>
+                <FileJson size={17} />
+                Download JSON
+              </button>
             </div>
           ) : result ? (
             <div className="results">
@@ -345,6 +442,15 @@ function Inspect() {
                     <small>
                       {d.bbox_xyxy_px.map(Math.round).join(", ")} px
                     </small>
+                    <small>
+                      {pct(d.bbox_xyxy_norm[0])} left,{" "}
+                      {pct(d.bbox_xyxy_norm[1])} top &middot;{" "}
+                      {pct(
+                        (d.bbox_xyxy_norm[2] - d.bbox_xyxy_norm[0]) *
+                          (d.bbox_xyxy_norm[3] - d.bbox_xyxy_norm[1]),
+                      )}{" "}
+                      area
+                    </small>
                   </span>
                   <strong>{pct(d.confidence)}</strong>
                 </button>
@@ -361,11 +467,17 @@ function Inspect() {
             <div className="empty">
               <ScanLine size={36} strokeWidth={1.4} />
               <b>Waiting for an image</b>
-              <p>Boxes and confidence scores will appear after inspection.</p>
+              <p>
+                {seam
+                  ? "Predicted stitch classes"
+                  : "Boxes and confidence scores"}{" "}
+                will appear after inspection.
+              </p>
             </div>
           )}
           <div className="privacy">
-            <Check size={16} /> Uploads are not saved on the server.
+            <Check size={16} />{" "}
+            {notice || "Uploads are not saved on the server."}
           </div>
         </article>
       </section>
@@ -374,6 +486,10 @@ function Inspect() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = `${pathname.split("/")[1] || "Home"} | TexScan AI`;
+  }, [pathname]);
   const [light, setLight] = useState(
     () => localStorage.getItem("theme") === "light",
   );
@@ -394,6 +510,15 @@ function App() {
             <img src="/mark.svg" alt="" />
             TexScan <em>AI</em>
           </Link>
+          <div className="links">
+            {["inspect", "dashboard", "history", "model", "about"].map(
+              (path) => (
+                <NavLink key={path} to={`/${path}`}>
+                  {path[0].toUpperCase() + path.slice(1)}
+                </NavLink>
+              ),
+            )}
+          </div>
           <span className="status">
             {data?.models.fabric.loaded
               ? "Detector online"
@@ -410,7 +535,71 @@ function App() {
           </button>
         </nav>
       </header>
-      <Inspect />
+      <Suspense fallback={<main>Loading workspace...</main>}>
+        <Routes>
+          <Route path="/" element={<Inspect />} />
+          <Route path="/inspect" element={<Inspect key="fabric" />} />
+          <Route
+            path="/inspect/stitch"
+            element={<Inspect key="stitch" seam />}
+          />
+          <Route path="/dashboard" element={<Records dashboard />} />
+          <Route path="/history" element={<Records />} />
+          <Route path="/model" element={<ModelInfo />} />
+          <Route
+            path="/about"
+            element={
+              <main>
+                <div className="eyebrow">RESEARCH SCOPE</div>
+                <h1>About TexScan AI</h1>
+                <article className="model">
+                  <h2>Fabric surface detection</h2>
+                  <p>
+                    YOLO26 detects fabric surface defects, not garments. Seven
+                    of the nine BDFD9 classes come from a single factory.
+                    Session and handset effects can inflate performance. Hole
+                    and DropStitch may be ambiguous.
+                  </p>
+                  <a href="https://doi.org/10.17632/z49cc7zvfc.3">
+                    Nath et al. / BDFD9 v3 / CC BY 4.0
+                  </a>
+                </article>
+                <article className="model">
+                  <h2>Sewing-stitch classification</h2>
+                  <p>
+                    EfficientNet-B0 classifies close-up stitch crops.
+                    StitchingNet used a Raspberry Pi camera, eleven fabrics and
+                    one sewing machine. This is not a whole-garment inspector.
+                  </p>
+                  <a href="https://doi.org/10.17632/6tdthsjgfc.1">
+                    Jung and Kim / StitchingNet / CC BY-NC 4.0
+                  </a>
+                </article>
+                <article className="model">
+                  <h2>Future work</h2>
+                  <p>
+                    No verified open dataset was available for missing buttons,
+                    button-hole defects, garment measurements or dimensions, or
+                    whole-garment localization. None is implemented.
+                  </p>
+                  <a href={`${source}/tree/main/docs`}>
+                    Research documentation
+                  </a>
+                </article>
+              </main>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <main>
+                <h1>Page not found</h1>
+                <Link to="/inspect">Return to inspection</Link>
+              </main>
+            }
+          />
+        </Routes>
+      </Suspense>
       <footer>
         TexScan AI &middot;{" "}
         <a
@@ -421,7 +610,8 @@ function App() {
         >
           AGPL-3.0 source
         </a>{" "}
-        &middot; Fabric surface inspection only
+        &middot; BDFD9 CC BY 4.0 &middot; StitchingNet CC BY-NC 4.0 &middot;
+        Non-commercial coursework
       </footer>
     </>
   );

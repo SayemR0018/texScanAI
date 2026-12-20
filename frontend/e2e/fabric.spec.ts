@@ -103,5 +103,22 @@ test("fabric uploads match the evaluated local ONNX graph", async ({
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.reload();
+  await expect(page.locator(".entry")).toHaveCount(6);
+  await page.locator(".entry").filter({ hasText: "BDFD9_0339" }).click();
+  await expect(page.locator("dialog .box")).toHaveCount(2);
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.locator(".kpis article").first().locator("h2")).toHaveText(
+    "6",
+  );
+  await expect(page.locator(".model")).not.toHaveCount(0);
+  await page.getByRole("link", { name: "Model", exact: true }).click();
+  await expect(page.locator(".model").first()).toContainText("DropStitch");
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await page.getByRole("button", { name: "Confirm deletion" }).click();
+  await expect(page.getByText("No inspections yet")).toBeVisible();
   expect(errors).toEqual([]);
 });
