@@ -214,5 +214,47 @@
     "commit": "091206cf355d11643a92de28b8c48bf2cc8b4839",
     "utc": "2026-12-20T01:12:03.317924+00:00",
     "sha256": "752c992ba52c12bca22e94a6e8d4b7f0e6148913c4a6ee32120bef655f3f09a2"
+  },
+  "docs/results/fabric_confusion_matrix.png": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "8a5bd3377fe1f6c7ec3df77c9ad61b72216c047e98c562319e272f811de81482"
+  },
+  "docs/results/fabric_pr_curve.png": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "cd74ac3a99721d37df133037a67674d399dd31e845a2ad9f70568b878e1b563b"
+  },
+  "docs/results/fabric_per_class_ap.png": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "0ad8aad4644aece244125ce05a36a3711c403100301363eecdba16f7c6826135"
+  },
+  "docs/results/fabric_predictions_grid.png": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "f8a21a4b8db441e68381c3a8bf37f11db32ce0c9c2b35f5816090885ef1261dd"
+  },
+  "docs/results/fabric_failure_cases.png": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "20c52b1562f5b272008abdce7c32b88881c8f707bc7f05576d71e84659f3650b"
+  },
+  "docs/results/fabric_test_report.json": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "e39e562c4b1b08c013185f21c0835daef4a379e106e715a000e6e36589acd3db"
+  },
+  "deploy/models/fabric_inference_config.json": {
+    "command": "bash scripts/evaluate_all.sh fabric",
+    "commit": "0f43cd31507933e84b086bfd8b16d8eeaaf9b805",
+    "utc": "2026-12-20T01:42:35.464735+00:00",
+    "sha256": "9631edef5c347ff3eb8f82c6e95e9a18ee5b2c20e691affae0cc257e4cd296bd"
   }
 }

@@ -92,3 +92,9 @@ Frozen before test: `fabric-E1-seed0` by validation mAP50-95 then mAP50, seed ze
 `python -m ml.training.validate_fabric` at `091206cf355d11643a92de28b8c48bf2cc8b4839`
 
 Frozen validation micro-F1 threshold 0.25, floor 0.1. IoU 0.5, class-aware, ties favor the higher threshold.
+
+## 2026-12-20T01:42:35.464735+00:00
+
+`bash scripts/evaluate_all.sh fabric` at `0f43cd31507933e84b086bfd8b16d8eeaaf9b805`
+
+Frozen fabric test: mAP50 0.85542, mAP50-95 0.47054, F1 0.78466. Scoring and plotting 78.9 s. [Report](results/fabric_test_report.json).
