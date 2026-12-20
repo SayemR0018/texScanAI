@@ -6,7 +6,7 @@ import sys
 
 import yaml
 
-from ml.common import RESULTS, log, provenance, read, register, save
+from ml.common import RESULTS, RUNS, log, provenance, read, register, save
 
 
 def repeat():
@@ -16,6 +16,12 @@ def repeat():
     runs = [original]
     for seed in (1, 2):
         name = f"fabric-{exp}-seed{seed}"
+        # Preserve an interrupted run. A fresh seeded replay avoids relying
+        # on restoration of augmentation RNGs and dataloader worker state.
+        suffix = ""
+        if (RUNS / name).exists() and not (RESULTS / name / "run.json").exists():
+            suffix = "-restart"
+            name += suffix
         path = RESULTS / name / "run.json"
         if not path.exists():
             subprocess.run(
@@ -33,6 +39,7 @@ def repeat():
                     str(config["epochs"]),
                     "--workers",
                     str(config["workers"]),
+                    *([f"--suffix={suffix}"] if suffix else []),
                 ],
                 check=True,
             )
@@ -65,7 +72,14 @@ def repeat():
         }
     target = RESULTS / "fabric_seeds.json"
     save(
-        target, {**run, "experiment": exp, "seeds": [r["seed"] for r in runs], **score}
+        target,
+        {
+            **run,
+            "experiment": exp,
+            "seeds": [r["seed"] for r in runs],
+            "run_ids": [r["run_id"] for r in runs],
+            **score,
+        },
     )
     register(run, [target])
     log(
