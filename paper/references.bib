@@ -1,304 +1,348 @@
-% Verified references (see REFERENCE_CHECK.md).
-% DOI entries checked against Crossref/DataCite; arXiv IDs via arXiv API;
-% venue pages via HTTP 200 check. All checks on 2026-12-20.
-
-% ---------- object detection ----------
-@inproceedings{redmon2016yolo,
-  author={Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
-  title={You Only Look Once: Unified, Real-Time Object Detection},
-  booktitle={Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2016}, doi={10.1109/CVPR.2016.91}}
-
-@article{ren2017faster,
-  author={Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
-  title={Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks},
-  journal={IEEE Trans. Pattern Anal. Mach. Intell.}, year={2017}, doi={10.1109/TPAMI.2016.2577031}}
-
-@inproceedings{lin2014coco,
-  author={Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
-  title={Microsoft COCO: Common Objects in Context},
-  booktitle={Proc. Eur. Conf. Computer Vision (ECCV)}, year={2014},
-  doi={10.1007/978-3-319-10602-1_48}}
-
-@article{everingham2010voc,
-  author={Everingham, Mark and Van Gool, Luc and Williams, Christopher K. I. and Winn, John and Zisserman, Andrew},
-  title={The Pascal Visual Object Classes (VOC) Challenge},
-  journal={Int. J. Comput. Vis.}, year={2010}, doi={10.1007/s11263-009-0275-4}}
-
-@inproceedings{carion2020detr,
-  author={Carion, Nicolas and Massa, Francisco and Synnaeve, Gabriel and Usunier, Nicolas and Kirillov, Alexander and Zagoruyko, Sergey},
-  title={End-to-End Object Detection with Transformers},
-  booktitle={Proc. Eur. Conf. Computer Vision (ECCV)}, year={2020},
-  doi={10.1007/978-3-030-58452-8_13}}
-
-@inproceedings{zhao2024rtdetr,
-  author={Zhao, Yian and Lv, Wenyu and Xu, Shangliang and Wei, Jinman and Wang, Guanzhong and Dang, Qingqing and Liu, Yi and Chen, Jie},
-  title={DETRs Beat YOLOs on Real-Time Object Detection},
-  booktitle={Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2024}, doi={10.1109/CVPR52733.2024.01605}}
-
-@article{wang2024yolov10,
-  author={Wang, Ao and Chen, Hui and Liu, Lihao and Chen, Kai and Lin, Zijia and Han, Jungong and Ding, Guiguang},
-  title={YOLOv10: Real-Time End-to-End Object Detection},
-  journal={arXiv:2405.14458}, year={2024}}
-
-@article{bochkovskiy2020yolov4,
-  author={Bochkovskiy, Alexey and Wang, Chien-Yao and Liao, Hong-Yuan Mark},
-  title={YOLOv4: Optimal Speed and Accuracy of Object Detection},
-  journal={arXiv:2004.10934}, year={2020}}
-
-@article{khanam2024yolov11,
-  author={Khanam, Rahima and Hussain, Muhammad},
-  title={YOLOv11: An Overview of the Key Architectural Enhancements},
-  journal={arXiv:2410.17725}, year={2024}}
-
-@misc{ultralytics_yolo26,
-  author={{Ultralytics}},
-  title={YOLO26: Model Documentation and Reference Implementation},
-  year={2026}, howpublished={\url{https://docs.ultralytics.com/models/yolo26/}},
-  note={Version 8.4.250, released January 2026, AGPL-3.0 license}}
-
-@article{padilla2021metrics,
-  author={Padilla, Rafael and Passos, Wesley L. and Dias, T{\^e}lio L. B. and Netto, Sergio L. and da Silva, Eduardo A. B.},
-  title={A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit},
-  journal={Electronics}, year={2021}, doi={10.3390/electronics10030279}}
-
-@inproceedings{deng2009imagenet,
-  author={Deng, Jia and Dong, Wei and Socher, Richard and Li, Li-Jia and Li, Kai and Fei-Fei, Li},
-  title={ImageNet: A Large-Scale Hierarchical Image Database},
-  booktitle={Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2009}, doi={10.1109/CVPR.2009.5206848}}
-
-% ---------- classification backbone and training ----------
-@inproceedings{tan2019efficientnet,
-  author={Tan, Mingxing and Le, Quoc V.},
-  title={EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks},
-  booktitle={Proc. Int. Conf. Machine Learning (ICML), PMLR 97},
-  year={2019}, pages={6105--6114}}
-
-@inproceedings{sandler2018mobilenetv2,
-  author={Sandler, Mark and Howard, Andrew and Zhu, Menglong and Zhmoginov, Andrey and Chen, Liang-Chieh},
-  title={MobileNetV2: Inverted Residuals and Linear Bottlenecks},
-  booktitle={Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2018}, doi={10.1109/CVPR.2018.00474}}
-
-@inproceedings{hu2018senet,
-  author={Hu, Jie and Shen, Li and Sun, Gang},
-  title={Squeeze-and-Excitation Networks},
-  booktitle={Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2018}, doi={10.1109/CVPR.2018.00745}}
-
-@inproceedings{loshchilov2019adamw,
-  author={Loshchilov, Ilya and Hutter, Frank},
-  title={Decoupled Weight Decay Regularization},
-  booktitle={Int. Conf. Learning Representations (ICLR)}, year={2019}}
-
-@inproceedings{loshchilov2017sgdr,
-  author={Loshchilov, Ilya and Hutter, Frank},
-  title={SGDR: Stochastic Gradient Descent with Warm Restarts},
-  booktitle={Int. Conf. Learning Representations (ICLR)}, year={2017}}
-
-@inproceedings{szegedy2016smooth,
-  author={Szegedy, Christian and Vanhoucke, Vincent and Ioffe, Sergey and Shlens, Jonathon and Wojna, Zbigniew},
-  title={Rethinking the Inception Architecture for Computer Vision},
-  booktitle={Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2016}, doi={10.1109/CVPR.2016.308}}
-
-@inproceedings{paszke2019pytorch,
-  author={Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and others},
-  title={PyTorch: An Imperative Style, High-Performance Deep Learning Library},
-  booktitle={Advances in Neural Information Processing Systems 32 (NeurIPS)},
-  year={2019}}
-
-% ---------- fabric / garment datasets and inspection ----------
 @article{silvestre2019afid,
   author={Silvestre-Blanes, Javier and Albero-Albero, Teresa and Miralles, Ignacio and P{\'e}rez-Llorens, Rub{\'e}n and Moreno, Jorge},
-  title={A Public Fabric Database for Defect Detection Methods and Results},
-  journal={AUTEX Research Journal}, volume={19}, number={4}, pages={363--374},
-  year={2019}, doi={10.2478/aut-2019-0035}}
+  title={{A Public Fabric Database for Defect Detection Methods and Results}},
+  year={2019},
+  journal={Autex Research Journal},
+  volume={19},
+  number={4},
+  pages={363--374},
+  doi={10.2478/aut-2019-0035},
+  note={doi: \nolinkurl{10.2478/aut-2019-0035}}
+}
 
-@inproceedings{bergmann2019mvtec,
-  author={Bergmann, Paul and Fauser, Michael and Sattlegger, David and Steger, Carsten},
-  title={MVTec AD --- A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection},
-  booktitle={Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2019}, doi={10.1109/CVPR.2019.00982}}
-
-@article{bergmann2021mvtec,
-  author={Bergmann, Paul and Batzner, Kilian and Fauser, Michael and Sattlegger, David and Steger, Carsten},
-  title={The MVTec Anomaly Detection Dataset: A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection},
-  journal={Int. J. Comput. Vis.}, year={2021}, doi={10.1007/s11263-020-01400-4}}
-
-@inproceedings{roth2022patchcore,
-  author={Roth, Karsten and Pemula, Latha and Zepeda, Joaquin and Sch{\"o}lkopf, Bernhard and Brox, Thomas and Gehler, Peter},
-  title={Towards Total Recall in Industrial Anomaly Detection},
-  booktitle={Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2022}, doi={10.1109/CVPR52688.2022.01392}}
-
-@article{kumar2008survey,
-  author={Kumar, Ajay},
-  title={Computer-Vision-Based Fabric Defect Detection: A Survey},
-  journal={IEEE Trans. Ind. Electron.}, volume={55}, number={1}, pages={348--363},
-  year={2008}, doi={10.1109/TIE.1930.896476}}
-
-@article{ngan2011survey,
-  author={Ngan, Henry Y. T. and Pang, Grantham K. H. and Yung, Nelson H. C.},
-  title={Automated Fabric Defect Detection---A Review},
-  journal={Image and Vision Computing}, volume={29}, number={7}, pages={442--458},
-  year={2011}, doi={10.1016/j.imavis.2011.02.002}}
-
-@article{hanbay2016survey,
-  author={Hanbay, Kutlucan and Talu, Muhammed Fatih and {\"O}zg{\"u}ven, {\"O}mer Faruk},
-  title={Fabric Defect Detection Systems and Methods---A Systematic Literature Review},
-  journal={Optik}, volume={127}, number={24}, pages={11960--11973},
-  year={2016}, doi={10.1016/j.ijleo.2016.09.110}}
+@article{fabricspot,
+  author={Islam, Farzana and {Sumaya} and Monir, Md Fahad and Islam, Ashraful},
+  title={{FabricSpotDefect: An annotated dataset for identifying spot defects in different fabric types}},
+  year={2024},
+  journal={Data in Brief},
+  volume={57},
+  pages={111165},
+  doi={10.1016/j.dib.2024.111165},
+  note={doi: \nolinkurl{10.1016/j.dib.2024.111165}}
+}
 
 @article{jing2022mobileunet,
   author={Jing, Junfeng and Wang, Zhen and R{\"a}tsch, Matthias and Zhang, Huanhuan},
-  title={Mobile-Unet: An Efficient Convolutional Neural Network for Fabric Defect Detection},
-  journal={Textile Research Journal}, volume={92}, number={13--14}, pages={2127--2145},
-  year={2022}, doi={10.1177/0040517520928604}}
+  title={{Mobile-Unet: An efficient convolutional neural network for fabric defect detection}},
+  year={2022},
+  journal={Textile Research Journal},
+  volume={92},
+  number={1--2},
+  pages={30--42},
+  doi={10.1177/0040517520928604},
+  note={doi: \nolinkurl{10.1177/0040517520928604}}
+}
 
 @article{mao2025yoloreview,
-  author={Mao, Yuan and Hong, Hui},
-  title={YOLO Object Detection for Real-Time Fabric Defect Inspection in the Textile Industry: A Review of YOLOv1 to YOLOv11},
-  journal={Sensors}, year={2025}, doi={10.3390/s25072270}}
+  author={Mao, Makara and Hong, Min},
+  title={{YOLO Object Detection for Real-Time Fabric Defect Inspection in the Textile Industry: A Review of YOLOv1 to YOLOv11}},
+  year={2025},
+  journal={Sensors},
+  volume={25},
+  number={7},
+  pages={2270},
+  doi={10.3390/s25072270},
+  note={doi: \nolinkurl{10.3390/s25072270}}
+}
 
 @misc{nath2026bdfd9,
   author={Nath, Prious Chandra and Zahra, Farhin and Islam, Aminul and Shah, MD. Meraz Ahasan and Miah, M. Saef Ullah and Rahman, M. Mostafizur},
-  title={BDFD9: An Annotated Image Dataset of Nine Fabric Defect Types Collected in Bangladeshi Textile and Garment Factories},
-  year={2026}, doi={10.17632/z49cc7zvfc.3},
-  howpublished={Mendeley Data, V3}, note={CC BY 4.0}}
-
-% ---------- sewing / stitch inspection ----------
-@article{jung2025stitchingnet,
-  author={Jung, Woo-Kyun and Kang, Min-Ju and Kwon, Yun-Chang and Kim, Hyungjung},
-  title={StitchingNet and Deep Transfer Learning Method for Sewing Stitch Defect Detection},
-  journal={Journal of Computational Design and Engineering},
-  volume={12}, number={4}, pages={140--154},
-  year={2025}, doi={10.1093/jcde/qwaf037}}
+  title={{BDFD9: An annotated image dataset of nine fabric defect types collected in Bangladeshi textile and garment factories}},
+  year={2026},
+  howpublished={Mendeley Data, v3, CC BY 4.0},
+  doi={10.17632/z49cc7zvfc.3},
+  note={doi: \nolinkurl{10.17632/z49cc7zvfc.3}}
+}
 
 @misc{jung2025stitchdata,
   author={Jung, Woo-Kyun and Kim, Hyungjung},
-  title={StitchingNet}, year={2025}, doi={10.17632/6tdthsjgfc.1},
-  howpublished={Mendeley Data, V1}, note={CC BY-NC 4.0}}
+  title={{StitchingNet}},
+  year={2025},
+  howpublished={Mendeley Data, v1, CC BY-NC 4.0},
+  doi={10.17632/6tdthsjgfc.1},
+  note={doi: \nolinkurl{10.17632/6tdthsjgfc.1}}
+}
+
+@article{jung2025stitchingnet,
+  author={Jung, Woo-Kyun and Kang, Jingu and Kwon, Woojin and Kim, Hyungjung},
+  title={{StitchingNet and deep transfer learning method for sewing stitch defect detection}},
+  year={2025},
+  journal={Journal of Computational Design and Engineering},
+  volume={12},
+  number={4},
+  pages={140--154},
+  doi={10.1093/jcde/qwaf037},
+  note={doi: \nolinkurl{10.1093/jcde/qwaf037}}
+}
+
+@article{sewingyolo,
+  author={Latha, Karthika and Sundaramoorthy, Suriya and Subramoniapillai, Viju},
+  title={{Sewing defect detection using YOLOv8: a deep learning approach}},
+  year={2026},
+  journal={Research Journal of Textile and Apparel},
+  volume={30},
+  number={3},
+  pages={609--623},
+  doi={10.1108/rjta-06-2025-0120},
+  note={doi: \nolinkurl{10.1108/rjta-06-2025-0120}}
+}
 
 @article{abdallah2026yolo11seams,
-  author={Abdallah, Manel Ben and Adolphe, Damien and Zouari, Bechir},
-  title={Automatic Detection of Crooked Seams and Skipped Stitches Using YOLOv11: A Deep Learning Approach},
-  journal={Textiles}, year={2026}, doi={10.3390/textiles6030082}}
+  author={Abdallah, Sana Ben and Adolphe, Dominique C. and Zouari, Ramzi and Khedher, Faouzi and Jaouachi, Boubaker},
+  title={{Automatic Detection of Crooked Seams and Skipped Stitches Using YOLOv11: A Deep Learning Approach}},
+  year={2026},
+  journal={Textiles},
+  volume={6},
+  number={3},
+  pages={82},
+  doi={10.3390/textiles6030082},
+  note={doi: \nolinkurl{10.3390/textiles6030082}}
+}
 
-@article{benabdallah2026sewingyolo11,
-  author={Ben Abdallah, Manel and Khedher, Akram and Zouari, Bechir},
-  title={Enhanced Sewing Defect Detection with YOLOv11: Toward Smart Quality Control in the Apparel Industry},
-  journal={The Journal of the Textile Institute}, year={2026},
-  doi={10.1080/00405000.2026.2719013}}
+@inproceedings{bergmann2019mvtec,
+  author={Bergmann, Paul and Fauser, Michael and Sattlegger, David and Steger, Carsten},
+  title={{MVTec AD --- A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection}},
+  year={2019},
+  booktitle={2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages={9584--9592},
+  doi={10.1109/cvpr.2019.00982},
+  note={doi: \nolinkurl{10.1109/cvpr.2019.00982}}
+}
 
-@article{rjta2025yolov8sewing,
-  title={Sewing Defect Detection Using YOLOv8: A Deep Learning Approach},
-  journal={Research Journal of Textile and Apparel}, year={2025},
-  doi={10.1108/rjta-06-2025-0120}}
+@article{bergmann2021mvtec,
+  author={Bergmann, Paul and Batzner, Kilian and Fauser, Michael and Sattlegger, David and Steger, Carsten},
+  title={{The MVTec Anomaly Detection Dataset: A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection}},
+  year={2021},
+  journal={International Journal of Computer Vision},
+  volume={129},
+  number={4},
+  pages={1038--1059},
+  doi={10.1007/s11263-020-01400-4},
+  note={doi: \nolinkurl{10.1007/s11263-020-01400-4}}
+}
 
-@article{tekstilec2025sewing,
-  title={Automated Sewing Defect Detection Through Convolutional Neural Network and Computer Vision Technique},
-  journal={Tekstilec}, year={2025}, doi={10.14502/tekstilec.68.2025144}}
+@inproceedings{roth2022patchcore,
+  author={Roth, Karsten and Pemula, Latha and Zepeda, Joaquin and Sch{\"o}lkopf, Bernhard and Brox, Thomas and Gehler, Peter},
+  title={{Towards Total Recall in Industrial Anomaly Detection}},
+  year={2022},
+  booktitle={2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages={14298--14308},
+  doi={10.1109/cvpr52688.2022.01392},
+  note={doi: \nolinkurl{10.1109/cvpr52688.2022.01392}}
+}
 
-% ---------- evaluation pitfalls and calibration ----------
-@article{geirhos2020shortcut,
-  author={Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and Zemel, Richard and Brendel, Wieland and Bethge, Matthias and Wichmann, Felix A.},
-  title={Shortcut Learning in Deep Neural Networks},
-  journal={Nature Machine Intelligence}, year={2020}, doi={10.1038/s42256-020-00257-z}}
+@inproceedings{redmon2016yolo,
+  author={Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
+  title={{You Only Look Once: Unified, Real-Time Object Detection}},
+  year={2016},
+  booktitle={2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages={779--788},
+  doi={10.1109/cvpr.2016.91},
+  note={doi: \nolinkurl{10.1109/cvpr.2016.91}}
+}
 
-@inproceedings{guo2017calibration,
-  author={Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
-  title={On Calibration of Modern Neural Networks},
-  booktitle={Proc. Int. Conf. Machine Learning (ICML), PMLR 70},
-  year={2017}, pages={1321--1330}}
+@article{ren2017faster,
+  author={Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+  title={{Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks}},
+  year={2017},
+  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume={39},
+  number={6},
+  pages={1137--1149},
+  doi={10.1109/tpami.2016.2577031},
+  note={doi: \nolinkurl{10.1109/tpami.2016.2577031}}
+}
 
-@inproceedings{naeini2015ece,
-  author={Pakdaman Naeini, Mahdi and Cooper, Gregory F. and Hauskrecht, Milos},
-  title={Obtaining Well Calibrated Probabilities Using Bayesian Binning},
-  booktitle={Proc. AAAI Conf. Artificial Intelligence}, year={2015},
-  doi={10.1609/aaai.v29i1.9602}}
+@inproceedings{lin2014coco,
+  author={Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
+  title={{Microsoft COCO: Common Objects in Context}},
+  year={2014},
+  booktitle={Computer Vision -- ECCV 2014},
+  pages={740--755},
+  doi={10.1007/978-3-319-10602-1_48},
+  note={doi: \nolinkurl{10.1007/978-3-319-10602-1_48}}
+}
 
-@inproceedings{hendrycks2017baseline,
-  author={Hendrycks, Dan and Gimpel, Kevin},
-  title={A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks},
-  booktitle={Int. Conf. Learning Representations (ICLR)}, year={2017}}
+@misc{wang2024yolov10,
+  author={Wang, Ao and Chen, Hui and Liu, Lihao and Chen, Kai and Lin, Zijia and Han, Jungong and Ding, Guiguang},
+  title={{YOLOv10: Real-Time End-to-End Object Detection}},
+  year={2024},
+  howpublished={arXiv:2405.14458}
+}
 
-@article{efron1979bootstrap,
-  author={Efron, Bradley},
-  title={Bootstrap Methods: Another Look at the Jackknife},
-  journal={The Annals of Statistics}, volume={7}, number={1}, pages={1--26},
-  year={1979}, doi={10.1214/aos/1176344552}}
+@misc{ultralytics_yolo26,
+  author={{Ultralytics}},
+  title={{YOLO26 Models, Benchmarks and Usage Examples}},
+  howpublished={\url{https://docs.ultralytics.com/models/yolo26/}},
+  note={Accessed Dec. 24, 2026}
+}
+
+@misc{mobilenet,
+  author={Howard, Andrew G. and Zhu, Menglong and Chen, Bo and Kalenichenko, Dmitry and Wang, Weijun and Weyand, Tobias and Andreetto, Marco and Adam, Hartwig},
+  title={{MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications}},
+  year={2017},
+  howpublished={arXiv:1704.04861}
+}
+
+@inproceedings{sandler2018mobilenetv2,
+  author={Sandler, Mark and Howard, Andrew and Zhu, Menglong and Zhmoginov, Andrey and Chen, Liang-Chieh},
+  title={{MobileNetV2: Inverted Residuals and Linear Bottlenecks}},
+  year={2018},
+  booktitle={2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages={4510--4520},
+  doi={10.1109/cvpr.2018.00474},
+  note={doi: \nolinkurl{10.1109/cvpr.2018.00474}}
+}
+
+@inproceedings{tan2019efficientnet,
+  author={Mingxing Tan and Quoc Le},
+  title={{EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks}},
+  year={2019},
+  booktitle={International Conference on Machine Learning},
+  pages={6105--6114}
+}
+
+@misc{adamw,
+  author={Loshchilov, Ilya and Hutter, Frank},
+  title={{Decoupled Weight Decay Regularization}},
+  year={2017},
+  howpublished={arXiv:1711.05101}
+}
 
 @article{kaufman2012leakage,
   author={Kaufman, Shachar and Rosset, Saharon and Perlich, Claudia and Stitelman, Ori},
-  title={Leakage in Data Mining: Formulation, Detection, and Avoidance},
-  journal={ACM Trans. Knowl. Discov. Data}, volume={6}, number={4},
-  year={2012}, doi={10.1145/2382577.2382579}}
-
-@article{roberts2017blocked,
-  author={Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, Jos{\'e} J. and Schr{\"o}der, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
-  title={Cross-Validation Strategies for Data with Temporal, Spatial, Hierarchical, or Phylogenetic Structure},
-  journal={Ecography}, volume={40}, number={8}, pages={913--929},
-  year={2017}, doi={10.1111/ecog.02881}}
+  title={{Leakage in data mining: Formulation, detection, and avoidance}},
+  year={2012},
+  journal={ACM Transactions on Knowledge Discovery from Data},
+  volume={6},
+  number={4},
+  pages={1--21},
+  doi={10.1145/2382577.2382579},
+  note={doi: \nolinkurl{10.1145/2382577.2382579}}
+}
 
 @article{kapoor2023leakage,
   author={Kapoor, Sayash and Narayanan, Arvind},
-  title={Leakage and the Reproducibility Crisis in Machine-Learning-Based Science},
-  journal={Patterns}, year={2023}, doi={10.1016/j.patter.2023.100804}}
-
-@article{zech2018hospital,
-  author={Zech, John R. and Badgeley, Marcus A. and Liu, Manway and Costa, Anthony B. and Titano, Joseph J. and Oermann, Eric Karl},
-  title={Variable Generalization Performance of a Deep Learning Model to Detect Pneumonia in Chest Radiographs: A Cross-Sectional Study},
-  journal={PLOS Medicine}, year={2018}, doi={10.1371/journal.pmed.1002683}}
-
-@inproceedings{torralba2011bias,
-  author={Torralba, Antonio and Efros, Alexei A.},
-  title={Unbiased Look at Dataset Bias},
-  booktitle={Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)},
-  year={2011}, doi={10.1109/CVPR.2011.5995347}}
-
-@inproceedings{recht2019imagenet,
-  author={Recht, Benjamin and Roelofs, Rebecca and Schmidt, Ludwig and Shankar, Vaishaal},
-  title={Do ImageNet Classifiers Generalize to ImageNet?},
-  booktitle={Proc. Int. Conf. Machine Learning (ICML), PMLR 97},
-  year={2019}, pages={5389--5400}}
+  title={{Leakage and the reproducibility crisis in machine-learning-based science}},
+  year={2023},
+  journal={Patterns},
+  volume={4},
+  number={9},
+  pages={100804},
+  doi={10.1016/j.patter.2023.100804},
+  note={doi: \nolinkurl{10.1016/j.patter.2023.100804}}
+}
 
 @article{cawley2010overfit,
-  author={Cawley, Gavin C. and Talbot, Nicola L. C.},
-  title={On Over-Fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation},
-  journal={J. Mach. Learn. Res.}, volume={11}, pages={2079--2107}, year={2010}}
+  author={Gavin C. Cawley and Nicola L. C. Talbot},
+  title={{On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation}},
+  year={2010},
+  journal={Journal of Machine Learning Research},
+  volume={11},
+  pages={2079--2107}
+}
 
-@article{raschka2018evaluation,
-  author={Raschka, Sebastian},
-  title={Model Evaluation, Model Selection, and Algorithm Selection in Machine Learning},
-  journal={arXiv:1811.12808}, year={2018}}
+@article{roberts2017blocked,
+  author={Roberts, David R. and Bahn, Volker and Ciuti, Simone and Boyce, Mark S. and Elith, Jane and Guillera-Arroita, Gurutzeta and Hauenstein, Severin and Lahoz-Monfort, Jos{\'e} J. and Schr{\"o}der, Boris and Thuiller, Wilfried and Warton, David I. and Wintle, Brendan A. and Hartig, Florian and Dormann, Carsten F.},
+  title={{Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure}},
+  year={2017},
+  journal={Ecography},
+  volume={40},
+  number={8},
+  pages={913--929},
+  doi={10.1111/ecog.02881},
+  note={doi: \nolinkurl{10.1111/ecog.02881}}
+}
 
-% ---------- deployment and documentation ----------
+@article{geirhos2020shortcut,
+  author={Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and Zemel, Richard and Brendel, Wieland and Bethge, Matthias and Wichmann, Felix A.},
+  title={{Shortcut learning in deep neural networks}},
+  year={2020},
+  journal={Nature Machine Intelligence},
+  volume={2},
+  number={11},
+  pages={665--673},
+  doi={10.1038/s42256-020-00257-z},
+  note={doi: \nolinkurl{10.1038/s42256-020-00257-z}}
+}
+
+@inproceedings{recht2019imagenet,
+  author={Benjamin Recht and Rebecca Roelofs and Ludwig Schmidt and Vaishaal Shankar},
+  title={{Do ImageNet Classifiers Generalize to ImageNet?}},
+  year={2019},
+  booktitle={International Conference on Machine Learning},
+  pages={5389--5400}
+}
+
+@article{padilla2021metrics,
+  author={Padilla, Rafael and Passos, Wesley L. and Dias, Thadeu L. B. and Netto, Sergio L. and da Silva, Eduardo A. B.},
+  title={{A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit}},
+  year={2021},
+  journal={Electronics},
+  volume={10},
+  number={3},
+  pages={279},
+  doi={10.3390/electronics10030279},
+  note={doi: \nolinkurl{10.3390/electronics10030279}}
+}
+
+@inproceedings{guo2017calibration,
+  author={Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
+  title={{On Calibration of Modern Neural Networks}},
+  year={2017},
+  booktitle={International Conference on Machine Learning},
+  pages={1321--1330}
+}
+
+@misc{hendrycks2016baseline,
+  author={Hendrycks, Dan and Gimpel, Kevin},
+  title={{A Baseline for Detecting Misclassified and Out-of-Distribution Examples in Neural Networks}},
+  year={2016},
+  howpublished={arXiv:1610.02136}
+}
+
+@article{efron1979bootstrap,
+  author={Efron, B.},
+  title={{Bootstrap Methods: Another Look at the Jackknife}},
+  year={1979},
+  journal={The Annals of Statistics},
+  volume={7},
+  number={1},
+  pages={1--26},
+  doi={10.1214/aos/1176344552},
+  note={doi: \nolinkurl{10.1214/aos/1176344552}}
+}
+
 @misc{onnxruntime,
-  author={{ONNX Runtime Contributors}},
-  title={ONNX Runtime: Cross-Platform Accelerated Machine Learning},
-  howpublished={\url{https://onnxruntime.ai/}}, note={Version 1.32.0}}
+  author={{ONNX Runtime}},
+  title={{ONNX Runtime}},
+  howpublished={\url{https://onnxruntime.ai/docs/}},
+  note={Accessed Dec. 24, 2026}
+}
+
+@misc{clipper,
+  author={Crankshaw, Daniel and Wang, Xin and Zhou, Giulio and Franklin, Michael J. and Gonzalez, Joseph E. and Stoica, Ion},
+  title={{Clipper: A Low-Latency Online Prediction Serving System}},
+  year={2016},
+  howpublished={arXiv:1612.03079}
+}
 
 @inproceedings{ishakian2018serving,
   author={Ishakian, Vatche and Muthusamy, Vinod and Slominski, Aleksander},
-  title={Serving Deep Learning Models in a Serverless Platform},
-  booktitle={IEEE Int. Conf. Cloud Engineering (IC2E)}, year={2018},
-  doi={10.1109/IC2E.2018.00052}}
-
-@article{jonas2019berkeley,
-  author={Jonas, Eric and Schleier-Smith, Johann and Sreekanti, Vikram and Tsai, Chia-Che and Khandelwal, Anurag and Pu, Qifan and Shankar, Vaishaal and Carreira, Jo{\~a}o and Krauth, Karl and Yadwadkar, Neeraja and Gonzalez, Joseph E. and Popa, Raluca Ada and Stoica, Ion and Patterson, David A.},
-  title={Cloud Programming Simplified: A Berkeley View on Serverless Computing},
-  journal={arXiv:1902.03383}, year={2019}}
+  title={{Serving Deep Learning Models in a Serverless Platform}},
+  year={2018},
+  booktitle={2018 IEEE International Conference on Cloud Engineering (IC2E)},
+  pages={257--262},
+  doi={10.1109/ic2e.2018.00052},
+  note={doi: \nolinkurl{10.1109/ic2e.2018.00052}}
+}
 
 @inproceedings{mitchell2019modelcard,
   author={Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit},
-  title={Model Cards for Model Reporting},
-  booktitle={Proc. ACM Conf. Fairness, Accountability, and Transparency (FAT*)},
-  year={2019}, doi={10.1145/3287560.3287596}}
-
-@article{gebru2021datasheets,
-  author={Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan, Jennifer Wortman and Wallach, Hanna and Daum{\'e} III, Hal and Crawford, Kate},
-  title={Datasheets for Datasets},
-  journal={Communications of the ACM}, year={2021}, doi={10.1145/3458723}}
+  title={{Model Cards for Model Reporting}},
+  year={2019},
+  booktitle={Proceedings of the Conference on Fairness, Accountability, and Transparency},
+  pages={220--229},
+  doi={10.1145/3287560.3287596},
+  note={doi: \nolinkurl{10.1145/3287560.3287596}}
+}

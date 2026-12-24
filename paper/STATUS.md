@@ -114,3 +114,19 @@ not current release evidence. All commands below are PowerShell from
 - Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.verify_results --committed`
   then verify the tag, run the release scan and push. Continue the existing
   manuscript with audited source generation, references and local TeX QA.
+
+## Phase 5a — literature and build prerequisites
+
+- Annotated `results-freeze` pushed at `a99d66f` on `final-review` after
+  the tagged number gate and redacted scan (411 blobs, 50 commits, one tag).
+  Do not move it. Only reporting and demo work follow.
+- Reconciled 35 bibliographic records including article bylines, years,
+  venues, dataset rights and paper vs preprint differences. Reading links,
+  scope and limitations: `REFERENCE_CHECK.md`. Original unverified
+  bibliography and obsolete sidecars remain in `04edc77`. Tectonic 0.17.0
+  built a minimal IEEEtran page with `paper/tools/tex.py`'s isolated home
+  under `.cache`. PyMuPDF 1.28.2 is in the project venv.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.check_numbers --pre-freeze`
+  then complete the existing section files and generators. The inherited
+  PDF is still quarantined and the revised bibliography is not reconciled
+  with the draft until the full paper gate runs. Do not submit it.
