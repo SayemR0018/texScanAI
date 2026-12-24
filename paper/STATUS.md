@@ -1,5 +1,11 @@
 # TexScan AI — final-review handoff
 
+**Current state: local review, paper and demo complete.** Start with
+[the runbook](../docs/DEMO_RUNBOOK.md), [PDF](main.pdf), [QA](QA_REPORT.md),
+[findings](../docs/FLAW_LOG.md) and [owner actions](../docs/BLOCKERS.md).
+No public app is confirmed. The phase notes below are chronological, not
+instructions to repeat completed measurements. See Phase 7 for safe commands.
+
 Work on `final-review`, rooted at the local paper checkpoint `04edc77`.
 Read [the intake audit](HANDOVER_AUDIT.md). The previous handoff remains
 available verbatim via `git show 04edc77:paper/STATUS.md`; its claims are
@@ -196,3 +202,30 @@ not current release evidence. All commands below are PowerShell from
 - Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.check_numbers`
   then commit the demo, finish the flaw register and perform the final
   release scan and Git push on `final-review`. Keep `results-freeze` fixed.
+
+## Phase 7 — final handoff
+
+- Demo commit `07161bb`. All required local deliverables are tracked.
+  `python -B -m pytest -q backend/tests paper/tests` passed **69 tests**
+  in 76.49 s, including real checkpoint/export comparisons. The separate
+  strict stitch diagnostic remains a disclosed failure, not a passing
+  equivalence claim. Full `scripts.check_numbers`, committed manifest,
+  Ruff, `pip check`, browser tests and post-freeze whitespace checks passed.
+  The freeze remains at `a99d66fdccbce965692ff75d635c99a1b8a7442f`.
+- Next demonstration command from `D:\Projects\TexScan AI`:
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1'`
+  then open `http://127.0.0.1:5173` after `Ready`. Add `-Check` only
+  for a separate preflight that exits. Use the prepared machine or supply
+  the exact ignored exports privately. Do not use any recording flags.
+- Next paper command: `& '.\.venv\Scripts\python.exe' -B '.\paper\build.py' --offline`.
+  Current PDF is the checked 12-page study with identity placeholders.
+  No further numerical change is authorized. Before any push run
+  `& '.\.venv\Scripts\python.exe' -B -m scripts.check_release` and verify
+  remote `final-review` and `results-freeze` references. Do not push `main`.
+- Owner: add attribution and course information, review the manuscript
+  and image licences, keep a backup of both graphs and approve hosting
+  credentials and budget only if a public demonstration is needed.
+  Historical timing gaps, incomplete seed histories and poor stitch
+  transfer cannot be fixed by editing. No training, new selection, new
+  dataset, commercial clearance, public serving or optional P3 work is
+  part of this handoff.
