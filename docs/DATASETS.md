@@ -38,10 +38,11 @@ for a trained system from use in a university demonstration.
 Related work: Jung, Kang, Kwon and Kim, *StitchingNet and deep transfer
 learning method for sewing stitch defect detection*, Journal of Computational
 Design and Engineering (2025), [doi:10.1093/jcde/qwaf037](https://doi.org/10.1093/jcde/qwaf037).
-The authors describe close-up sewing-process imagery from a Raspberry Pi
-camera and a single Brother machine. Thread, fabric and defect combinations
-are incomplete. A random frame holdout can share capture sequences across
-splits. These labels do not localize defects on assembled garments.
+The [folder audit](DATA_AUDIT_stitching.md) found one thread suffix per
+fabric code. The available metadata does not establish the camera or
+machine inventory. The frame index is not a reliable sequence identifier;
+a random frame split could share similar captures across partitions.
+These labels do not localize defects on assembled garments.
 
 ## Acquisition
 
@@ -52,6 +53,12 @@ checks the nested BDFD9 archive against Mendeley's file SHA-256 and records
 source digests in each dataset's `.source.json`. The StitchingNet archive
 digest is a local fingerprint, not an independent publisher signature.
 No Kaggle credentials are necessary for the Mendeley download.
+
+The following commands are for an approved, **separate** study with empty
+outputs. The audit and notebook generators write evidence and provenance.
+On the prepared release checkout, use
+`& '.\.venv\Scripts\python.exe' -B -m scripts.verify_inputs --only data`
+to check the retained archives and extracted files without rewriting them.
 
 ```bash
 source scripts/env.sh

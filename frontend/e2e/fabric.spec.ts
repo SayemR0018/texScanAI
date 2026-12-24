@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import release from "../../docs/results/qualitative_predictions.json" with { type: "json" };
 import fabricReport from "../../docs/results/fabric_test_report.json" with { type: "json" };
@@ -31,8 +31,11 @@ async function capture(page: Page, name: string) {
     process.env.TEXSCAN_CAPTURE === "1"
       ? "../docs/screenshots"
       : "../.cache/screens";
+  const path = `${folder}/${name}.png`;
+  if (process.env.TEXSCAN_CAPTURE === "1" && existsSync(path))
+    throw Error("Refusing to overwrite release screenshots. Omit -Record.");
   await page.screenshot({
-    path: `${folder}/${name}.png`,
+    path,
     fullPage: true,
     animations: "disabled",
   });
@@ -89,8 +92,86 @@ test("clean workspace, measured landing and complete model reports", async ({
   ).toBeLessThanOrEqual(390);
   await page.goto("/about");
   await expect(page.getByText(/missed every Normal crop/i)).toBeVisible();
+  await expect(page.getByText(/one thread type/i)).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(
+    /Raspberry Pi|Brother machine/i,
+  );
   await expect(page.locator("footer")).toContainText("AGPL-3.0");
   await expect(page.locator("footer")).toContainText("CC BY-NC 4.0");
+  await capture(page, "about-phone");
+});
+
+test("offline faculty walkthrough keeps live failures distinct from sample labels", async ({
+  page,
+  baseURL,
+}) => {
+  const loopback = new Set(["127.0.0.1", "localhost"]);
+  test.skip(
+    !baseURL || !loopback.has(new URL(baseURL).hostname),
+    "Local rehearsal",
+  );
+  let external = 0;
+  await page.route(/^https?:/, (route) => {
+    if (loopback.has(new URL(route.request().url()).hostname))
+      return route.continue();
+    external++;
+    return route.abort();
+  });
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start inspection" }).click();
+  async function inspect(file: string, endpoint: string) {
+    const pending = page.waitForResponse(
+      (r) => r.request().method() === "POST" && r.url().endsWith(endpoint),
+    );
+    await page.getByRole("button", { name: `Inspect sample ${file}` }).click();
+    const response = await pending;
+    expect(response.ok()).toBeTruthy();
+    await expect(page.getByText("Saved to browser history.")).toBeVisible();
+    return response.json();
+  }
+  const knot = await inspect("BDFD9_0658.jpg", "/fabric/detect");
+  await expect(page.locator(".reference")).toContainText("Knot");
+  expect(knot.detections[0].class_name).toBe("Knot");
+  await expect(page.locator(".finding")).toContainText("Knot");
+  const setup = await inspect("BDFD9_1047.jpg", "/fabric/detect");
+  await expect(page.locator(".reference")).toContainText("Setup");
+  await expect(page.locator(".box")).toHaveCount(0);
+  expect(setup.detections[0].confidence).toBeLessThan(setup.display_threshold);
+  await page.getByRole("slider").press("Home");
+  await expect(page.locator(".finding")).toContainText("Setup");
+  await expect(page.locator(".box")).toHaveCount(1);
+
+  await page.getByRole("link", { name: "Stitch crop" }).click();
+  const crops = ["G_03_001.jpg", "K_00_001.jpg", "G_09_001.jpg"];
+  for (const file of crops) {
+    const record = release.stitch.find((s) => s.file === file)!;
+    const response = await inspect(file, "/stitch/classify");
+    expect(response.predicted_class).toBe(record.predicted);
+    expect(response.is_uncertain).toBe(record.is_uncertain);
+    await expect(page.locator(".reference")).toContainText(record.class);
+    await expect(page.locator(".results h2")).toHaveText(record.predicted);
+    await expect(page.locator("#findings .warning")).toHaveCount(
+      record.is_uncertain ? 1 : 0,
+    );
+  }
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.reload();
+  const entries = page.locator(".entry");
+  await expect(entries).toHaveCount(crops.length + 2);
+  await expect(entries.filter({ hasText: "1047" })).toContainText(
+    "No detections",
+  );
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.locator(".kpis h2").first()).toHaveText(
+    String(crops.length + 2),
+  );
+  await page.getByRole("link", { name: "Model", exact: true }).click();
+  await expect(page.locator(".model")).toHaveCount(2);
+  await page.getByRole("link", { name: "About", exact: true }).click();
+  await expect(page.getByText(/pass\/fail decisions/i)).toBeVisible();
+  await capture(page, "about-projector");
+  expect(external).toBe(0);
 });
 
 test("slow health and sample fetches stay visible and cannot double-submit", async ({

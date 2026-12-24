@@ -6,8 +6,14 @@ from ml.common import MODELS, ROOT, RUNS, provenance, read, register, save, sha
 
 
 def generate():
-    run = provenance("python -m scripts.landing")
     public = ROOT / "frontend/public"
+    picture = public / "inspection.webp"
+    data = ROOT / "frontend/src/headlines.json"
+    if picture.exists() or data.exists():
+        raise FileExistsError(
+            "Landing example already published. Use scripts.check_numbers."
+        )
+    run = provenance("python -m scripts.landing")
     fabric = read(MODELS / "fabric_test_report.json")
     classifier = read(MODELS / "stitch_test_report.json")
     info = read(MODELS / "fabric_inference_config.json")
@@ -36,9 +42,7 @@ def generate():
             (x, y - 48, x + draw.textlength(text, font=font) + 32, y), fill=color
         )
         draw.text((x + 16, y - 38), text, font=font, fill="#071521")
-    picture = public / "inspection.webp"
     image.save(picture, quality=91)
-    data = ROOT / "frontend/src/headlines.json"
     save(
         data,
         {

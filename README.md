@@ -28,8 +28,8 @@ the two evaluated exports; Git alone is not a runnable demo.
   DropStitch, Hole, Horizontal LineMark, Knot, Oil Spot, Setup, Slub,
   Vertical LineMark and Yarn Dust.
 - Module B targets **close-up sewing-stitch crops** from StitchingNet, not
-  whole garments. The Raspberry Pi camera, eleven fabrics and single sewing
-  machine constrain applicability. Training is separate from the detector;
+  whole garments. Each fabric code is paired with one thread type; the
+  holdout does not isolate their effects. Training is separate from the detector;
   check `/api/health` for model availability.
 - Buttons, buttonholes, measurements and whole-garment inspection are
   **not implemented**.

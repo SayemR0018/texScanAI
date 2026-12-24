@@ -91,6 +91,23 @@ Both local, non-hardlinked clones are ignored and under the project root.
    Git status stayed clean. This used the pinned Node binary already on
    PATH; a network bootstrap on an unprepared machine remains unverified.
 
+## Faculty rehearsal after the evidence freeze
+
+The [local launcher](DEMO_RUNBOOK.md) in `-Test` mode exited successfully
+from a new noninteractive PowerShell process, without recording. The
+production build, two unit tests and five Chromium scenarios passed.
+The added walkthrough denied external browser requests while allowing
+loopback. It observed no external requests, ran live predictions on
+surface and crop examples, exposed a below-cutoff proposal, distinguished
+reference labels from predictions and checked mixed history and dashboard
+counts after reload. This is not a machine-wide internet-disconnection test.
+
+The updated About page was inspected at phone and projector widths.
+Body, muted, accent and warning text colors passed the normal-text contrast
+threshold against both base and panel tokens in both themes. This check
+does not cover every graphic or establish full accessibility compliance.
+The original benchmark and screenshot files were not replaced.
+
 ## Historical record — superseded, not the current release
 
 Local results are not public deployment evidence. The isolated local cold

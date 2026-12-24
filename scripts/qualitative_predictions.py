@@ -78,6 +78,10 @@ def prepare_inputs(prepare):
 
 
 def run(prepare, record):
+    dest = RESULTS / "qualitative_predictions.json"
+    public = ROOT / "frontend/src/samples.json"
+    if record and (dest.exists() or public.exists()):
+        raise FileExistsError("Gallery already published. Omit --record to verify it.")
     photos, crops = prepare_inputs(prepare)
     if not record:
         print(
@@ -141,8 +145,6 @@ def run(prepare, record):
                 "defect_probability": result["binary"]["defect_probability"],
             }
         )
-    dest = RESULTS / "qualitative_predictions.json"
-    public = ROOT / "frontend/src/samples.json"
     save(dest, out)
     save(public, index)
     register(meta, [dest, public, *photos, *crops])

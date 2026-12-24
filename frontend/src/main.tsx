@@ -747,10 +747,9 @@ function App() {
                   <h2>Sewing-stitch classification</h2>
                   <p>
                     EfficientNet-B0 classifies close-up stitch crops.
-                    StitchingNet used a Raspberry Pi camera, eleven fabrics and
-                    one sewing machine. On previously unseen fabrics the
-                    classifier missed every Normal crop. It is not a pass/fail
-                    test.
+                    StitchingNet pairs each fabric code with one thread type.
+                    The classifier missed every Normal crop on the held-out
+                    fabrics. Do not use it for pass/fail decisions.
                   </p>
                   <a href="https://doi.org/10.17632/6tdthsjgfc.1">
                     Jung and Kim / StitchingNet / CC BY-NC 4.0

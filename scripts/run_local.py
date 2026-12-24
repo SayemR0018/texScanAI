@@ -11,7 +11,7 @@ import time
 import urllib.request
 from contextlib import ExitStack, contextmanager
 
-from ml.common import MODELS, ROOT, read, sha
+from ml.common import MODELS, RESULTS, ROOT, read, sha
 
 API = "http://127.0.0.1:8000"
 WEB = "http://127.0.0.1:5173"
@@ -108,6 +108,8 @@ def main():
     args = parser.parse_args()
     if args.record and not args.test:
         parser.error("--record requires --test")
+    if args.record and (RESULTS / "local_http.json").exists():
+        parser.error("Local release already recorded. Use -Test without -Record.")
     preflight()
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     node = shutil.which("node")

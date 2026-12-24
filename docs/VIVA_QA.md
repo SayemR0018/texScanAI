@@ -20,7 +20,8 @@ All 2,581 test crops: accuracy 29.79%, macro-F1 29.92%, Normal correct 0/432. Th
 5. **Can the detector certify a roll?** No. The sample may omit defects,
    the detector misses some visible ones, and negatives are scarce.
 6. **What prevents burst leakage?** We checked author groups, byte digests
-   and perceptual hashes, then manually reviewed close pairs.
+   and perceptual hashes. The [recorded visual review](DUPLICATE_REVIEW.md)
+   retained the close pairs. This cannot prove that every capture is independent.
 7. **Why not rotate the detector inputs?** A quarter turn exchanges
    horizontal and vertical line marks without changing the stored class.
 8. **Why restrict HSV jitter?** A strong color change could obscure the
@@ -52,6 +53,8 @@ All 2,581 test crops: accuracy 29.79%, macro-F1 29.92%, Normal correct 0/432. Th
     but it never selected Normal correctly on the test fabrics.
 20. **Can high binary recall be misleading?** Yes. Flagging almost every
     crop catches defects while also rejecting every normal test crop here.
+    The binary score sums the non-Normal probabilities; the uncertainty
+    warning uses only the largest individual class probability.
 21. **Is the uncertainty flag calibrated?** No. It is selected by validation
     confidence quantile, and the held-out calibration error is substantial.
 22. **Why ONNX Runtime?** It serves both exported graphs on CPU without

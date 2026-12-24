@@ -119,11 +119,12 @@ were fixed would be misleading.
 The classifier exceeded the majority-class baseline in aggregate but
 failed on Normal. Many normal examples became Overlapped stitch or Thread
 sagging. In the [browser example](screenshots/stitch-inspect.png), a normal
-crop is confidently marked Broken stitch. Treating every non-normal class
-as a defect yields high recall by flagging nearly all crops. Its AUROC and
-calibration error show why high binary recall does not establish usefulness.
-ECE is the support-weighted gap between accuracy and mean maximum softmax
-in equal-width bins. The [report](results/stitch_test_report.json) includes
+crop is confidently marked Broken stitch. The binary rule thresholds the
+sum of scores for all non-Normal classes, not the predicted class name.
+It achieves high recall by flagging nearly all crops. AUROC evaluates
+the ranking across thresholds. Separately, multiclass ECE measures the
+support-weighted absolute gap between top-label accuracy and mean maximum
+softmax in equal-width bins. The [report](results/stitch_test_report.json) includes
 bin count, retained coverage and accuracy. Selecting high-confidence crops
 did not make this a reliable screen.
 

@@ -8,7 +8,8 @@ An uncertainty warning cannot compensate for overconfident mistakes.
 **Scope:** single-label close-up stitch crops captured under the conditions
 of [StitchingNet v1](https://doi.org/10.17632/6tdthsjgfc.1), Jung and Kim,
 CC BY-NC 4.0. Not trained for whole garments or bounding boxes. A single
-machine, fixed capture setup and thread/fabric confounding limit transfer.
+fabric-grouped holdout cannot isolate thread effects or establish transfer
+to other cameras or sewing machines.
 
 **Lineage:** torchvision EfficientNet-B0, ImageNet initialization, new
 classification layer. The feature extractor and its running statistics

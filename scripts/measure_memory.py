@@ -91,6 +91,9 @@ def measure(name):
 
 
 def run(record):
+    dest = RESULTS / "runtime_memory.json"
+    if record and dest.exists():
+        raise FileExistsError(f"{dest.name} already recorded. Omit --record.")
     run_meta = provenance("python -m scripts.measure_memory --record")
     report = {
         **run_meta,
@@ -107,7 +110,6 @@ def run(record):
         print(name, {k: v for k, v in entry.items() if k != "forward_ms"})
     if not record:
         return
-    dest = RESULTS / "runtime_memory.json"
     save(dest, report)
     register(run_meta, [dest])
     log(

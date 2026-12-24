@@ -1,11 +1,10 @@
 # Limits of use
 
 Module A detects fabric surface defects, not garments. Module B targets
-close-up sewing-stitch crops from a Raspberry Pi camera, eleven fabrics and
-one sewing machine. Neither is a whole-garment inspector. No verified open
-dataset was available for missing buttons, button-hole defects, garment
-measurements or dimension checks, or whole-garment defect localization.
-They are future work, not supported features.
+close-up sewing-stitch crops from eleven fabric–thread combinations.
+Neither is a whole-garment inspector. The project did not verify a suitable
+open dataset for missing buttons, buttonhole defects, measurements or
+whole-garment localization. These are not supported features.
 
 ## Evidence from held-out fabric images
 

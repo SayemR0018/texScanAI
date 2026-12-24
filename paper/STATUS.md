@@ -175,3 +175,24 @@ not current release evidence. All commands below are PowerShell from
   before pushing `final-review`. Complete `docs/DEMO_RUNBOOK.md` and run
   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Test`
   from the original prepared root. Do not use `-Record`.
+
+## Phase 6 — live faculty rehearsal
+
+- Pushed the paper through `a293973` after a clean history and ZIP scan.
+  No public deployment. `docs/DEMO_RUNBOOK.md` has the six-minute flow,
+  warm-up, sample IDs, projector fallback and privacy checklist. There are
+  40 viva questions. Removed unsupported equipment claims from the About
+  page and publications. Only confirmed team/course fields should be set
+  in `frontend/src/project.ts`; blank values stay hidden.
+- `scripts.qualitative_predictions` in read-only mode checked every byte
+  against the held-out files: nine surface photos and eleven stitch crops,
+  all classes. `-Test` from a fresh noninteractive shell passed TypeScript,
+  production build, live route probes, Vitest (2) and Chromium (5). The
+  new rehearsal allowed only loopback browser requests. The phone and
+  projector About captures were inspected. Core foreground/background
+  token minimum contrast: dark 7.59:1, light 6.07:1. Lint and formatting
+  passed. The demo, safeguard, number and paper test subset passed 33
+  tests. No frozen measurement or screenshot was replaced.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.check_numbers`
+  then commit the demo, finish the flaw register and perform the final
+  release scan and Git push on `final-review`. Keep `results-freeze` fixed.
