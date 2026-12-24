@@ -19,3 +19,21 @@ not current release evidence. All commands below are PowerShell from
 - Blockers: permission required for long local jobs, retraining or selection
   changes. No verified public app. No tag yet; paper completion follows the
   results freeze. P3 requires explicit approval.
+
+## Phase 2a — input and selection audit (2026-12-24)
+
+- Approval received for local full verification, replay and fresh-install/browser
+  checks only. No training, new model decisions, paid compute or P3.
+- Passed `python -B -m scripts.verify_inputs --only data` and `--only training`:
+  archive contents, decoded pixels, labels, groups, split reports, all six
+  completed histories, checkpoint and staged export hashes agree. Detector
+  choice and threshold committed before testing. Stitch pre-test order is
+  consistent in code and local timestamps, not independently committed.
+  Seed one stopped before its successful restart; seed two stops at epoch 77.
+- `scripts.replay_results.validation()` reproduced the two decisions from
+  validation. Release-audit and detector-metric tests: 13 passed. Original
+  backend suite also exited successfully. New replay, strict-parity diagnostic
+  and isolated memory collection still need release runs.
+- Next: `& '.\.venv\Scripts\python.exe' -B -u -m scripts.replay_results --predict --id final-review`
+  once, then `& '.\.venv\Scripts\python.exe' -B -u -m scripts.replay_results --score --record --id final-review`.
+  Do not run two manifest writers at once. No tag or public release yet.

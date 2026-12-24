@@ -41,7 +41,7 @@ def export(summary, graph):
     onnx.checker.check_model(str(graph))
 
 
-def infer(split, summary, graph):
+def infer(split, summary, graph, *, cache=None):
     session = cpu_session(graph)
     pairs = samples(split)
     targets = np.array([label for _, label in pairs])
@@ -59,7 +59,10 @@ def infer(split, summary, graph):
         "normalization": summary["normalization"],
     }
     records = predict_once(
-        RUNS / RUN_ID / f"{split}_predictions", identity, [p for p, _ in pairs], predict
+        cache if cache is not None else RUNS / RUN_ID / f"{split}_predictions",
+        identity,
+        [p for p, _ in pairs],
+        predict,
     )
     return (
         targets,

@@ -65,7 +65,9 @@ def select(matrix, threads, links):
     return min(candidates, key=lambda row: row[0])
 
 
-def audit():
+def audit(*, verify=False):
+    if not __debug__:
+        raise RuntimeError("Run the audit with Python assertions enabled")
     run = provenance("python -m ml.audit_stitch")
     paths = inventory()
     groups, labels, threads = {}, {}, {}
@@ -112,23 +114,23 @@ def audit():
         "inventory_sha256": digest.hexdigest(),
         "archive": read(STITCH / ".source.json"),
     }
-    if SPLITS.exists() and read(SPLITS) != manifest:
+    if (verify or SPLITS.exists()) and read(SPLITS) != manifest:
         raise ValueError("Refusing to replace a different split")
+    result = {
+        **run,
+        **manifest,
+        "groups": groups,
+        "counts": matrix,
+        "split_counts": {k: v.tolist() for k, v in totals.items()},
+        "balance_score": score,
+        "cross_fabric_hash_links": sorted(links),
+        "images_total": len(paths),
+    }
+    if verify:
+        return result
     save(SPLITS, manifest)
     report = RESULTS / "stitch_audit.json"
-    save(
-        report,
-        {
-            **run,
-            **manifest,
-            "groups": groups,
-            "counts": matrix,
-            "split_counts": {k: v.tolist() for k, v in totals.items()},
-            "balance_score": score,
-            "cross_fabric_hash_links": sorted(links),
-            "images_total": len(paths),
-        },
-    )
+    save(report, result)
     summary = DOCS / "DATA_AUDIT_stitching.md"
     lines = [
         "# StitchingNet inventory",

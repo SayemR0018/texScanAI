@@ -7,10 +7,15 @@ from ml.inference.stitch import StitchClassifier, preprocess, softmax
 
 
 def test_stitch_parity():
+    check_stitch()
+
+
+def check_stitch():
     exported = StitchClassifier()
     reference = StitchClassifier(backend="torch")
     pairs = samples("test")
     differences = []
+    strict_failures = []
     cutoff = exported.info["threshold"]
     for i in np.random.default_rng(0).choice(len(pairs), 30, replace=False):
         path, _ = pairs[i]
@@ -23,10 +28,20 @@ def test_stitch_parity():
         assert (onnx.max() < cutoff) == (pytorch.max() < cutoff)
         assert (1 - onnx[0] >= 0.5) == (1 - pytorch[0] >= 0.5)
         differences.append(float(np.max(np.abs(onnx - pytorch))))
-    # Use the project's absolute confidence contract for every class, not an
-    # elementwise relative-error criterion on near-zero softmax tails.
+        if not np.allclose(onnx, pytorch, rtol=1e-4, atol=1e-5):
+            strict_failures.append(path.name)
+    # Keep the original numerical criterion visible even though b4ec352
+    # adopted a less strict behavioral acceptance test after seeing outputs.
     print(
         f"Stitch: {len(differences)} crops, max absolute delta {max(differences):.8f}, "
-        f"delta > 1e-5 on {sum(x > 1e-5 for x in differences)} crops"
+        f"original allclose failures: {len(strict_failures)}"
     )
     assert max(differences) < 0.02
+    return {
+        "samples": len(differences),
+        "max_absolute_delta": max(differences),
+        "rtol": 1e-4,
+        "atol": 1e-5,
+        "strict_failures": strict_failures,
+        "decision_disagreements": 0,
+    }

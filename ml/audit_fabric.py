@@ -15,12 +15,19 @@ SPLITS = ("train", "valid", "test")
 REFERENCE = dict(zip(SPLITS, [726, 220, 142]))
 
 
-def yaml_config():
+def yaml_config(*, verify=False):
     (original,) = FABRIC.glob("*/data.yaml")
     config = yaml.safe_load(original.read_text())
+    if list(config["names"]) != list(range(config["nc"])):
+        raise ValueError("Class IDs must be contiguous and in dataset order")
     for key in ("train", "val", "test"):
         config[key] = f"{original.parent.name}/{config[key]}"
-    (FABRIC / "data.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+    target = FABRIC / "data.yaml"
+    if verify:
+        if config != yaml.safe_load(target.read_text()):
+            raise ValueError("Training YAML differs from the source dataset")
+    else:
+        target.write_text(yaml.safe_dump(config, sort_keys=False))
     return original.parent, list(config["names"].values())
 
 
@@ -47,9 +54,11 @@ def distribution(values):
     )
 
 
-def audit():
+def audit(*, verify=False):
+    if not __debug__:
+        raise RuntimeError("Run the audit with Python assertions enabled")
     run = provenance("python -m ml.audit_fabric")
-    root, names = yaml_config()
+    root, names = yaml_config(verify=verify)
     with (root / "dataset_metadata.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     metadata = {r["filename"]: r for r in rows}
@@ -129,6 +138,10 @@ def audit():
         "cross_split_phash_distance_le_4": close,
         "matches_record": split_counts == REFERENCE and len(areas) == 1388,
     }
+    if not report["matches_record"] or edge:
+        raise ValueError("BDFD9 v3 inventory or box bounds do not match the release")
+    if verify:
+        return report
     result = RESULTS / "fabric_audit.json"
     save(result, report)
     grid = RESULTS / "fabric_labels.png"
