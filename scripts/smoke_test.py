@@ -11,7 +11,7 @@ import httpx
 import numpy as np
 from PIL import Image
 
-from ml.common import DOCS, ROOT, provenance, sha
+from ml.common import DOCS, RESULTS, ROOT, provenance, read, register, save, sha
 from ml.inference.fabric import FabricDetector
 from ml.inference.stitch import StitchClassifier
 
@@ -19,32 +19,40 @@ FABRIC = "/api/v1/fabric/detect"
 STITCH = "/api/v1/stitch/classify"
 
 
-def preflight(url, origin, allowed):
-    response = subprocess.check_output(
-        [
-            "curl",
-            "-sS",
-            "-i",
-            "--max-time",
-            "100",
-            "-X",
-            "OPTIONS",
-            url + FABRIC,
-            "-H",
-            f"Origin: {origin}",
-            "-H",
-            "Access-Control-Request-Method: POST",
-        ],
-        text=True,
-    )
-    lines = [
-        s
-        for s in response.splitlines()
-        if s.lower().startswith(("http/", "access-control-allow-origin:"))
-    ]
-    assert f" {200 if allowed else 400}" in lines[-2 if allowed else -1], lines
-    assert (f"access-control-allow-origin: {origin}" in response.lower()) == allowed
-    return lines
+def preflight(client, origin, allowed):
+    results = {}
+    for route in (FABRIC, STITCH):
+        response = client.options(
+            route,
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        actual = response.headers.get("access-control-allow-origin")
+        assert response.status_code == (200 if allowed else 400)
+        assert actual == (origin if allowed else None)
+        results[route] = {"status": response.status_code, "allow_origin": actual}
+    return results
+
+
+def origin(value):
+    parsed = urlsplit(value.rstrip("/"))
+    loopback = parsed.hostname in ("localhost", "127.0.0.1")
+    if (
+        not parsed.hostname
+        or parsed.username is not None
+        or parsed.path
+        or parsed.query
+        or parsed.fragment
+        or parsed.scheme not in (("https", "http") if loopback else ("https",))
+        or any(c.isspace() for c in value)
+    ):
+        raise ValueError(
+            "Supply a bare HTTPS origin without credentials (HTTP allowed on loopback)"
+        )
+    return parsed.geturl()
 
 
 def request(client, path, sample):
@@ -90,12 +98,14 @@ def local_cold(sample):
 
 
 def smoke(args):
-    url = args.url.rstrip("/")
-    if urlsplit(url).query or urlsplit(url).username or urlsplit(url).fragment:
-        raise ValueError("Supply a bare backend URL without credentials")
+    if not __debug__:
+        raise RuntimeError("Run with assertions enabled")
+    url = origin(args.url)
+    frontend = origin(args.origin)
     local = urlsplit(url).hostname in ("localhost", "127.0.0.1")
     source = provenance(
-        f"python scripts/smoke_test.py --url {url} --origin {args.origin} --idle-seconds {args.idle_seconds}"
+        f"python -m scripts.smoke_test --url {url} --origin {frontend} --idle-seconds {args.idle_seconds}"
+        + (" --record" if args.record else "")
     )
     evidence = {
         **source,
@@ -105,7 +115,9 @@ def smoke(args):
     samples = ROOT / "frontend/public/samples"
     detector = FabricDetector()
     classifier = StitchClassifier()
-    with httpx.Client(base_url=url, timeout=110) as client:
+    with httpx.Client(
+        base_url=url, timeout=110, headers={"Origin": frontend}, trust_env=not local
+    ) as client:
         health = client.get("/api/health").raise_for_status().json()
         assert health["status"] == "ok"
         evidence["health"] = health
@@ -116,6 +128,9 @@ def smoke(args):
             ("stitch", classifier, STITCH, "[GK]_*.jpg"),
         ):
             assert info[name]["sha256"] == model.info["sha256"]
+            assert info[name]["evaluation"] == read(
+                RESULTS / f"{name}_test_report.json"
+            )
             files = sorted(samples.glob(pattern))
             assert len(files) >= 5
             for path in files:
@@ -153,8 +168,8 @@ def smoke(args):
             res = client.post(FABRIC, files={"file": ("file.jpg", payload)})
             assert res.status_code == status, res.status_code
             evidence[str(status)] = res.json()["error"]["code"]
-        evidence["allowed"] = preflight(url, args.origin, True)
-        evidence["denied"] = preflight(url, "https://not-allowed.invalid", False)
+        evidence["allowed"] = preflight(client, frontend, True)
+        evidence["denied"] = preflight(client, "https://not-allowed.invalid", False)
         sample = next(samples.glob("BDFD9_0339*"))
         evidence["warm_fabric_ms"] = [
             request(client, FABRIC, sample)[1] for _ in range(10)
@@ -169,7 +184,21 @@ def smoke(args):
             for _ in range(10):
                 time.sleep(args.idle_seconds)
                 evidence["after_idle_ms"].append(request(client, FABRIC, sample)[1])
-    print(json.dumps(evidence, indent=2))
+    print(
+        "Compared",
+        len(evidence["comparisons"]),
+        "live uploads. Invalid, oversized and CORS checks passed.",
+    )
+    if not args.record:
+        print(json.dumps(evidence, indent=2))
+        return
+    if local:
+        path = RESULTS / "local_http.json"
+        if path.exists():
+            raise FileExistsError(path)
+        save(path, evidence)
+        register(source, [path])
+        return
     with (DOCS / "DEPLOYMENT_EVIDENCE.md").open("a", encoding="utf-8") as f:
         f.write(
             f"\n## {source['utc']} / {evidence['environment']} HTTP checks\n\n```json\n{json.dumps(evidence, indent=2)}\n```\n"
@@ -181,4 +210,5 @@ if __name__ == "__main__":
     parser.add_argument("--url", required=True)
     parser.add_argument("--origin", default="http://127.0.0.1:5173")
     parser.add_argument("--idle-seconds", type=int, default=0)
+    parser.add_argument("--record", action="store_true")
     smoke(parser.parse_args())

@@ -53,3 +53,22 @@ not current release evidence. All commands below are PowerShell from
   The README `make setup` experiment uses the ignored `.cache/fc` clone.
   Continue the live API, browser and Windows review, then numeric and
   freeze gates. Deployment credentials not available for backend.
+
+## Phase 3a — application baseline and local recovery
+
+- Fresh clone `.cache/fc` at `0b2bbd3`: committed manifest passes.
+  Stopped legacy `make setup` after 1,169 s still downloading CUDA.
+  Runtime-only install with `uv pip install --offline --python
+  '.\.cache\fc\.venv\Scripts\python.exe' -r '.\.cache\fc\requirements.txt'`
+  and `pip check` passed. Source-only Uvicorn exits 3, missing `fabric.onnx`
+  as expected. No new data downloaded or training attempted.
+- Baseline `npm ci`, guard, lint, TypeScript, Vitest, build and live HTTP
+  predictions passed. New API checks: 20 passed; future scoring and release
+  safeguards: 4 passed. PowerShell `scripts\run_local.ps1 -Check` built,
+  started, called both releases and stopped. No Docker, no Modal sign-in
+  or supplied public origins, no matching linked Vercel Git project.
+- Added test-only sample curation with source byte checks; `--prepare`
+  verified nine photos and eleven crops covering all reference classes.
+  Next `& '.\.venv\Scripts\python.exe' -B -m scripts.qualitative_predictions --record`
+  after committing the generator. Then finish the UI and browser evidence,
+  run the clean-clone launch with supplied graphs, numeric and freeze gates.

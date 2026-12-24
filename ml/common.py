@@ -40,6 +40,21 @@ def provenance(command):
     }
 
 
+def require_pretest_commit(*paths):
+    """A future study must put its decisions in Git before scoring test data."""
+    for path in (*paths, DOCS / "EXPERIMENT_LOG.md"):
+        name = path.relative_to(ROOT).as_posix()
+        blob = subprocess.run(
+            ["git", "show", f"HEAD:{name}"], cwd=ROOT, capture_output=True, check=False
+        )
+        if blob.returncode or blob.stdout.replace(
+            b"\r\n", b"\n"
+        ) != path.read_bytes().replace(b"\r\n", b"\n"):
+            raise RuntimeError(
+                f"Commit the validation decision and experiment log before test: {name}"
+            )
+
+
 def register(run, files):
     index = RESULTS / "results_manifest.json"
     entries = read(index) if index.exists() else {}
@@ -54,7 +69,9 @@ def register(run, files):
 
 
 def log(run, message):
+    event = datetime.now(UTC).isoformat()
     with (DOCS / "EXPERIMENT_LOG.md").open("a", encoding="utf-8") as f:
         f.write(
-            f"\n## {run['utc']}\n\n`{run['command']}` at `{run['commit']}`\n\n{message}\n"
+            f"\n## {event}\n\n`{run['command']}` at `{run['commit']}` "
+            f"(run started {run['utc']})\n\n{message}\n"
         )
