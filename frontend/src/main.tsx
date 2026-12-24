@@ -47,36 +47,17 @@ import {
   type Result,
 } from "./api";
 import { remember } from "./store";
+import { project } from "./project";
+import samples from "./samples.json";
 import "./style.css";
 
-const samples = [
-  "0339.webp",
-  "0658.jpg",
-  "0724.jpg",
-  "0200.webp",
-  "0151.webp",
-  "1047.jpg",
-];
-const stitchSamples = [
-  "K_00_001.jpg",
-  "G_01_001.jpg",
-  "K_02_001.jpg",
-  "G_03_001.jpg",
-  "G_05_001.jpg",
-  "G_09_001.jpg",
-];
-const colors = [
-  "#56B4E9",
-  "#E69F00",
-  "#009E73",
-  "#CC79A7",
-  "#F0E442",
-  "#0072B2",
-  "#D55E00",
-  "#88CCEE",
-  "#AA4499",
-];
-const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
+const { colors } = samples;
+const pct = (n: number) => {
+  const rounded = (n * 100).toFixed(1);
+  if (n > 0 && rounded === "0.0") return "<0.1%";
+  if (n < 1 && rounded === "100.0") return ">99.9%";
+  return `${rounded}%`;
+};
 const client = new QueryClient();
 const Home = lazy(() => import("./home"));
 class Boundary extends Component<{ children: React.ReactNode }> {
@@ -100,9 +81,6 @@ const Records = lazy(() => import("./records"));
 const ModelInfo = lazy(() =>
   import("./records").then((m) => ({ default: m.ModelInfo })),
 );
-const source =
-  import.meta.env.VITE_SOURCE_URL || "https://github.com/SayemR0018/texScanAI";
-
 function save(result: Result) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -165,6 +143,8 @@ function Overlay({
             className="box"
             key={i}
             aria-label={`Highlight ${d.class_name}`}
+            onFocus={() => focus(i)}
+            onBlur={() => focus(-1)}
             onClick={() => focus(i)}
             onMouseEnter={() => focus(i)}
             onMouseLeave={() => focus(-1)}
@@ -180,7 +160,7 @@ function Overlay({
           >
             <span
               style={{
-                background: colors[d.class_id],
+                borderLeftColor: colors[d.class_id],
                 top: y < 0.12 ? 0 : undefined,
                 right: x > 0.65 ? 0 : undefined,
               }}
@@ -196,7 +176,11 @@ function Overlay({
 
 function Inspect({ seam = false }: { seam?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  const choices = seam ? samples.stitch : samples.fabric;
   const [file, setFile] = useState<File>();
+  const [reference, setReference] = useState("");
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -220,10 +204,15 @@ function Inspect({ seam = false }: { seam?: boolean }) {
     },
     [url],
   );
+  useEffect(() => () => pending.current?.abort(), []);
   const scan = useCallback(
-    async (f?: File) => {
-      if (!f || busy) return;
+    async (source?: File | (typeof choices)[number]) => {
+      if (!source || pending.current) return;
+      const controller = new AbortController();
+      pending.current = controller;
+      setBusy(true);
       setError("");
+      setReference("");
       setFile(undefined);
       setResult(undefined);
       setHidden([]);
@@ -231,19 +220,30 @@ function Inspect({ seam = false }: { seam?: boolean }) {
       setNotice("");
       setActive(-1);
       setUrl("");
-      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
-        setError("Choose a JPEG, PNG or WebP image.");
-        return;
-      }
-      if (f.size > 10 * 1024 * 1024) {
-        setError("Image exceeds the 10 MB limit.");
-        return;
-      }
-      setFile(f);
-      setUrl(URL.createObjectURL(f));
-      setBusy(true);
       try {
-        const response = await detect(f, seam);
+        let f: File;
+        if (source instanceof File) {
+          f = source;
+        } else {
+          const response = await fetch(`/samples/${source.file}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) throw Error("Sample could not be opened.");
+          const blob = await response.blob();
+          f = new File([blob], source.file, { type: blob.type });
+          setReference(source.label);
+        }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
+          setError("Choose a JPEG, PNG or WebP image.");
+          return;
+        }
+        if (f.size > 10 * 1024 * 1024) {
+          setError("Image exceeds the 10 MiB limit.");
+          return;
+        }
+        setFile(f);
+        setUrl(URL.createObjectURL(f));
+        const response = await detect(f, seam, controller.signal);
         if ("detections" in response) {
           setResult(response);
           setThreshold(response.display_threshold);
@@ -256,18 +256,22 @@ function Inspect({ seam = false }: { seam?: boolean }) {
           setNotice("Browser storage unavailable. Download the JSON instead.");
         }
       } catch (e) {
+        if (controller.signal.aborted) return;
         setError(
-          e instanceof TypeError
-            ? "Cannot reach the inspection server."
-            : e instanceof Error
-              ? e.message
-              : "Inspection failed.",
+          e instanceof DOMException && e.name === "TimeoutError"
+            ? "The server took too long. Wait for it to start and retry."
+            : e instanceof TypeError
+              ? "Cannot reach the inspection server."
+              : e instanceof Error
+                ? e.message
+                : "Inspection failed.",
         );
       } finally {
+        pending.current = null;
         setBusy(false);
       }
     },
-    [busy, seam],
+    [seam],
   );
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
@@ -276,33 +280,22 @@ function Inspect({ seam = false }: { seam?: boolean }) {
     document.addEventListener("paste", paste);
     return () => document.removeEventListener("paste", paste);
   }, [scan]);
-  async function sample(id: string) {
-    const name = seam ? id : `BDFD9_${id}`;
-    try {
-      const res = await fetch(`/samples/${name}`);
-      if (!res.ok) throw Error();
-      const blob = await res.blob();
-      await scan(new File([blob], name, { type: blob.type }));
-    } catch {
-      setError("Sample could not be opened.");
-    }
-  }
   return (
     <main>
       <div className="eyebrow">
         <ScanLine size={16} /> INSPECTION WORKSPACE
       </div>
-      <h1>{seam ? "Seam / stitch" : "Fabric surface"}</h1>
+      <h1>{seam ? "Sewing-stitch crop" : "Fabric surface"}</h1>
       <div className="tools tabs">
         <NavLink end to="/inspect">
           Fabric surface
         </NavLink>
-        <NavLink to="/inspect/stitch">Seam / stitch</NavLink>
+        <NavLink to="/inspect/stitch">Stitch crop</NavLink>
       </div>
       {seam ? (
         <p>
-          Use a close-up stitch crop like StitchingNet. Images are resized to
-          224 x 224. Whole garments are out of scope.
+          Use a close-up crop of a single stitch condition. Whole garments are
+          out of scope.
         </p>
       ) : (
         <p>
@@ -339,6 +332,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                 onClick={() => {
                   setUrl("");
                   setFile(undefined);
+                  setReference("");
                   setResult(undefined);
                   setClassification(undefined);
                   setNotice("");
@@ -362,6 +356,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
           ) : (
             <button
               className={`drop ${drag ? "over" : ""}`}
+              disabled={busy}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDrag(true);
@@ -382,30 +377,52 @@ function Inspect({ seam = false }: { seam?: boolean }) {
               <span className="cta">
                 Browse files <ArrowUpRight size={17} />
               </span>
-              <small>JPEG, PNG or WebP &middot; Up to 10 MB</small>
+              <small>JPEG, PNG or WebP &middot; Up to 10 MiB</small>
             </button>
           )}
-          <label className="camera">
+          {reference && file && (
+            <p className="reference">
+              Sample label: <b>{reference}</b>
+            </p>
+          )}
+          <button
+            className="camera"
+            disabled={busy}
+            onClick={() => camera.current?.click()}
+          >
             <Camera size={17} /> Take a photo
-            <input
-              hidden
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={(e) => void scan(e.target.files?.[0])}
-            />
-          </label>
+          </button>
+          <input
+            ref={camera}
+            hidden
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={(e) => {
+              void scan(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {(result || classification || error) && (
+            <a className="jump" href="#findings">
+              View findings ↓
+            </a>
+          )}
           <div className="samples">
             <b>Try a sample</b>
             <div>
-              {(seam ? stitchSamples : samples).map((id) => (
+              {choices.map((sample) => (
                 <button
-                  key={id}
+                  key={sample.file}
                   disabled={busy}
-                  onClick={() => void sample(id)}
-                  aria-label={`Inspect sample ${id}`}
+                  onClick={() => void scan(sample)}
+                  title={`${sample.file} · Reference: ${sample.label}`}
+                  aria-label={`Inspect sample ${sample.file}`}
                 >
-                  <img src={`/samples/${seam ? "" : "BDFD9_"}${id}`} alt="" />
+                  <img src={`/samples/${sample.file}`} loading="lazy" alt="" />
+                  <small>
+                    {sample.file.replace("BDFD9_", "").split(".")[0]}
+                  </small>
                 </button>
               ))}
             </div>
@@ -426,7 +443,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
             </small>
           </div>
         </article>
-        <article aria-live="polite">
+        <article id="findings" tabIndex={-1} aria-live="polite">
           <div className="bar">
             <b>Findings</b>
             {result && (
@@ -448,7 +465,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
               </button>
             </div>
           ) : busy ? (
-            <div className="empty">
+            <div className="empty" role="status">
               <ScanLine size={32} />
               <b>Inspecting image...</b>
               <progress />
@@ -473,7 +490,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                 </div>
               ))}
               <label>
-                Defect probability{" "}
+                Any-defect score (uncalibrated){" "}
                 <strong>{pct(classification.binary.defect_probability)}</strong>
                 <meter
                   min={0}
@@ -491,7 +508,7 @@ function Inspect({ seam = false }: { seam?: boolean }) {
             <div className="results">
               <h2>
                 {items.length} {items.length === 1 ? "detection" : "detections"}{" "}
-                above threshold{hidden.length ? " (filtered)" : ""}
+                at this cutoff{hidden.length ? " (filtered)" : ""}
               </h2>
               <label>
                 Confidence threshold{" "}
@@ -533,6 +550,8 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                   key={i}
                   onMouseEnter={() => setActive(i)}
                   onMouseLeave={() => setActive(-1)}
+                  onFocus={() => setActive(i)}
+                  onBlur={() => setActive(-1)}
                   onClick={() => setActive(i)}
                 >
                   <i style={{ backgroundColor: colors[d.class_id] }} />
@@ -555,6 +574,10 @@ function Inspect({ seam = false }: { seam?: boolean }) {
                 </button>
               ))}
               <p>{result.notes.join(" ")}</p>
+              <small>
+                PNG uses visible boxes. JSON and history retain the original
+                response.
+              </small>
               <button
                 className="action"
                 onClick={() =>
@@ -602,7 +625,8 @@ function Inspect({ seam = false }: { seam?: boolean }) {
           )}
           <div className="privacy">
             <Check size={16} />{" "}
-            {notice || "Uploads are not saved on the server."}
+            {notice ||
+              "No server storage. This browser saves a thumbnail and the result."}
           </div>
         </article>
       </section>
@@ -615,13 +639,18 @@ function App() {
   useEffect(() => {
     document.title = `${pathname.split("/")[1] || "Home"} | TexScan AI`;
   }, [pathname]);
-  const [light, setLight] = useState(
-    () => localStorage.getItem("theme") === "light",
-  );
+  const [light, setLight] = useState(() => {
+    try {
+      return localStorage.getItem("theme") === "light";
+    } catch {
+      return false;
+    }
+  });
   const { data, isError, isPending } = useQuery({
     queryKey: ["health"],
     queryFn: health,
-    retry: 2,
+    retry: 1,
+    refetchInterval: 30000,
   });
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -630,7 +659,11 @@ function App() {
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark";
-    localStorage.setItem("theme", light ? "light" : "dark");
+    try {
+      localStorage.setItem("theme", light ? "light" : "dark");
+    } catch {
+      /* Session-only theme. */
+    }
   }, [light]);
   return (
     <>
@@ -649,12 +682,16 @@ function App() {
               ),
             )}
           </div>
-          <span className="status">
-            {data?.models.fabric.loaded
-              ? "Detector online"
-              : isError
-                ? "Server unavailable"
-                : "Connecting..."}
+          <span className="status" role="status">
+            {isError
+              ? "API offline"
+              : !data
+                ? "Connecting..."
+                : !data.models.fabric?.loaded
+                  ? "Detector offline"
+                  : !data.models.stitch?.loaded
+                    ? "Stitch offline"
+                    : "Both models online"}
           </span>
           <button
             className="action"
@@ -667,7 +704,8 @@ function App() {
       </header>
       {isPending && slow && (
         <p className="banner" role="status">
-          Server is waking up. The first request can take about a minute.
+          Waiting for the server. The first request can take longer while the
+          models load.
         </p>
       )}
       <Suspense fallback={<main>Loading workspace...</main>}>
@@ -687,13 +725,19 @@ function App() {
               <main>
                 <div className="eyebrow">RESEARCH SCOPE</div>
                 <h1>About TexScan AI</h1>
+                {(project.team || project.course) && (
+                  <p>
+                    {[project.team, project.course].filter(Boolean).join(" · ")}
+                  </p>
+                )}
                 <article className="model">
                   <h2>Fabric surface detection</h2>
                   <p>
-                    YOLO26 detects fabric surface defects, not garments. Seven
-                    of the nine BDFD9 classes come from a single factory.
-                    Session and handset effects can inflate performance. Hole
-                    and DropStitch may be ambiguous.
+                    YOLO26 localizes fabric surface defects. Most BDFD9 classes
+                    appear at just one factory each. The small test split does
+                    not measure transfer to a new factory. Session and handset
+                    cues may affect scores. Hole and DropStitch can be hard to
+                    distinguish.
                   </p>
                   <a href="https://doi.org/10.17632/z49cc7zvfc.3">
                     Nath et al. / BDFD9 v3 / CC BY 4.0
@@ -704,20 +748,22 @@ function App() {
                   <p>
                     EfficientNet-B0 classifies close-up stitch crops.
                     StitchingNet used a Raspberry Pi camera, eleven fabrics and
-                    one sewing machine. This is not a whole-garment inspector.
+                    one sewing machine. On previously unseen fabrics the
+                    classifier missed every Normal crop. It is not a pass/fail
+                    test.
                   </p>
                   <a href="https://doi.org/10.17632/6tdthsjgfc.1">
                     Jung and Kim / StitchingNet / CC BY-NC 4.0
                   </a>
                 </article>
                 <article className="model">
-                  <h2>Future work</h2>
+                  <h2>Outside the scope</h2>
                   <p>
-                    No verified open dataset was available for missing buttons,
-                    button-hole defects, garment measurements or dimensions, or
-                    whole-garment localization. None is implemented.
+                    Neither model checks buttons, takes garment measurements or
+                    inspects a whole garment. Always review predictions
+                    manually.
                   </p>
-                  <a href={`${source}/tree/main/docs`}>
+                  <a href={`${project.source}/tree/final-review/docs`}>
                     Research documentation
                   </a>
                 </article>
@@ -736,15 +782,7 @@ function App() {
         </Routes>
       </Suspense>
       <footer>
-        TexScan AI &middot;{" "}
-        <a
-          href={
-            import.meta.env.VITE_SOURCE_URL ||
-            "https://github.com/SayemR0018/texScanAI"
-          }
-        >
-          AGPL-3.0 source
-        </a>{" "}
+        TexScan AI &middot; <a href={project.source}>AGPL-3.0 source</a>{" "}
         &middot; BDFD9 CC BY 4.0 &middot; StitchingNet CC BY-NC 4.0 &middot;
         Non-commercial coursework
       </footer>

@@ -1,68 +1,15 @@
 {
   "meta": {
-    "command": "python -m scripts.qualitative_predictions",
-    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
-    "utc": "2026-12-20T17:42:56.482183+00:00"
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00"
   },
   "fabric_sha256": "4326d66f71b476e8659942ab2e7ace59dfae041f5b4c1aaeea90035cd65f0307",
   "stitch_sha256": "1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94",
   "fabric": [
     {
-      "file": "BDFD9_0151.webp",
-      "display_threshold": 0.25,
-      "ground_truth": [
-        {
-          "class": "Slub",
-          "box": [
-            0.514641,
-            0.548545,
-            0.410497,
-            0.116602
-          ]
-        }
-      ],
-      "predictions": [
-        {
-          "class": "Slub",
-          "confidence": 0.8778449296951294,
-          "box_xyxy_norm": [
-            0.3014768362045288,
-            0.4782470067342122,
-            0.7223515987396241,
-            0.6013270060221354
-          ]
-        }
-      ]
-    },
-    {
-      "file": "BDFD9_0200.webp",
-      "display_threshold": 0.25,
-      "ground_truth": [
-        {
-          "class": "DropStitch",
-          "box": [
-            0.527313,
-            0.473038,
-            0.169458,
-            0.717998
-          ]
-        }
-      ],
-      "predictions": [
-        {
-          "class": "DropStitch",
-          "confidence": 0.868228554725647,
-          "box_xyxy_norm": [
-            0.42876391410827636,
-            0.07678375244140626,
-            0.5928404808044434,
-            0.8601806640625
-          ]
-        }
-      ]
-    },
-    {
       "file": "BDFD9_0339.webp",
+      "sha256": "6b3cb9ebd8536cab4f0ca440948d5196831a436c7b6362e7815214dc92d2ef65",
       "display_threshold": 0.25,
       "ground_truth": [
         {
@@ -109,6 +56,7 @@
     },
     {
       "file": "BDFD9_0658.jpg",
+      "sha256": "3b1a7b601d075c01de1b5e357c78ff2e84a50112820694cf1d99a553d7811249",
       "display_threshold": 0.25,
       "ground_truth": [
         {
@@ -135,7 +83,36 @@
       ]
     },
     {
+      "file": "BDFD9_1047.jpg",
+      "sha256": "2b8fd120ed901738e9720e3ba8f2280656612f9c7850014ec78305a9567bf327",
+      "display_threshold": 0.25,
+      "ground_truth": [
+        {
+          "class": "Setup",
+          "box": [
+            0.595488,
+            0.426602,
+            0.357637,
+            0.172207
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "class": "Setup",
+          "confidence": 0.1660136580467224,
+          "box_xyxy_norm": [
+            0.06723034381866455,
+            0.16861630156112778,
+            0.7767882823944092,
+            0.8904902795438744
+          ]
+        }
+      ]
+    },
+    {
       "file": "BDFD9_0724.jpg",
+      "sha256": "0f42967539f4041443f053abdc01e35226a5fc8a1a1978f9ccfdb00481116f39",
       "display_threshold": 0.25,
       "ground_truth": [
         {
@@ -162,28 +139,171 @@
       ]
     },
     {
-      "file": "BDFD9_1047.jpg",
+      "file": "BDFD9_0200.webp",
+      "sha256": "68404a251e16ed6c69c8920b5b2cb26518cbac59d566aec8db365edbe9ce7ffc",
       "display_threshold": 0.25,
       "ground_truth": [
         {
-          "class": "Setup",
+          "class": "DropStitch",
           "box": [
-            0.595488,
-            0.426602,
-            0.357637,
-            0.172207
+            0.527313,
+            0.473038,
+            0.169458,
+            0.717998
           ]
         }
       ],
       "predictions": [
         {
-          "class": "Setup",
-          "confidence": 0.1660136580467224,
+          "class": "DropStitch",
+          "confidence": 0.868228554725647,
           "box_xyxy_norm": [
-            0.06723034381866455,
-            0.16861630156112778,
-            0.7767882823944092,
-            0.8904902795438744
+            0.42876391410827636,
+            0.07678375244140626,
+            0.5928404808044434,
+            0.8601806640625
+          ]
+        }
+      ]
+    },
+    {
+      "file": "BDFD9_0151.webp",
+      "sha256": "83c1b6f0cd86f6a7558a8db8830b335089613dadeade669c09c3d1c0b2e9569c",
+      "display_threshold": 0.25,
+      "ground_truth": [
+        {
+          "class": "Slub",
+          "box": [
+            0.514641,
+            0.548545,
+            0.410497,
+            0.116602
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "class": "Slub",
+          "confidence": 0.8778449296951294,
+          "box_xyxy_norm": [
+            0.3014768362045288,
+            0.4782470067342122,
+            0.7223515987396241,
+            0.6013270060221354
+          ]
+        }
+      ]
+    },
+    {
+      "file": "BDFD9_0008.webp",
+      "sha256": "a88c1012e3fb07d21c282cb51f800702f1dd4316e402a8d356c77ec3e06067a1",
+      "display_threshold": 0.25,
+      "ground_truth": [
+        {
+          "class": "Horizontal LineMark",
+          "box": [
+            0.5,
+            0.485912,
+            1.0,
+            0.065018
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "class": "Horizontal LineMark",
+          "confidence": 0.6305710673332214,
+          "box_xyxy_norm": [
+            0.0,
+            0.4441380818684896,
+            1.0,
+            0.5340191523234049
+          ]
+        }
+      ]
+    },
+    {
+      "file": "BDFD9_0017.webp",
+      "sha256": "864376898152985b45edb66fa69a3f0a6a4f1bcace3e25e62571e18e2a491ca5",
+      "display_threshold": 0.25,
+      "ground_truth": [
+        {
+          "class": "Vertical LineMark",
+          "box": [
+            0.197366,
+            0.502471,
+            0.2393,
+            0.995057
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "class": "Vertical LineMark",
+          "confidence": 0.2591286301612854,
+          "box_xyxy_norm": [
+            0.06474860938819679,
+            0.0,
+            0.32361386273358317,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "file": "BDFD9_0971.jpg",
+      "sha256": "6f822d05904e211e3c14708e077eeab6201e1fa025e03f85d34ccad251e1dada",
+      "display_threshold": 0.25,
+      "ground_truth": [
+        {
+          "class": "Yarn Dust",
+          "box": [
+            0.485417,
+            0.523438,
+            0.054167,
+            0.01875
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "class": "Yarn Dust",
+          "confidence": 0.27869290113449097,
+          "box_xyxy_norm": [
+            0.4554788377549913,
+            0.5047753334045411,
+            0.5359038458930121,
+            0.5414472103118897
+          ]
+        },
+        {
+          "class": "Yarn Dust",
+          "confidence": 0.18289867043495178,
+          "box_xyxy_norm": [
+            0.46536771986219616,
+            0.5131325244903564,
+            0.5222235785590278,
+            0.5349731922149659
+          ]
+        },
+        {
+          "class": "Yarn Dust",
+          "confidence": 0.1549386978149414,
+          "box_xyxy_norm": [
+            0.46313129001193576,
+            0.5102660655975342,
+            0.5280977037217882,
+            0.5368334293365479
+          ]
+        },
+        {
+          "class": "Yarn Dust",
+          "confidence": 0.14998626708984375,
+          "box_xyxy_norm": [
+            0.4580198499891493,
+            0.5083556175231934,
+            0.528609127468533,
+            0.538658332824707
           ]
         }
       ]
@@ -191,92 +311,10 @@
   ],
   "stitch": [
     {
-      "file": "G_01_001.jpg",
-      "ground_truth": "G. Chiffon-Poly/1. Skipped stitch",
-      "predicted": "Overlapped stitch",
-      "top_k": [
-        {
-          "class_name": "Overlapped stitch",
-          "probability": 0.3059386916835507
-        },
-        {
-          "class_name": "Thread sagging",
-          "probability": 0.2997716206434212
-        },
-        {
-          "class_name": "Puckering",
-          "probability": 0.08392529858394213
-        }
-      ],
-      "is_uncertain": false,
-      "defect_probability": 0.9990080090281452
-    },
-    {
-      "file": "G_03_001.jpg",
-      "ground_truth": "G. Chiffon-Poly/3. Pinched fabric",
-      "predicted": "Pinched fabric",
-      "top_k": [
-        {
-          "class_name": "Pinched fabric",
-          "probability": 0.865392821356702
-        },
-        {
-          "class_name": "Skipped stitch",
-          "probability": 0.026525779172672244
-        },
-        {
-          "class_name": "Puckering",
-          "probability": 0.02050147151666165
-        }
-      ],
-      "is_uncertain": false,
-      "defect_probability": 0.9938682382655153
-    },
-    {
-      "file": "G_05_001.jpg",
-      "ground_truth": "G. Chiffon-Poly/5. Thread sagging",
-      "predicted": "Thread sagging",
-      "top_k": [
-        {
-          "class_name": "Thread sagging",
-          "probability": 0.6652113991074168
-        },
-        {
-          "class_name": "Needle mark",
-          "probability": 0.09612355057883128
-        },
-        {
-          "class_name": "Overlapped stitch",
-          "probability": 0.07519189335328788
-        }
-      ],
-      "is_uncertain": false,
-      "defect_probability": 0.9993605666598289
-    },
-    {
-      "file": "G_09_001.jpg",
-      "ground_truth": "G. Chiffon-Poly/9. Bobbin thread pulling up",
-      "predicted": "Overlapped stitch",
-      "top_k": [
-        {
-          "class_name": "Overlapped stitch",
-          "probability": 0.22193493675881662
-        },
-        {
-          "class_name": "Thread sagging",
-          "probability": 0.18719199457861382
-        },
-        {
-          "class_name": "Pinched fabric",
-          "probability": 0.12385513773406506
-        }
-      ],
-      "is_uncertain": true,
-      "defect_probability": 0.9878499067510643
-    },
-    {
       "file": "K_00_001.jpg",
+      "sha256": "e66f8a7af0da57d00abd3dba14eaf3276b0ef5aeb5696af4dae48f9310130abc",
       "ground_truth": "K. Polyester (coated)-Core/0. Normal",
+      "class": "Normal",
       "predicted": "Broken stitch",
       "top_k": [
         {
@@ -296,8 +334,33 @@
       "defect_probability": 1.0
     },
     {
+      "file": "G_03_001.jpg",
+      "sha256": "ab19ec81bca0b4ff1bc9d764773417bd30925c7e4afd7e242caf6a5a3ef733ca",
+      "ground_truth": "G. Chiffon-Poly/3. Pinched fabric",
+      "class": "Pinched fabric",
+      "predicted": "Pinched fabric",
+      "top_k": [
+        {
+          "class_name": "Pinched fabric",
+          "probability": 0.865392821356702
+        },
+        {
+          "class_name": "Skipped stitch",
+          "probability": 0.026525779172672244
+        },
+        {
+          "class_name": "Puckering",
+          "probability": 0.02050147151666165
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9938682382655153
+    },
+    {
       "file": "K_02_001.jpg",
+      "sha256": "56c0fc68e4df8575c26f35a027d210a9d8efa35e51fe14960ab63df5766dc3d3",
       "ground_truth": "K. Polyester (coated)-Core/2. Broken stitch",
+      "class": "Broken stitch",
       "predicted": "Needle mark",
       "top_k": [
         {
@@ -315,6 +378,190 @@
       ],
       "is_uncertain": false,
       "defect_probability": 1.0
+    },
+    {
+      "file": "G_01_001.jpg",
+      "sha256": "2cc69e743969a7008fe7d67a485d8a348c781957619ba4e663e68f4cabd136e0",
+      "ground_truth": "G. Chiffon-Poly/1. Skipped stitch",
+      "class": "Skipped stitch",
+      "predicted": "Overlapped stitch",
+      "top_k": [
+        {
+          "class_name": "Overlapped stitch",
+          "probability": 0.3059386916835507
+        },
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.2997716206434212
+        },
+        {
+          "class_name": "Puckering",
+          "probability": 0.08392529858394213
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9990080090281452
+    },
+    {
+      "file": "G_04_002.jpg",
+      "sha256": "edf4767051dbb3490ee165384d6c9a1a7e9b61ab7ceb11a622b0ba9e1fd6ee9a",
+      "ground_truth": "G. Chiffon-Poly/4. Crooked seam",
+      "class": "Crooked seam",
+      "predicted": "Crooked seam",
+      "top_k": [
+        {
+          "class_name": "Crooked seam",
+          "probability": 0.35660617131191963
+        },
+        {
+          "class_name": "Broken stitch",
+          "probability": 0.23222032299185258
+        },
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.12200053716186135
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9807893064179116
+    },
+    {
+      "file": "G_05_001.jpg",
+      "sha256": "9353b8a655658a4dfcfef3d79508e2bf22f8bfb23b2ff9d74d0d45d18667bb65",
+      "ground_truth": "G. Chiffon-Poly/5. Thread sagging",
+      "class": "Thread sagging",
+      "predicted": "Thread sagging",
+      "top_k": [
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.6652113991074168
+        },
+        {
+          "class_name": "Needle mark",
+          "probability": 0.09612355057883128
+        },
+        {
+          "class_name": "Overlapped stitch",
+          "probability": 0.07519189335328788
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9993605666598289
+    },
+    {
+      "file": "G_06_002.jpg",
+      "sha256": "9eab4ca6de464a330c749b7ede942e677aa90e2f677139ff91cf363c8be354f1",
+      "ground_truth": "G. Chiffon-Poly/6. Puckering",
+      "class": "Puckering",
+      "predicted": "Puckering",
+      "top_k": [
+        {
+          "class_name": "Puckering",
+          "probability": 0.39063536047685354
+        },
+        {
+          "class_name": "Needle mark",
+          "probability": 0.17863593546613898
+        },
+        {
+          "class_name": "Stain and damage",
+          "probability": 0.1639210739684276
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9962460928216309
+    },
+    {
+      "file": "G_07_003.jpg",
+      "sha256": "94128b964dab8128e7f5e404e9ca7cd862f6a072908e906b595d3a1df57de2ce",
+      "ground_truth": "G. Chiffon-Poly/7. Stain and damage",
+      "class": "Stain and damage",
+      "predicted": "Stain and damage",
+      "top_k": [
+        {
+          "class_name": "Stain and damage",
+          "probability": 0.8751246116940792
+        },
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.030207097471148626
+        },
+        {
+          "class_name": "Broken stitch",
+          "probability": 0.020819325554262545
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.9981143843612875
+    },
+    {
+      "file": "G_08_001.jpg",
+      "sha256": "4d4e97e7c03a8a31203ed8b8d8c19bba854c096521255546eb997409c9dd0633",
+      "ground_truth": "G. Chiffon-Poly/8. Needle mark",
+      "class": "Needle mark",
+      "predicted": "Needle mark",
+      "top_k": [
+        {
+          "class_name": "Needle mark",
+          "probability": 0.5656843739303875
+        },
+        {
+          "class_name": "Puckering",
+          "probability": 0.09612077771120296
+        },
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.07478549822555829
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.982373390546418
+    },
+    {
+      "file": "G_09_001.jpg",
+      "sha256": "266ab8af59f0b4edd4f311c7d7b7df3095bcd7bc897418fe7f164c643b7ee64b",
+      "ground_truth": "G. Chiffon-Poly/9. Bobbin thread pulling up",
+      "class": "Bobbin thread pulling up",
+      "predicted": "Overlapped stitch",
+      "top_k": [
+        {
+          "class_name": "Overlapped stitch",
+          "probability": 0.22193493675881662
+        },
+        {
+          "class_name": "Thread sagging",
+          "probability": 0.18719199457861382
+        },
+        {
+          "class_name": "Pinched fabric",
+          "probability": 0.12385513773406506
+        }
+      ],
+      "is_uncertain": true,
+      "defect_probability": 0.9878499067510643
+    },
+    {
+      "file": "G_10_001.jpg",
+      "sha256": "3a0cc6dcda705e7f8537e220a318bc624fd01c4db6a40a5f7a69030c6ba294a0",
+      "ground_truth": "G. Chiffon-Poly/10. Overlapped stitch",
+      "class": "Overlapped stitch",
+      "predicted": "Overlapped stitch",
+      "top_k": [
+        {
+          "class_name": "Overlapped stitch",
+          "probability": 0.6944904770686321
+        },
+        {
+          "class_name": "Puckering",
+          "probability": 0.07064610173999644
+        },
+        {
+          "class_name": "Stain and damage",
+          "probability": 0.05075437956495839
+        }
+      ],
+      "is_uncertain": false,
+      "defect_probability": 0.996801726484075
     }
   ]
 }

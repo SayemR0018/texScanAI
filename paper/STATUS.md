@@ -72,3 +72,17 @@ not current release evidence. All commands below are PowerShell from
   Next `& '.\.venv\Scripts\python.exe' -B -m scripts.qualitative_predictions --record`
   after committing the generator. Then finish the UI and browser evidence,
   run the clean-clone launch with supplied graphs, numeric and freeze gates.
+
+## Phase 3b — application checks and curated evidence
+
+- `2627fe7`: full `python -B -m pytest -qs backend/tests --cov=backend.app
+  --cov=ml.inference --cov-report=term-missing` → 40 passed, 90% aggregate.
+  Sample evidence and UI index generated; 80 manifest entries verified.
+  TypeScript now checks tests too. The production-browser run passed all
+  three baseline flows with real HTTP, PNG/JSON, reload and four widths.
+  Inspected captures; corrected chart animation at capture, score rounding
+  near endpoints and mobile access to findings. Added a delayed-response
+  regression using real endpoints. Noninteractive Git push dry run passed.
+- Next: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Test -Record`
+  once from the committed UI. Verify `local_http.json` and screenshots, then
+  test the final clone, refresh all claims, block drift and gate freeze.

@@ -410,10 +410,10 @@
     "sha256": "dedb47eda91f3d235d641d1b2ba8be270b03b3d338abb7a69ddd60996be6c20e"
   },
   "docs/results/qualitative_predictions.json": {
-    "command": "python -m scripts.qualitative_predictions",
-    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
-    "utc": "2026-12-20T17:42:56.482183+00:00",
-    "sha256": "5041098cbfd959856ee87b4c8f00f94b981f4a05937f59264bce97ced2e1ad61"
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "4e4a30a49a01778c7c08bc0d2a3da4270ff7861ff42dd65522590f66f0ab32c6"
   },
   "docs/results/lighthouse.json": {
     "command": "extract lighthouse scores from .cache/lighthouse-local.json",
@@ -432,5 +432,131 @@
     "commit": "0b2bbd3a499ad0fed3e7c052c3842354ff02b471",
     "utc": "2026-12-24T14:03:27.010566+00:00",
     "sha256": "e52391b6133ce5fcdd40c702c3056bb441e6fcb83a38cd8cb29ca47effbf92cf"
+  },
+  "frontend/src/samples.json": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "279dd881dd3eb8b133ea262bfdeb7d96175cf3279a04fed27f4fd365e6684d84"
+  },
+  "frontend/public/samples/BDFD9_0339.webp": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "6b3cb9ebd8536cab4f0ca440948d5196831a436c7b6362e7815214dc92d2ef65"
+  },
+  "frontend/public/samples/BDFD9_0658.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "3b1a7b601d075c01de1b5e357c78ff2e84a50112820694cf1d99a553d7811249"
+  },
+  "frontend/public/samples/BDFD9_1047.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "2b8fd120ed901738e9720e3ba8f2280656612f9c7850014ec78305a9567bf327"
+  },
+  "frontend/public/samples/BDFD9_0724.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "0f42967539f4041443f053abdc01e35226a5fc8a1a1978f9ccfdb00481116f39"
+  },
+  "frontend/public/samples/BDFD9_0200.webp": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "68404a251e16ed6c69c8920b5b2cb26518cbac59d566aec8db365edbe9ce7ffc"
+  },
+  "frontend/public/samples/BDFD9_0151.webp": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "83c1b6f0cd86f6a7558a8db8830b335089613dadeade669c09c3d1c0b2e9569c"
+  },
+  "frontend/public/samples/BDFD9_0008.webp": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "a88c1012e3fb07d21c282cb51f800702f1dd4316e402a8d356c77ec3e06067a1"
+  },
+  "frontend/public/samples/BDFD9_0017.webp": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "864376898152985b45edb66fa69a3f0a6a4f1bcace3e25e62571e18e2a491ca5"
+  },
+  "frontend/public/samples/BDFD9_0971.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "6f822d05904e211e3c14708e077eeab6201e1fa025e03f85d34ccad251e1dada"
+  },
+  "frontend/public/samples/K_00_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "e66f8a7af0da57d00abd3dba14eaf3276b0ef5aeb5696af4dae48f9310130abc"
+  },
+  "frontend/public/samples/G_03_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "ab19ec81bca0b4ff1bc9d764773417bd30925c7e4afd7e242caf6a5a3ef733ca"
+  },
+  "frontend/public/samples/K_02_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "56c0fc68e4df8575c26f35a027d210a9d8efa35e51fe14960ab63df5766dc3d3"
+  },
+  "frontend/public/samples/G_01_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "2cc69e743969a7008fe7d67a485d8a348c781957619ba4e663e68f4cabd136e0"
+  },
+  "frontend/public/samples/G_04_002.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "edf4767051dbb3490ee165384d6c9a1a7e9b61ab7ceb11a622b0ba9e1fd6ee9a"
+  },
+  "frontend/public/samples/G_05_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "9353b8a655658a4dfcfef3d79508e2bf22f8bfb23b2ff9d74d0d45d18667bb65"
+  },
+  "frontend/public/samples/G_06_002.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "9eab4ca6de464a330c749b7ede942e677aa90e2f677139ff91cf363c8be354f1"
+  },
+  "frontend/public/samples/G_07_003.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "94128b964dab8128e7f5e404e9ca7cd862f6a072908e906b595d3a1df57de2ce"
+  },
+  "frontend/public/samples/G_08_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "4d4e97e7c03a8a31203ed8b8d8c19bba854c096521255546eb997409c9dd0633"
+  },
+  "frontend/public/samples/G_09_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "266ab8af59f0b4edd4f311c7d7b7df3095bcd7bc897418fe7f164c643b7ee64b"
+  },
+  "frontend/public/samples/G_10_001.jpg": {
+    "command": "python -m scripts.qualitative_predictions --record",
+    "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
+    "utc": "2026-12-24T14:23:01.240516+00:00",
+    "sha256": "3a0cc6dcda705e7f8537e220a318bc624fd01c4db6a40a5f7a69030c6ba294a0"
   }
 }

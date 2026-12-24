@@ -121,7 +121,11 @@ export const health = async () => {
     .object({ models: z.record(z.string(), z.object({ loaded: z.boolean() })) })
     .parse(await response.json());
 };
-export async function detect(file: File, seam = false): Promise<Result> {
+export async function detect(
+  file: File,
+  seam = false,
+  signal?: AbortSignal,
+): Promise<Result> {
   const form = new FormData();
   form.append("file", file);
   const response = await fetch(
@@ -129,11 +133,20 @@ export async function detect(file: File, seam = false): Promise<Result> {
     {
       method: "POST",
       body: form,
-      signal: AbortSignal.timeout(75000),
+      signal: AbortSignal.any([
+        AbortSignal.timeout(75000),
+        ...(signal ? [signal] : []),
+      ]),
     },
   );
-  const json = await response.json();
+  const json = await response.json().catch(() => null);
   if (!response.ok)
-    throw Error(json?.error?.message || "Inspection failed. Please retry.");
-  return seam ? stitch.parse(json) : fabric.parse(json);
+    throw Error(
+      json?.error?.message ||
+        `Inspection failed (${response.status}). Please retry.`,
+    );
+  const result = (seam ? stitch : fabric).safeParse(json);
+  if (!result.success)
+    throw Error("The server returned an invalid inspection. Please retry.");
+  return result.data;
 }

@@ -1,23 +1,17 @@
 import { ArrowUpRight, ImageUp, ScanLine, ScanSearch } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import scores from "./headlines.json";
 
 export default function Home() {
-  const reduced = useReducedMotion();
   return (
     <main>
       <section className="hero">
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22 }}
-        >
+        <div>
           <div className="eyebrow">
             <ScanLine size={18} /> TEXTILE INSPECTION LAB
           </div>
           <h1>
-            Find the flaw.
+            Inspect fabric.
             <br />
             <em>See the evidence.</em>
           </h1>
@@ -34,7 +28,7 @@ export default function Home() {
               Explore models
             </Link>
           </div>
-        </motion.div>
+        </div>
         <figure>
           <div className="bar">
             <small>{scores.photo}</small>
@@ -43,6 +37,7 @@ export default function Home() {
           <img
             width="1100"
             height="825"
+            fetchPriority="high"
             src="/inspection.webp"
             alt="Knot prediction on blue woven fabric"
           />

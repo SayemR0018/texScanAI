@@ -5,8 +5,8 @@
   gap: 8px;
 }
 .legend button {
-  font-size: 12px;
-  padding: 6px 10px;
+  font-size: 14px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -83,6 +83,10 @@ main p a {
   border-radius: 16px;
   overflow: hidden;
 }
+.hero figure img {
+  width: 100%;
+  height: auto;
+}
 figcaption {
   font-size: 12px;
   line-height: 1.6;
@@ -115,7 +119,7 @@ figcaption {
     gap: 10px;
   }
   .numbers small {
-    font-size: 10px;
+    font-size: 12px;
     display: block;
     min-height: 38px;
   }
@@ -185,6 +189,27 @@ figcaption {
 }
 .charts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.classCounts {
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+}
+.classCounts > div,
+.classCounts dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.classCounts dd {
+  margin-left: auto;
+  width: 44%;
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+.classCounts progress {
+  min-width: 0;
+  margin: 0;
 }
 .kpis article,
 .charts article,
@@ -258,9 +283,10 @@ dialog button {
 }
 .scroll {
   overflow: auto;
+  max-width: 100%;
 }
 table {
-  font: 13px var(--mono);
+  font: 14px var(--mono);
   width: 100%;
 }
 td,
@@ -317,7 +343,7 @@ meter {
     gap: 10px;
   }
   .entry small {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 :root {
@@ -332,7 +358,7 @@ meter {
   --focus: #14675e;
   --mono: "JetBrains Mono", monospace;
   font:
-    15px Inter,
+    16px Inter,
     sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -353,7 +379,8 @@ body {
   background: radial-gradient(ellipse at 70% 25%, #228f8910, transparent 64%);
 }
 button,
-label.camera {
+select,
+input[type="range"] {
   cursor: pointer;
 }
 button:disabled {
@@ -362,7 +389,9 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
@@ -409,7 +438,7 @@ nav {
 small,
 .eyebrow,
 .results strong {
-  font: 500 12px var(--mono);
+  font: 500 13px var(--mono);
   color: var(--muted);
 }
 .status {
@@ -424,7 +453,7 @@ small,
   justify-content: center;
 }
 main {
-  padding: 56px 0;
+  padding: 40px 0;
 }
 .eyebrow {
   color: var(--accent);
@@ -525,9 +554,26 @@ b,
 }
 .samples > div {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 10px;
   margin: 14px 0;
+}
+.samples button {
+  min-width: 0;
+  border-radius: 7px;
+}
+.samples button small {
+  display: block;
+  margin-top: 5px;
+  font: 500 12px var(--mono);
+}
+.reference {
+  padding: 0 20px 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.reference b {
+  color: var(--text);
 }
 .samples img {
   width: 100%;
@@ -614,6 +660,8 @@ input[type="range"] {
 }
 .photo {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
 }
 .photo img {
   max-height: 520px;
@@ -634,14 +682,24 @@ input[type="range"] {
 }
 .box span {
   position: absolute;
+  left: auto;
   bottom: 100%;
   height: max-content;
   white-space: nowrap;
-  background: #fff;
-  color: #041c2b;
-  font: 500 11px var(--mono);
-  padding: 3px;
+  background: #071521;
+  color: #fff;
+  border-left: 5px solid;
+  font: 500 12px var(--mono);
+  padding: 4px 6px;
 }
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+.recharts-default-tooltip {
+  background: var(--panel) !important;
+  color: var(--text);
+}
+.jump,
 .camera {
   display: none;
 }
@@ -665,19 +723,26 @@ footer {
     display: flex;
     margin: 0 16px 16px;
   }
+  .jump {
+    display: block;
+    padding: 0 16px 14px;
+    text-align: center;
+    color: var(--accent);
+  }
   .stage,
   .drop {
     margin: 14px;
     min-height: 270px;
   }
   .samples > div {
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
     gap: 6px;
   }
   .samples img {
     aspect-ratio: 1;
   }
   .status {
-    font-size: 10px;
+    font-size: 11px;
     margin-right: 0;
   }
   .logo {
@@ -687,7 +752,7 @@ footer {
     width: 26px;
   }
   .samples small {
-    font-size: 11px;
+    font-size: 13px;
   }
   .bar {
     padding: 0 16px;
@@ -696,9 +761,29 @@ footer {
     font-size: 18px;
   }
   .drop {
-    font-size: 12px;
+    font-size: 14px;
   }
   .box span {
-    font-size: 9px;
+    font-size: 11px;
+  }
+  .results {
+    padding: 18px;
+  }
+  .stage {
+    overflow: clip;
+  }
+}
+@media (max-width: 420px) {
+  .samples > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .samples img {
+    aspect-ratio: 1.6;
+  }
+  .links a {
+    font-size: 12px;
+  }
+  .finding small {
+    font-size: 12px;
   }
 }

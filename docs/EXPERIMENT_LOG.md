@@ -190,3 +190,9 @@ Recorded released-ONNX predictions and ground truth for committed sample images.
 `python -m scripts.measure_memory --record` at `0b2bbd3a499ad0fed3e7c052c3842354ff02b471`
 
 Runtime RSS: fabric load +47.2 MiB, peak +240.4 MiB; stitch load +24.4 MiB, peak +50.8 MiB.
+
+## 2026-12-24T14:23:07.234909+00:00
+
+`python -m scripts.qualitative_predictions --record` at `2627fe76d45210460fd2b375a667f2b610cbea2f` (run started 2026-12-24T14:23:01.240516+00:00)
+
+Recorded released-ONNX predictions and ground truth for committed sample images.

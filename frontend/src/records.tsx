@@ -16,10 +16,13 @@ import { models } from "./api";
 
 function Activity({ entries }: { entries: Entry[] }) {
   const days = new Map<string, number>();
-  const bins = Array.from({ length: 10 }, (_, i) => ({
-    name: `${i * 10}-${i * 10 + 10}`,
-    count: 0,
-  }));
+  const bins = () =>
+    Array.from({ length: 10 }, (_, i) => ({
+      name: `${i * 10}-${i * 10 + 10}`,
+      count: 0,
+    }));
+  const fabric = bins(),
+    stitch = bins();
   for (const e of entries) {
     const day = new Date(e.at).toLocaleDateString("sv-SE");
     days.set(day, (days.get(day) ?? 0) + 1);
@@ -30,7 +33,8 @@ function Activity({ entries }: { entries: Entry[] }) {
             .filter((d) => d.confidence >= r.display_threshold)
             .map((d) => d.confidence)
         : [r.top_k[0].probability];
-    values.forEach((v) => bins[Math.min(9, Math.floor(v * 10))].count++);
+    const target = "detections" in r ? fabric : stitch;
+    values.forEach((v) => target[Math.min(9, Math.floor(v * 10))].count++);
   }
   const activity = Array.from(days, ([name, count]) => ({
     name,
@@ -39,21 +43,29 @@ function Activity({ entries }: { entries: Entry[] }) {
   return (
     <>
       {[
-        { title: "Confidence distribution (%)", data: bins },
+        { title: "Displayed fabric boxes by confidence (%)", data: fabric },
+        { title: "Stitch crops by top score (%)", data: stitch },
         { title: "Inspections by day", data: activity },
-      ].map(({ title, data }) => (
-        <article key={title}>
-          <b>{title}</b>
-          <ResponsiveContainer width="100%" height={210}>
-            <BarChart data={data}>
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis allowDecimals={false} width={32} />
-              <Tooltip />
-              <Bar dataKey="count" fill="var(--accent)" maxBarSize={44} />
-            </BarChart>
-          </ResponsiveContainer>
-        </article>
-      ))}
+      ]
+        .filter(({ data }) => data.some((point) => point.count))
+        .map(({ title, data }) => (
+          <article key={title}>
+            <b>{title}</b>
+            <ResponsiveContainer width="100%" height={210}>
+              <BarChart data={data}>
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                <YAxis allowDecimals={false} width={32} />
+                <Tooltip />
+                <Bar
+                  dataKey="count"
+                  isAnimationActive={false}
+                  fill="var(--accent)"
+                  maxBarSize={44}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </article>
+        ))}
     </>
   );
 }
@@ -75,37 +87,44 @@ function Analysis({
     validation: row.valid_loss ?? row["val/box_loss"],
   }));
   const [selected, setSelected] = useState(m.classes[0]);
+  const [trainingOpen, setTrainingOpen] = useState(false);
+  const [curveOpen, setCurveOpen] = useState(false);
   const pr = r.recall_grid?.map((recall, i) => ({
     recall,
     precision: r.per_class[selected].pr50?.[i],
   }));
   return (
     <>
-      <p>95% image bootstrap: {intervals}</p>
+      <p>
+        95% image bootstrap: {intervals}. This does not measure transfer to new
+        sites or fabrics.
+      </p>
       <p>
         {r.map50 !== undefined
           ? "Factory and class are confounded. Extra Hole boxes were observed near DropStitch; small defects can be missed."
           : "Normal crops were not correctly recognized on the held-out fabrics. Do not rely on confidence alone."}
       </p>
-      <details>
+      <details onToggle={(e) => setTrainingOpen(e.currentTarget.open)}>
         <summary>Training configuration and learning curves</summary>
         <p>
           {pr ? "Box loss" : "Cross-entropy loss"} / training in teal,
           validation in amber
         </p>
-        <ResponsiveContainer width="100%" height={240}>
-          <LineChart data={history}>
-            <XAxis dataKey="epoch" />
-            <YAxis />
-            <Tooltip />
-            <Line dataKey="train" dot={false} stroke="var(--accent)" />
-            <Line dataKey="validation" dot={false} stroke="#dd983c" />
-          </LineChart>
-        </ResponsiveContainer>
+        {trainingOpen && (
+          <ResponsiveContainer width="100%" height={240}>
+            <LineChart data={history}>
+              <XAxis dataKey="epoch" />
+              <YAxis />
+              <Tooltip />
+              <Line dataKey="train" dot={false} stroke="var(--accent)" />
+              <Line dataKey="validation" dot={false} stroke="#dd983c" />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
         <pre>{JSON.stringify(m.settings ?? m.training, null, 2)}</pre>
       </details>
       {pr && (
-        <details>
+        <details onToggle={(e) => setCurveOpen(e.currentTarget.open)}>
           <summary>Precision vs recall at IoU 0.50</summary>
           <div className="tools">
             <select
@@ -118,19 +137,21 @@ function Analysis({
               ))}
             </select>
           </div>
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={pr}>
-              <XAxis dataKey="recall" type="number" domain={[0, 1]} />
-              <YAxis domain={[0, 1]} />
-              <Tooltip />
-              <Line
-                type="stepAfter"
-                dataKey="precision"
-                dot={false}
-                stroke="var(--accent)"
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          {curveOpen && (
+            <ResponsiveContainer width="100%" height={240}>
+              <LineChart data={pr}>
+                <XAxis dataKey="recall" type="number" domain={[0, 1]} />
+                <YAxis domain={[0, 1]} />
+                <Tooltip />
+                <Line
+                  type="stepAfter"
+                  dataKey="precision"
+                  dot={false}
+                  stroke="var(--accent)"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
         </details>
       )}
       <small>
@@ -183,6 +204,7 @@ export default function Records({
   const [label, setLabel] = useState("");
   const [selected, setSelected] = useState<Entry>();
   const [confirm, setConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const entries = data ?? [];
   const stats = summarize(entries);
@@ -206,7 +228,8 @@ export default function Records({
       <h1>{title}</h1>
       <p>
         Inspections and thumbnails live only in this browser. Counts use the
-        original display threshold.
+        original display threshold. Each visible fabric box or top stitch label
+        counts once. These are predictions, not verified defects.
       </p>
       {isError ? (
         <p role="alert">Browser storage unavailable.</p>
@@ -242,18 +265,24 @@ export default function Records({
               <section className="charts">
                 <article>
                   <b>Class distribution</b>
-                  <ResponsiveContainer width="100%" height={210}>
-                    <BarChart data={stats.classes}>
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis allowDecimals={false} width={30} />
-                      <Tooltip />
-                      <Bar
-                        dataKey="count"
-                        fill="var(--accent)"
-                        maxBarSize={44}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  {stats.classes.length === 0 && (
+                    <p>No displayed predictions.</p>
+                  )}
+                  <dl className="classCounts">
+                    {stats.classes.map(({ name, count }) => (
+                      <div key={name}>
+                        <dt>{name}</dt>
+                        <dd>
+                          <progress
+                            aria-label={name}
+                            max={stats.classes[0].count}
+                            value={count}
+                          />
+                          {count}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </article>
                 <article>
                   <b>Inference time (ms)</b>
@@ -272,6 +301,7 @@ export default function Records({
                       <Tooltip />
                       <Line
                         dataKey="ms"
+                        isAnimationActive={false}
                         stroke="var(--accent)"
                         strokeWidth={2}
                       />
@@ -365,12 +395,21 @@ export default function Records({
                   Delete {selected ? "this inspection" : "all inspections"}?
                 </h2>
                 <p>This cannot be undone.</p>
+                {deleteError && (
+                  <p role="alert">
+                    Could not delete from this browser. Try again.
+                  </p>
+                )}
                 <button
                   className="action"
                   onClick={async () => {
-                    await erase(selected?.id);
-                    dialog.current?.close();
-                    await refetch();
+                    try {
+                      await erase(selected?.id);
+                      dialog.current?.close();
+                      await refetch();
+                    } catch {
+                      setDeleteError(true);
+                    }
                   }}
                 >
                   Confirm deletion
@@ -416,7 +455,13 @@ export default function Records({
                 </>
               )
             )}
-            <button className="action" onClick={() => dialog.current?.close()}>
+            <button
+              className="action"
+              onClick={() => {
+                setDeleteError(false);
+                dialog.current?.close();
+              }}
+            >
               Close
             </button>
           </dialog>
@@ -472,8 +517,14 @@ export function ModelInfo({ compact = false }: { compact?: boolean }) {
                       .join(" / ")}
                   </p>
                   <p>
-                    CPU median {r.latency.median_ms.toFixed(1)} ms &middot; p95{" "}
+                    Test CPU forward only, including first call: median{" "}
+                    {r.latency.median_ms.toFixed(1)} ms &middot; p95{" "}
                     {r.latency.p95_ms.toFixed(1)} ms
+                  </p>
+                  <p>
+                    {r.map50 !== undefined
+                      ? `Precision and recall use the validation cutoff (${pct(m.threshold)}), IoU 0.50.`
+                      : `All crops included. Uncertainty flags start below ${pct(m.threshold)} top score.`}
                   </p>
                   <div className="scroll">
                     <table>
