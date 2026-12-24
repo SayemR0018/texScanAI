@@ -1,5 +1,9 @@
 # Paper build
 
+**Inherited draft only, not a submission.** The previous PDF, claims,
+references and build notes below are under review. Use `STATUS.md` and
+`../docs/EVALUATION_REPORT.md` for the current verified evidence.
+
 Contents: `main.tex` (IEEEtran), `sections/*.tex`, `references.bib`
 (verified — see REFERENCE_CHECK.md), `tables/make_tables.py`,
 `figures/make_figures.py`, `tools/audit_claims.py`.

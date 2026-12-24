@@ -558,5 +558,11 @@
     "commit": "2627fe76d45210460fd2b375a667f2b610cbea2f",
     "utc": "2026-12-24T14:23:01.240516+00:00",
     "sha256": "3a0cc6dcda705e7f8537e220a318bc624fd01c4db6a40a5f7a69030c6ba294a0"
+  },
+  "docs/results/local_http.json": {
+    "command": "python -m scripts.smoke_test --url http://127.0.0.1:8000 --origin http://127.0.0.1:5173 --idle-seconds 0 --record",
+    "commit": "f3f9b572de7ed33d5486a5d796ebde3a78d71103",
+    "utc": "2026-12-24T14:31:45.852107+00:00",
+    "sha256": "43fd5c7cea25be5d95c3f3d795e2af0e7af2919a0d2e12d553a7706af01cbbed"
   }
 }

@@ -24,7 +24,7 @@ We do not compare scores across these incompatible benchmarks.
 
 ## Design and methods
 
-The detector's multiscale backbone and end-to-end prediction head predict
+The COCO-initialized detector's multiscale backbone and end-to-end head predict
 class scores and boxes. Smaller capacity and higher resolution were tested
 against the primary model. Model capacity and resolution trade off fine
 detail against runtime and memory. [Actual device](hardware.json),
@@ -37,7 +37,7 @@ partitions. The [manual review](DUPLICATE_REVIEW.md) distinguishes visual
 similarity from leakage. Flips preserve the fabric axes, whereas quarter
 turns could exchange line-mark labels. Mild HSV jitter limits color shifts.
 Scale, mosaic and translation vary framing. The [protocol](FABRIC_PROTOCOL.md)
-defines confidence matching, interpolation, grouped resampling and validation
+defines confidence matching, interpolation, whole-image resampling and validation
 freezes. Evaluation uses exported CPU graphs and shared preprocessing,
 not the mixed-precision trainer's validation implementation.
 
@@ -51,7 +51,9 @@ were excluded. The [saved configuration](results/stitch-b0-seed0/args.json)
 specifies the head-only and full-network AdamW schedules and early stopping.
 The best validation macro-F1 across both stages selects the checkpoint,
 not the most recent epoch. The uncertainty threshold is the lower quintile
-of validation maximum softmax. It is not fitted to test error.
+of validation maximum softmax. The saved decision agrees with the validation
+cache. Its first Git commit also contains the test report, so an independent
+pre-test timestamp for the actual values cannot be established.
 
 ## Results
 
@@ -71,7 +73,7 @@ Fabric test: `fabric-E1-seed0`, scored by `bash scripts/evaluate_all.sh fabric` 
 | mAP50 | 85.54% | 81.17% to 91.75% |
 | mAP50-95 | 47.05% | 44.20% to 52.28% |
 
-At the validation-selected confidence of 25%: precision 75.14%, recall 82.10%, F1 78.47%. 133 matches, 44 false positives and 29 misses. ONNX Runtime CPU (1 thread, forward only): median 381.1 ms, p95 400.0 ms.
+At the validation-selected confidence of 25%: precision 75.14%, recall 82.10%, F1 78.47%. 133 matches, 44 false positives and 29 misses. Original test ONNX Runtime CPU (1 thread, forward only, first call included): median 381.1 ms, p95 400.0 ms.
 
 StitchingNet: `stitch-b0-seed0` scored by `bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`. Training took 36.9 min. Best validation macro-F1 42.50% at epoch 23.
 
@@ -130,10 +132,14 @@ did not make this a reliable screen.
 Intervals resample images, not factories, machines or fabrics. In particular
 the narrow stitch intervals do not estimate variability over new textiles.
 Similar frames within a partition reduce effective independence. The
-detector has few negative scenes, so false positives per operating hour
+detector has no background-only test scenes, so false positives per operating hour
 cannot be inferred. Inference parity checks are independent implementation
-checks, not another round of model selection. The extra detector seed run
-was interrupted; no seed-variance result is claimed. See
+checks, not another round of model selection. The original numerical
+classifier parity test failed on one crop; the less strict decision check
+passed. The [independent final replay](EVALUATION_REPORT.md) reproduced
+the metrics. The restarted detector seed completed on validation. The
+original interrupted run and the next incomplete seed are not reported
+as trials; no stable seed-variance estimate is claimed. See
 [artifact provenance](results/results_manifest.json) and the
 [executed walkthrough](../notebooks/02_results_walkthrough.ipynb).
 

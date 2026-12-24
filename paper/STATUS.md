@@ -86,3 +86,17 @@ not current release evidence. All commands below are PowerShell from
 - Next: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Test -Record`
   once from the committed UI. Verify `local_http.json` and screenshots, then
   test the final clone, refresh all claims, block drift and gate freeze.
+
+## Phase 3c — verification complete for local application
+
+- At `f3f9b57`, the recording command above passed: Vitest 2, Playwright
+  4, all 20 live HTTP comparisons, CORS and upload rejections. Raw timings
+  in `docs/results/local_http.json`. Screenshots were inspected. Second
+  in-project `.cache/clean` clone passed offline `-Check` with only runtime
+  packages and supplied exports, no training tree. No public service
+  verified. See `docs/DEPLOYMENT_EVIDENCE.md`, `docs/BLOCKERS.md`.
+- Rebuilt public metrics with `scripts.render_results`; app, cards and
+  viva now disclose failure cases and scope. The paper remains draft.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.verify_results --committed`.
+  Finish `scripts/check_numbers.py`, test drift rejection and freeze the
+  local inputs, then begin paper generation and citation review.

@@ -1,4 +1,97 @@
-# Verification log
+# Deployment evidence
+
+**Local PASS. Public CANNOT-VERIFY.** No public frontend or API origin
+was supplied, configured or found in the repo. The connected Vercel Git
+project list did not include this repository. No project Modal configuration,
+Modal credential pair or fallback hosting credentials were available.
+An unlinked deployment under an unknown name cannot be ruled out. No
+remote requests or provisioning were made. [Blockers](BLOCKERS.md) and
+[operator commands](DEPLOYMENT.md) describe the remaining steps.
+
+## Current local evidence — 24 December 2026
+
+`f3f9b57`, Windows, PowerShell, CPU ONNX Runtime. **Loopback only.**
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Test -Record
+```
+
+The single-use recording step created [raw HTTP observations](results/local_http.json)
+and [actual Chromium screenshots](screenshots). For routine checks omit
+`-Record`. `/api/health` returned `ok`, both graphs loaded. `/api/models`
+returned the exact two canonical test reports. Relative to fresh local
+inference, class IDs, normalized boxes and confidences or stitch top labels,
+rankings and uncertainty flags passed the checks in `scripts/smoke_test.py`.
+
+<!-- generated:start -->
+| Loopback observation | Calls | Median (ms) | p95 (ms) |
+|---|---:|---:|---:|
+| Surface gallery | 9 | 491.5 | 691.6 |
+| Stitch gallery | 11 | 34.9 | 42.4 |
+| Repeated warm surface request | 10 | 594.9 | 609.2 |
+| Fresh local process through first surface response | 10 | 3686.9 | 3965.8 |
+
+The repeated requests use `BDFD9_0339.webp`. Median averages the two middle values for even counts. The p95 uses linear interpolation. Cold includes process creation, imports, startup, both graph loads and the first HTTP response, not cloud provisioning. Gallery timings include client file reads.
+
+| Isolated validation process | Warmups | Timed forwards | Median (ms) | p95 (ms) | Peak working set (MiB) |
+|---|---:|---:|---:|---:|---:|
+| fabric | 5 | 30 | 427.4 | 442.5 | 294.7 |
+| stitch | 5 | 30 | 26.4 | 28.3 | 108.6 |
+<!-- generated:end -->
+
+Corrupt JPEG → 400 `invalid_image`; unsupported bytes → 415
+`unsupported_type`; limit plus one byte → 413 `too_large`. Both routes
+allowed `http://127.0.0.1:5173` with preflight status 200; the unlisted
+origin received 400 without an allow-origin header. The web application
+was a Vite **production build** served by `vite preview`.
+
+```text
+python -B -m pytest -qs backend/tests --cov=backend.app --cov=ml.inference --cov-report=term-missing
+40 passed in 88.18s (0:01:28); TOTAL 320 statements, 33 missed, 90%
+npm --prefix frontend ci --prefer-offline --no-audit --no-fund     exit 0
+npm --prefix frontend run lint                                   exit 0
+frontend/node_modules/.bin/tsc -p frontend/tsconfig.json --noEmit exit 0
+npm --prefix frontend run build                                  exit 0
+Vitest: 2 passed; Playwright: 4 passed (24.7s)
+```
+
+Browser scenarios: empty history/dashboard, model-table cells checked
+against JSON, delayed live health/sample responses, keyboard crop upload,
+file upload, box positions and table, cutoff and class switches, PNG size
+and JSON contents, persistence after reload, counts, deletion, validation
+and theme. No page errors, console errors or native dialogs in these flows.
+Checked widths 390, 768, 1440 and 1920 pixels. The API suite also checks
+422/429/500/503 bodies, EXIF, early stream rejection, startup, logging and
+file writes in the Python process. No Docker engine was available to run
+the Linux image. The runtime-only environment exercised the serving import
+path, not a provider container.
+
+## Fresh checkout tests
+
+Both local, non-hardlinked clones are ignored and under the project root.
+
+1. `0b2bbd3` in `.cache/fc`: `source scripts/env.sh; make setup` from
+   Git Bash created an isolated Python 3.12 environment but picked CUDA
+   for the entire install. Stopped that dependency download at 1,169 s.
+   It was still transferring; no package incompatibility was proven.
+   `scripts.verify_results --committed` passed. Installing only the runtime
+   pins passed `pip check`; Uvicorn exited 3 with `FileNotFoundError`
+   for `fabric.onnx`. Neither gitignored graph arrives in a clone.
+   The inherited training sequence was not executed: it needs approval,
+   separate empty outputs and would collide with the frozen evidence.
+2. `f3f9b57` in `.cache/clean`: created a fresh venv with `py -3.12 -m venv`,
+   `uv pip install --offline --python ... -r requirements.txt` installed
+   23 packages from the project cache; `pip check` passed. Locked offline
+   `npm ci` installed 583 packages. `scripts\run_local.ps1 -Check` stopped
+   with an explicit missing-export instruction. From the original root,
+   `python -B -m scripts.supply_clone '.cache/clean'` verified and copied
+   only the two ONNX files. `powershell.exe -NoProfile -NonInteractive -File
+   '.\scripts\run_local.ps1' -Check` from the clone built, served both
+   modules and returned real results for `BDFD9_0339.webp` and `K_00_001.jpg`.
+   Git status stayed clean. This used the pinned Node binary already on
+   PATH; a network bootstrap on an unprepared machine remains unverified.
+
+## Historical record — superseded, not the current release
 
 Local results are not public deployment evidence. The isolated local cold
 measurement includes fresh Uvicorn startup, model loading and the first

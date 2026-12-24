@@ -24,6 +24,16 @@ quantile, not a calibrated probability guarantee. Scores include uncertain
 predictions. [Evaluation](results/stitch_test_report.json),
 [confusion](results/stitch_confusion_matrix.png), [ROC](results/stitch_roc.png).
 
+<!-- generated:start -->
+All 2,581 test crops: accuracy 29.79%, macro-F1 29.92%, Normal correct 0/432. The validation cutoff 0.303773 retained 2,370 crops (91.82%); accuracy there was 31.39%. The initial numerical parity criterion failed on 1 of 30 crops, with 0 decision changes.
+<!-- generated:end -->
+
+The calibration gap and zero Normal recall are consistent with domain
+shift, not proof of its cause. Image-only intervals cannot characterize
+transfer across fabrics. The validation rule predates the test, but the
+actual decision and test score were first committed together. See
+[chronology and both parity criteria](EVALUATION_REPORT.md).
+
 **Recommendation:** collect more independent fabrics, repeat machines and
 balanced normal/defective examples. Establish a fresh holdout before any
 new modeling or calibration. Preserve this release as a negative result.

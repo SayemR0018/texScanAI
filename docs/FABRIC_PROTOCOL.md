@@ -9,7 +9,13 @@ confounders, so the experiment is not a pure ablation. Each run archives the
 actual trainer YAML and CSV. See [hardware and run log](EXPERIMENT_LOG.md)
 and [split audit](DATA_AUDIT.md).
 
-## Before test access
+## Decision protocol and actual chronology
+
+Only the primary detector selection and validation cutoff were committed
+before the original test evaluation. The resolution probe and additional
+seed attempts ran **after** that report, using validation, without changing
+the winner. See [audit](EVALUATION_REPORT.md) and [log](EXPERIMENT_LOG.md).
+Do not re-run these commands in the release checkout.
 
 Run in Git Bash after setup:
 
@@ -20,6 +26,9 @@ bash scripts/train_all.sh
 python -m ml.training.train_fabric --freeze
 python -m ml.training.compare_fabric
 python -m ml.training.validate_fabric
+git add docs/results docs/EXPERIMENT_LOG.md
+git commit -m "Freeze the detector decision before testing"
+# Optional validation-only diagnostics (separate training approval for repeats):
 python -m ml.training.resolution_probe
 python -m ml.training.repeat_fabric
 ```

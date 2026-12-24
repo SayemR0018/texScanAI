@@ -1,0 +1,195 @@
+{
+  "command": "python -m scripts.smoke_test --url http://127.0.0.1:8000 --origin http://127.0.0.1:5173 --idle-seconds 0 --record",
+  "commit": "f3f9b572de7ed33d5486a5d796ebde3a78d71103",
+  "utc": "2026-12-24T14:31:45.852107+00:00",
+  "environment": "local",
+  "comparisons": [
+    {
+      "sample": "BDFD9_0008.webp",
+      "sha256": "a88c1012e3fb07d21c282cb51f800702f1dd4316e402a8d356c77ec3e06067a1",
+      "request": "e57e6c39-5a60-45b5-90ce-355ba77f4599",
+      "ms": 712.1630999899935
+    },
+    {
+      "sample": "BDFD9_0017.webp",
+      "sha256": "864376898152985b45edb66fa69a3f0a6a4f1bcace3e25e62571e18e2a491ca5",
+      "request": "37f3ee62-3ae4-4691-96ef-a367926499e4",
+      "ms": 459.77500001026783
+    },
+    {
+      "sample": "BDFD9_0151.webp",
+      "sha256": "83c1b6f0cd86f6a7558a8db8830b335089613dadeade669c09c3d1c0b2e9569c",
+      "request": "26cb2018-dbb9-4b03-9380-7baabc5df03f",
+      "ms": 660.8020999992732
+    },
+    {
+      "sample": "BDFD9_0200.webp",
+      "sha256": "68404a251e16ed6c69c8920b5b2cb26518cbac59d566aec8db365edbe9ce7ffc",
+      "request": "8ac5a4a0-4fae-49fb-b313-bcd635bd24ee",
+      "ms": 562.7380999940215
+    },
+    {
+      "sample": "BDFD9_0339.webp",
+      "sha256": "6b3cb9ebd8536cab4f0ca440948d5196831a436c7b6362e7815214dc92d2ef65",
+      "request": "36603d8d-9e12-4b31-befd-be8fc99f6496",
+      "ms": 606.8372000008821
+    },
+    {
+      "sample": "BDFD9_0658.jpg",
+      "sha256": "3b1a7b601d075c01de1b5e357c78ff2e84a50112820694cf1d99a553d7811249",
+      "request": "106f131a-defe-4412-bc15-eec0009286bd",
+      "ms": 491.4922000025399
+    },
+    {
+      "sample": "BDFD9_0724.jpg",
+      "sha256": "0f42967539f4041443f053abdc01e35226a5fc8a1a1978f9ccfdb00481116f39",
+      "request": "cd9f8dff-4be1-45bd-8e9e-5c9a11e5f721",
+      "ms": 479.0898999926867
+    },
+    {
+      "sample": "BDFD9_0971.jpg",
+      "sha256": "6f822d05904e211e3c14708e077eeab6201e1fa025e03f85d34ccad251e1dada",
+      "request": "78629aac-3f9a-4b3d-ae81-c0d268878cc2",
+      "ms": 479.11139999632724
+    },
+    {
+      "sample": "BDFD9_1047.jpg",
+      "sha256": "2b8fd120ed901738e9720e3ba8f2280656612f9c7850014ec78305a9567bf327",
+      "request": "bda795d3-a662-487b-af0a-6be828834925",
+      "ms": 479.5818999991752
+    },
+    {
+      "sample": "G_01_001.jpg",
+      "sha256": "2cc69e743969a7008fe7d67a485d8a348c781957619ba4e663e68f4cabd136e0",
+      "request": "7f43e1e5-dcf6-4ba1-990b-eee62322054d",
+      "ms": 42.0429000078002
+    },
+    {
+      "sample": "G_03_001.jpg",
+      "sha256": "ab19ec81bca0b4ff1bc9d764773417bd30925c7e4afd7e242caf6a5a3ef733ca",
+      "request": "7b23fa8d-d2df-4fed-ac9b-2a7bb8d8f6c4",
+      "ms": 34.420600000885315
+    },
+    {
+      "sample": "G_04_002.jpg",
+      "sha256": "edf4767051dbb3490ee165384d6c9a1a7e9b61ab7ceb11a622b0ba9e1fd6ee9a",
+      "request": "9a342642-acfa-408e-b0b5-9cb5372a5652",
+      "ms": 35.60210000432562
+    },
+    {
+      "sample": "G_05_001.jpg",
+      "sha256": "9353b8a655658a4dfcfef3d79508e2bf22f8bfb23b2ff9d74d0d45d18667bb65",
+      "request": "6c4cb5a2-bf7d-435c-8f8e-e7125abda33f",
+      "ms": 34.686700004385784
+    },
+    {
+      "sample": "G_06_002.jpg",
+      "sha256": "9eab4ca6de464a330c749b7ede942e677aa90e2f677139ff91cf363c8be354f1",
+      "request": "52db592a-17fe-4ee1-84fc-eb036b08c4cf",
+      "ms": 34.89850000187289
+    },
+    {
+      "sample": "G_07_003.jpg",
+      "sha256": "94128b964dab8128e7f5e404e9ca7cd862f6a072908e906b595d3a1df57de2ce",
+      "request": "3aba67dd-0cf6-4ac1-8341-5eca8b351222",
+      "ms": 34.06429999449756
+    },
+    {
+      "sample": "G_08_001.jpg",
+      "sha256": "4d4e97e7c03a8a31203ed8b8d8c19bba854c096521255546eb997409c9dd0633",
+      "request": "4cbcc287-0f69-4de7-8103-f8df888201b2",
+      "ms": 34.923700004583225
+    },
+    {
+      "sample": "G_09_001.jpg",
+      "sha256": "266ab8af59f0b4edd4f311c7d7b7df3095bcd7bc897418fe7f164c643b7ee64b",
+      "request": "387b881f-e18b-4e00-919f-d6afef2ce0ac",
+      "ms": 42.68749999755528
+    },
+    {
+      "sample": "G_10_001.jpg",
+      "sha256": "3a0cc6dcda705e7f8537e220a318bc624fd01c4db6a40a5f7a69030c6ba294a0",
+      "request": "81d27246-3479-4748-ada7-95a0e3863edf",
+      "ms": 34.43790000164881
+    },
+    {
+      "sample": "K_00_001.jpg",
+      "sha256": "e66f8a7af0da57d00abd3dba14eaf3276b0ef5aeb5696af4dae48f9310130abc",
+      "request": "12bdb88e-87dd-4099-a0a5-cb8d1d0826e1",
+      "ms": 34.63519999058917
+    },
+    {
+      "sample": "K_02_001.jpg",
+      "sha256": "56c0fc68e4df8575c26f35a027d210a9d8efa35e51fe14960ab63df5766dc3d3",
+      "request": "8767ce3e-f0a3-4a60-9ded-e2d7a0a35540",
+      "ms": 34.93349999189377
+    }
+  ],
+  "health": {
+    "status": "ok",
+    "uptime_s": 36.23399999999674,
+    "models": {
+      "fabric": {
+        "loaded": true,
+        "version": "fabric-E1-seed0",
+        "backend": "onnx"
+      },
+      "stitch": {
+        "loaded": true,
+        "version": "stitch-b0-seed0",
+        "backend": "onnx"
+      }
+    }
+  },
+  "graphs": {
+    "fabric": "4326d66f71b476e8659942ab2e7ace59dfae041f5b4c1aaeea90035cd65f0307",
+    "stitch": "1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94"
+  },
+  "400": "invalid_image",
+  "415": "unsupported_type",
+  "413": "too_large",
+  "allowed": {
+    "/api/v1/fabric/detect": {
+      "status": 200,
+      "allow_origin": "http://127.0.0.1:5173"
+    },
+    "/api/v1/stitch/classify": {
+      "status": 200,
+      "allow_origin": "http://127.0.0.1:5173"
+    }
+  },
+  "denied": {
+    "/api/v1/fabric/detect": {
+      "status": 400,
+      "allow_origin": null
+    },
+    "/api/v1/stitch/classify": {
+      "status": 400,
+      "allow_origin": null
+    }
+  },
+  "warm_fabric_ms": [
+    598.2198999990942,
+    595.3224999975646,
+    592.4832000018796,
+    591.6174000012688,
+    616.3463999982923,
+    582.6863999973284,
+    594.4349000055809,
+    599.5131000090623,
+    592.5423000007868,
+    600.5743999994593
+  ],
+  "isolated_process_first_fabric_ms": [
+    3569.3201000103727,
+    3791.7716999945696,
+    3691.7131999944104,
+    4108.145400008652,
+    3703.0868000001647,
+    3682.0257999934256,
+    3557.6927000074647,
+    3615.9247000032337,
+    3653.5717000078876,
+    3741.1605999950552
+  ]
+}
