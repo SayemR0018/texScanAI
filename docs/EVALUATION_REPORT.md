@@ -187,3 +187,14 @@ truncated example count, or the app's live display filters as metric sources.
 Small test size, site/device confounding, Hole versus DropStitch ambiguity,
 stitch domain shift and the absence of whole-garment capability constrain
 every demonstration. Release number checks and paper QA are separate gates.
+
+**PASS for the corrected local release.** `python -B -m scripts.check_numbers
+--pre-freeze` checks manifest digests, CSV optima, both API histories,
+independent AP, pooled and class scores from the matrices, latency samples,
+public result blocks, label coverage and the reviewed numeric context outside
+those blocks. `pytest backend/tests/test_numbers.py` exercises deliberate
+corruption of both matrices and all generated publications. Only numerical
+roundoff separated rank-sum and sklearn AUROC. The checker rejects subsequent
+changes to the frozen manifest. Its default mode also runs the paper audit.
+Static checks supplement, not replace, the browser tests and the independent
+ONNX replay. These checks establish consistency, not historical independence.

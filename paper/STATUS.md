@@ -100,3 +100,17 @@ not current release evidence. All commands below are PowerShell from
 - Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.verify_results --committed`.
   Finish `scripts/check_numbers.py`, test drift rejection and freeze the
   local inputs, then begin paper generation and citation review.
+
+## Phase 4 — local results freeze
+
+- `scripts.check_numbers --pre-freeze` passed (81 manifest entries,
+  18 generating revisions). Report copies agree byte for byte. Ruff and
+  `pip check` pass. Backend, parity, safeguards and deliberate numerical
+  corruption checks passed together: 48 tests. `a57c2a9` pushed.
+- Freeze this evidence revision only as `results-freeze`. It does not
+  certify the inherited paper, a public deployment, classifier readiness
+  or the historical stitch timestamp. Strict stitch parity still fails
+  one sample. Do not refit, reselect or record new measurements.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.verify_results --committed`
+  then verify the tag, run the release scan and push. Continue the existing
+  manuscript with audited source generation, references and local TeX QA.
