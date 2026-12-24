@@ -1,5 +1,19 @@
 # Experiment log
 
+**Reading the historical entries:** training "Completed" and "Frozen"
+headings reuse the launch timestamp of their run. They are not finish
+timestamps. Wall times and validation optima are in the run JSONs. The
+pre-test detector decision is separately committed; for stitch only the
+policy and code were committed in advance, not the selected values.
+See [independent chronology and reproduction](EVALUATION_REPORT.md).
+
+The first seed-one detector attempt was interrupted and a separate restart
+completed. The final local seed-two CSV stops at epoch 77, trainer time
+2,451.11 s; no completion record exists. Neither interrupted attempt is
+counted as a finished run. No run was restarted in the final review.
+The original RSS entry is superseded: it sampled after calls in one
+interpreter, not the two-process high-water measurement now in the manifest.
+
 ## Local environment
 
 Python platform, Windows GlobalMemoryStatusEx, Get-CimInstance, shutil.disk_usage, nvidia-smi and node -v:
@@ -170,3 +184,9 @@ Runtime RSS: fabric load +47.7 MiB, peak +225.8 MiB; stitch load +17.4 MiB, peak
 `python -m scripts.qualitative_predictions` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
 
 Recorded released-ONNX predictions and ground truth for committed sample images.
+
+## 2026-12-24T14:05:30.995158+00:00
+
+`python -m scripts.measure_memory --record` at `0b2bbd3a499ad0fed3e7c052c3842354ff02b471`
+
+Runtime RSS: fabric load +47.2 MiB, peak +240.4 MiB; stitch load +24.4 MiB, peak +50.8 MiB.

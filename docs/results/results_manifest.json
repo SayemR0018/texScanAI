@@ -404,10 +404,10 @@
     "sha256": "6606b3b61bcf9f83731971342e0629bbad8b5e98d08ee0579e4e5ca8f1f212c5"
   },
   "docs/results/runtime_memory.json": {
-    "command": "python -m scripts.measure_memory",
-    "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
-    "utc": "2026-12-20T17:35:12.415457+00:00",
-    "sha256": "ad7e655c22a675ea9fe91631806b47d7052d8e751f6dd372ac19ae1bcc0a99bb"
+    "command": "python -m scripts.measure_memory --record",
+    "commit": "0b2bbd3a499ad0fed3e7c052c3842354ff02b471",
+    "utc": "2026-12-24T14:05:30.995158+00:00",
+    "sha256": "dedb47eda91f3d235d641d1b2ba8be270b03b3d338abb7a69ddd60996be6c20e"
   },
   "docs/results/qualitative_predictions.json": {
     "command": "python -m scripts.qualitative_predictions",
@@ -420,5 +420,17 @@
     "commit": "52c2de4a454cd2dbd69a8d3478f1b1d32c200f84",
     "utc": "2026-12-20T17:43:53.486026+00:00",
     "sha256": "c0a315ac2637d7077f8a134145eb741ab9ed1fde2f95a5c70b2a50fb824a84dc"
+  },
+  "docs/results/parity.json": {
+    "command": "python -m scripts.parity --record",
+    "commit": "0b2bbd3a499ad0fed3e7c052c3842354ff02b471",
+    "utc": "2026-12-24T13:59:00.429716+00:00",
+    "sha256": "6c8344e17cb44c9f52ffb0d13c1ac617b4b070d4f7d47dff6c40de1595d1aaeb"
+  },
+  "docs/results/independent_replay.json": {
+    "command": "python -m scripts.replay_results --score --record --id final-review",
+    "commit": "0b2bbd3a499ad0fed3e7c052c3842354ff02b471",
+    "utc": "2026-12-24T14:03:27.010566+00:00",
+    "sha256": "e52391b6133ce5fcdd40c702c3056bb441e6fcb83a38cd8cb29ca47effbf92cf"
   }
 }

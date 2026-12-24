@@ -37,3 +37,19 @@ not current release evidence. All commands below are PowerShell from
 - Next: `& '.\.venv\Scripts\python.exe' -B -u -m scripts.replay_results --predict --id final-review`
   once, then `& '.\.venv\Scripts\python.exe' -B -u -m scripts.replay_results --score --record --id final-review`.
   Do not run two manifest writers at once. No tag or public release yet.
+
+## Phase 2b — independent reporting (2026-12-24)
+
+- `0b2bbd3`: **completed** fresh ONNX reporting pass and the exact two
+  commands above. Do not run `--predict` again. COCOeval and independent
+  matching agreed; NumPy and sklearn agreed; all original image bootstrap
+  intervals reproduced. `scripts.parity --record` reproduces one strict
+  numerical failure, no decision differences. `scripts.measure_memory
+  --record` supersedes the old peak claims. Verified 59 manifest entries.
+- Read [evaluation](../docs/EVALUATION_REPORT.md) and the [flaw log](../docs/FLAW_LOG.md).
+  The historical stitch decision time, classifier failure and incomplete
+  seed runs are disclosed. No test-based change authorized or needed.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.verify_results --committed`.
+  The README `make setup` experiment uses the ignored `.cache/fc` clone.
+  Continue the live API, browser and Windows review, then numeric and
+  freeze gates. Deployment credentials not available for backend.
