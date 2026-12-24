@@ -1,12 +1,15 @@
 \begin{tabular}{lrr}
 \toprule
-Quantity & Fabric detector & Stitch classifier \\
+Quantity & Surface & Stitch \\
 \midrule
 Parameters & 9,954,830 & 4,021,639 \\
-ONNX size (bytes) & 38,132,066 & 16,076,553 \\
-CPU latency median (ms) & 381 & 25.8 \\
-CPU latency p95 (ms) & 400 & 31.2 \\
-RSS after load ($+$MiB) & 48 & 17 \\
-RSS peak ($+$MiB) & 226 & 43 \\
+Graph (MB) & 38.13 & 16.08 \\
+\midrule
+Load (ms) & 363.4 & 108.9 \\
+Warm median (ms) & 427.4 & 26.4 \\
+Warm p95 (ms) & 442.5 & 28.3 \\
+Peak working set (MiB) & 294.7 & 108.6 \\
+\midrule
+Test median / p95 (ms) & 381.1 / 400.0 & 25.8 / 31.2 \\
 \bottomrule
 \end{tabular}

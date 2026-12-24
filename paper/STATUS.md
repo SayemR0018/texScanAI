@@ -130,3 +130,16 @@ not current release evidence. All commands below are PowerShell from
   then complete the existing section files and generators. The inherited
   PDF is still quarantined and the revised bibliography is not reconciled
   with the draft until the full paper gate runs. Do not submit it.
+
+## Phase 5b — generated publication inputs
+
+- `c53282f`: primary reading log and bibliography checks passed. The local
+  engine fetched the IEEEtran and document packages into `.cache/texcache`.
+- `python -B paper/tables/make_tables.py` generated ten tables, 84 traced
+  rows and 125 source macros. `python -B paper/figures/make_figures.py`
+  produced eleven PDFs, with real captures, reviewed boxes, uncertainty,
+  operating curves and measured costs. Reviewed the two preview sheets.
+  PyYAML pin corrected to the installed 6.0.5. Freeze unchanged.
+- Next: `& '.\.venv\Scripts\python.exe' -B 'paper\tools\preview.py' --figures`
+  to inspect regenerated panels. Complete section reconciliation, the
+  replacement claims guard, TeX build, PDF QA and archive before release.

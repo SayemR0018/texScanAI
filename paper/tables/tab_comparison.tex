@@ -1,9 +1,9 @@
-\begin{tabular}{lrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrr}
 \toprule
-Candidate & Ep. & Best & val mAP$_{50}$ & val mAP$_{50{:}95}$ & Params & ONNX (MB) & CPU med. (ms) & p95 (ms) \\
+Model & Side & Batch & Epochs & Best & \mAPE & \mAPA & Params (M) & MB & Median & p95 \\
 \midrule
-YOLO26s @ 640 (E1) & 150 & 136 & 0.848 & 0.459 & 9,954,830 & 38.1 & 342 & 356 \\
-YOLO26n @ 640 (E2) & 131 & 101 & 0.843 & 0.454 & 2,537,774 & 9.8 & 101 & 106 \\
-YOLO26s @ 960 (E3) & 121 & 91 & 0.818 & 0.423 & 9,954,830 & 38.3 & 808 & 945 \\
+YOLO26s & 640 & 8 & 150 & 136 & 0.84843 & 0.45875 & 9.95 & 38.13 & 341.8 & 355.5 \\
+YOLO26n & 640 & 8 & 131 & 101 & 0.84301 & 0.45375 & 2.54 & 9.82 & 101.1 & 106.4 \\
+YOLO26s & 960 & 3 & 121 & 91 & 0.81764 & 0.42320 & 9.95 & 38.34 & 808.4 & 944.9 \\
 \bottomrule
 \end{tabular}

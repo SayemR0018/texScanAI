@@ -1,348 +1,565 @@
-"""Generate all paper figures (vector PDF) from repository artifacts.
+"""Rebuild vector figures; only photographs and real application captures are raster."""
 
-Run from the repository root:  python paper/figures/make_figures.py
-All plotted numbers come from committed JSON/CSV artifacts; qualitative
-panels draw boxes recorded in docs/results/qualitative_predictions.json and
-docs/results/fabric_test_report.json onto images committed under
-frontend/public/samples (BDFD9 images: CC BY 4.0, credited in captions).
-"""
 import csv
 import json
+import os
 from pathlib import Path
 
-import matplotlib
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[1]
+DATA = ROOT / "docs/results"
+SAMPLES = ROOT / "frontend/public/samples"
+SCREENS = ROOT / "docs/screenshots"
+os.environ["MPLCONFIGDIR"] = str(ROOT / ".cache/mpl")
 
-matplotlib.use("Agg")
+import matplotlib as mpl
+
+mpl.use("Agg")
+import matplotlib.patheffects as effects
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "docs" / "results"
-SAMPLES = ROOT / "frontend" / "public" / "samples"
-OUT = ROOT / "paper" / "figures"
-OUT.mkdir(parents=True, exist_ok=True)
 
-plt.rcParams.update(
-    {
-        "font.size": 8,
-        "axes.titlesize": 8,
-        "axes.labelsize": 8,
-        "legend.fontsize": 7,
-        "xtick.labelsize": 7,
-        "ytick.labelsize": 7,
-        "figure.dpi": 150,
-        "savefig.bbox": "tight",
-        "pdf.fonttype": 42,
-    }
+def load(name):
+    return json.loads((DATA / (name + ".json")).read_text(encoding="utf8"))
+
+
+FAB = load("fabric_test_report")
+STC = load("stitch_test_report")
+FAUD = load("fabric_audit")
+SAUD = load("stitch_audit")
+PROOF = load("independent_replay")
+QUAL = load("qualitative_predictions")
+CMP = load("fabric_comparison")["candidates"]
+POSE = load("fabric_operating_point")
+INK, BLUE, ORANGE, TEAL = "#193345", "#0072B2", "#C84C00", "#00785C"
+SPLITS = {"train": BLUE, "valid": "#E69F00", "test": TEAL}
+COLORS = dict(
+    zip(FAUD["names"], load("../../frontend/src/samples")["colors"], strict=True)
 )
-
-# colorblind-safe palette (Okabe-Ito)
-C = {
-    "blue": "#0072B2",
-    "orange": "#E69F00",
-    "green": "#009E73",
-    "pink": "#CC79A7",
-    "sky": "#56B4E9",
-    "verm": "#D55E00",
-    "yellow": "#F0E442",
-    "grey": "#666666",
+SOURCES = {
+    "fig1_architecture": "backend/app/main.py; ml/inference/{fabric,stitch}.py; frontend/src",
+    "fig2_pipeline": "fabric_selection.json; *_operating_point.json; docs/EVALUATION_REPORT.md B–C",
+    "fig3_fabric_distribution": "fabric_audit.json instances_by_class and split; frontend/src/samples.json colors",
+    "fig4_stitch_split": "stitch_audit.json fabrics, counts and classes",
+    "fig5_curves": "selected run results.csv training/validation loss and scores; run.json best_epoch",
+    "fig6_confusion": "both *_test_report.json confusion.counts (numbers) and normalized (color)",
+    "fig7_perclass_ap": "fabric_test_report.json per_class and ci.per_class; stitch_test_report.json per_class; independent_replay.json stitch.per_class_f1_ci",
+    "fig8_qualitative": "qualitative_predictions.json files, class, predicted, ground_truth, predictions, display_threshold; frontend/public/samples",
+    "fig9_tradeoff": "fabric_comparison.json candidates: side, val_map, val_cpu_median_ms and onnx_bytes",
+    "fig10_app": "docs/screenshots/{inspect-1440x900,stitch-inspect}.png from f3f9b57 UI; docs/DEPLOYMENT_EVIDENCE.md",
+    "fig11_operating": "fabric_operating_point.json sweep and threshold; stitch_test_report.json roc and binary; independent_replay.json stitch.binary_confusion",
 }
 
-FAB = json.loads((RESULTS / "fabric_test_report.json").read_text())
-STC = json.loads((RESULTS / "stitch_test_report.json").read_text())
-CMP = json.loads((RESULTS / "fabric_comparison.json").read_text())
-FAUD = json.loads((RESULTS / "fabric_audit.json").read_text())
-SAUD = json.loads((RESULTS / "stitch_audit.json").read_text())
-QUAL = json.loads((RESULTS / "qualitative_predictions.json").read_text())
-SPLITS = json.loads((ROOT / "ml/datasets/stitchingnet/splits.json").read_text())
 
-
-def save(fig, name):
-    fig.savefig(OUT / name)
+def save(fig, key):
+    if key not in SOURCES:
+        raise ValueError(key)
+    fig.savefig(
+        OUT / (key + ".pdf"),
+        bbox_inches="tight",
+        pad_inches=0.035,
+        dpi=300,
+        metadata={"CreationDate": None, "ModDate": None},
+    )
     plt.close(fig)
-    print("wrote", name)
 
 
-# ---------------------------------------------------------------- fig 1: architecture
-def fig_architecture():
-    fig, ax = plt.subplots(figsize=(3.5, 2.5))
-    ax.axis("off")
-
-    def box(x, y, w, h, text, fc="#f4f4f4"):
-        ax.add_patch(
-            FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02", fc=fc, ec="black", lw=0.7)
-        )
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7)
-
-    def arrow(x1, y1, x2, y2, label=""):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=10, lw=0.8))
-        if label:
-            ax.text((x1 + x2) / 2, (y1 + y2) / 2 + 0.06, label, ha="center", fontsize=6)
-
-    box(0.02, 0.55, 0.30, 0.40, "Browser\nReact UI\n(static)", fc="#dbe9f4")
-    box(0.05, 0.05, 0.24, 0.35, "IndexedDB\nlocal history\n(no upload)", fc="#eef2e2")
-    box(0.40, 0.55, 0.28, 0.40, "FastAPI backend\nstateless, limits:\n10 MB, gate 2\nno image retention", fc="#f9e8d4")
-    box(0.76, 0.68, 0.22, 0.27, "ONNX Runtime\nCPU (1 thread)", fc="#e6dff0")
-    box(0.76, 0.36, 0.22, 0.24, "fabric.onnx\nYOLO26s 640", fc="#e6dff0")
-    box(0.76, 0.04, 0.22, 0.24, "stitch.onnx\nEffNet-B0 224", fc="#e6dff0")
-    arrow(0.32, 0.75, 0.40, 0.75, "JPEG/PNG/WebP\none request")
-    arrow(0.68, 0.75, 0.76, 0.75)
-    arrow(0.68, 0.65, 0.76, 0.48)
-    arrow(0.68, 0.60, 0.76, 0.16)
-    ax.text(0.5, 0.0, "Only inference results return to the browser; images are not stored server-side.",
-            ha="center", fontsize=6, style="italic")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(-0.05, 1)
-    save(fig, "fig1_architecture.pdf")
+def short(name):
+    return (
+        name.replace("Horizontal LineMark", "Horizontal LM")
+        .replace("Vertical LineMark", "Vertical LM")
+        .replace("Bobbin thread pulling up", "Bobbin pull-up")
+        .replace("Stain and damage", "Stain / damage")
+    )
 
 
-# ---------------------------------------------------------------- fig 2: pipeline
-def fig_pipeline():
-    fig, ax = plt.subplots(figsize=(3.5, 1.9))
-    ax.axis("off")
-    stages = [
-        ("Acquire\nBDFD9 v3 /\nStitchingNet", "#dbe9f4"),
-        ("Audit\nhashes, groups,\nmetadata", "#dbe9f4"),
-        ("Split\nofficial / grouped\nby fabric", "#eef2e2"),
-        ("Train\nseeded, logged", "#f9e8d4"),
-        ("Select on\nvalidation\nonly", "#f9e8d4"),
-        ("Test once\nfrozen ckpt\n+ threshold", "#f6d9d4"),
-        ("Export ONNX\n+ digest", "#e6dff0"),
-        ("Parity test\nPyTorch vs\nONNX", "#e6dff0"),
-        ("Serve\nstateless\nAPI + UI", "#e6dff0"),
-    ]
-    w = 0.105
-    for i, (t, c) in enumerate(stages):
-        x = 0.01 + i * (w + 0.005)
-        ax.add_patch(FancyBboxPatch((x, 0.30), w, 0.55, boxstyle="round,pad=0.015", fc=c, ec="black", lw=0.7))
-        ax.text(x + w / 2, 0.575, t, ha="center", va="center", fontsize=5.6)
-        if i:
-            ax.add_patch(FancyArrowPatch((x - 0.005, 0.575), (x, 0.575), arrowstyle="-|>", mutation_scale=8, lw=0.7))
-    ax.text(0.5, 0.10, "Model selection and the operating threshold are frozen on validation before the single test evaluation.",
-            ha="center", fontsize=6, style="italic")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    save(fig, "fig2_pipeline.pdf")
-
-
-# ---------------------------------------------------------------- fig 3: fabric distribution
-def fig_fabric_distribution():
-    names = FAUD["names"] if isinstance(FAUD["names"], list) else list(FAUD["names"].values())
-    inst = FAUD["instances_by_class"]
-    x = np.arange(len(names))
-    w = 0.27
-    fig, ax = plt.subplots(figsize=(3.5, 2.2))
-    for k, (split, color) in enumerate(
-        [("train", C["blue"]), ("valid", C["orange"]), ("test", C["green"])]
-    ):
-        vals = [inst[split].get(n, 0) for n in names]
-        ax.bar(x + (k - 1) * w, vals, w, label=f"{split} ({FAUD['split'][split]} imgs)", color=color)
-    ax.set_xticks(x)
-    ax.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=5.8)
-    ax.set_ylabel("Annotated instances")
-    ax.legend()
-    save(fig, "fig3_fabric_distribution.pdf")
-
-
-# ---------------------------------------------------------------- fig 4: stitch split design
-def fig_stitch_split():
-    fabrics = SPLITS["fabrics"]
-    classes = SAUD["classes"]
-    counts = SAUD["counts"]
-    order = sorted(counts.keys())
-    split_of = {f: s for s, fs in fabrics.items() for f in fs}
-    cmap = {"train": C["blue"], "valid": C["orange"], "test": C["green"]}
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.5, 2.1), gridspec_kw={"width_ratios": [1, 1.4]})
-    for i, f in enumerate(order):
-        ax1.barh(i, 1, color=cmap[split_of[f]])
-        ax1.text(0.5, i, f"Fabric {f}", ha="center", va="center", fontsize=6)
-    ax1.invert_yaxis()
-    ax1.set_yticks([])
-    ax1.set_xticks([])
-    ax1.set_title("Fabric-grouped split")
-    for s, c in cmap.items():
-        ax1.barh([], [], color=c, label=s)
-    ax1.legend(loc="lower right", fontsize=6)
-
-    mat = np.array([counts[f] for f in order]).T  # classes x fabrics
-    ax2.imshow(mat, aspect="auto", cmap="Blues")
-    ax2.set_xticks(range(len(order)))
-    ax2.set_xticklabels(order, fontsize=6)
-    ax2.set_yticks(range(len(classes)))
-    ax2.set_yticklabels(classes, fontsize=5.4)
-    ax2.set_title("Crops per class per fabric")
-    fig.tight_layout()
-    save(fig, "fig4_stitch_split.pdf")
-
-
-# ---------------------------------------------------------------- fig 5: training curves
-def fig_curves():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.5, 1.9))
-    with open(RESULTS / "fabric-E1-seed0" / "results.csv") as f:
-        rows = list(csv.DictReader(f))
-    ep = [int(float(r["epoch"])) for r in rows]
-    ax1.plot(ep, [float(r["metrics/mAP50-95(B)"]) for r in rows], color=C["blue"], label="val mAP$_{50:95}$")
-    ax1.plot(ep, [float(r["metrics/mAP50(B)"]) for r in rows], color=C["orange"], label="val mAP$_{50}$")
-    ax1.plot(ep, [float(r["train/box_loss"]) / max(float(r["train/box_loss"]) for r in rows) * 0.5 for r in rows],
-             color=C["grey"], ls="--", lw=0.8, label="box loss (scaled)")
-    ax1.axvline(136, color=C["verm"], ls=":", lw=0.9)
-    ax1.text(138, 0.1, "best\nep. 136", fontsize=5.5, color=C["verm"])
-    ax1.set_xlabel("epoch")
-    ax1.set_ylabel("validation metric")
-    ax1.set_title("Detector (E1, seed 0)")
-    ax1.legend(fontsize=5.6, loc="lower right")
-
-    with open(RESULTS / "stitch-b0-seed0" / "results.csv") as f:
-        rows = list(csv.DictReader(f))
-    ep = [int(float(r["epoch"])) for r in rows]
-    ax2.plot(ep, [float(r["valid_macro_f1"]) for r in rows], color=C["blue"], label="valid macro-F1")
-    ax2.plot(ep, [float(r["train_macro_f1"]) for r in rows], color=C["verm"], label="train macro-F1")
-    ax2.axvline(23, color=C["green"], ls=":", lw=0.9)
-    ax2.text(23.5, 0.35, "best\nep. 23", fontsize=5.5, color=C["green"])
-    ax2.set_xlabel("epoch")
-    ax2.set_title("Classifier (stitch-b0-seed0)")
-    ax2.legend(fontsize=5.6)
-    fig.tight_layout()
-    save(fig, "fig5_curves.pdf")
-
-
-# ---------------------------------------------------------------- fig 6: confusion matrices
-def fig_confusion():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.9))
-    for ax, rep, title in (
-        (ax1, FAB, "Fabric detector (test, 142 images)"),
-        (ax2, STC, "Stitch classifier (test, 2,581 crops)"),
-    ):
-        labels = rep["confusion"]["labels"]
-        counts = np.array(rep["confusion"]["counts"], dtype=float)
-        rowsum = counts.sum(axis=1, keepdims=True)
-        norm = np.divide(counts, rowsum, out=np.zeros_like(counts), where=rowsum > 0)
-        im = ax.imshow(norm, cmap="Blues", vmin=0, vmax=1)
-        ax.set_xticks(range(len(labels)))
-        ax.set_yticks(range(len(labels)))
-        short = [l.replace("Horizontal ", "H.").replace("Vertical ", "V.").replace("LineMark", "LM") for l in labels]
-        ax.set_xticklabels(short, rotation=45, ha="right", fontsize=5.4)
-        ax.set_yticklabels(short, fontsize=5.4)
-        for i in range(len(labels)):
-            for j in range(len(labels)):
-                if counts[i, j] > 0:
-                    ax.text(j, i, f"{norm[i,j]:.2f}", ha="center", va="center", fontsize=4.6,
-                            color="white" if norm[i, j] > 0.55 else "black")
-        ax.set_title(title, fontsize=7)
-        fig.colorbar(im, ax=ax, fraction=0.046)
-    fig.tight_layout()
-    save(fig, "fig6_confusion.pdf")
-
-
-# ---------------------------------------------------------------- fig 7: per-class AP bars + PR
-def fig_perclass():
-    labels = FAB["confusion"]["labels"][:-1]
-    ap50 = [FAB["per_class"][n]["ap50"] for n in labels]
-    ap95 = [FAB["per_class"][n]["ap50_95"] for n in labels]
-    lo50 = [ap50[i] - FAB["ci"]["per_class"][i]["ap50"][0] for i in range(len(labels))]
-    hi50 = [FAB["ci"]["per_class"][i]["ap50"][1] - ap50[i] for i in range(len(labels))]
-    lo95 = [ap95[i] - FAB["ci"]["per_class"][i]["ap50_95"][0] for i in range(len(labels))]
-    hi95 = [FAB["ci"]["per_class"][i]["ap50_95"][1] - ap95[i] for i in range(len(labels))]
-
-    x = np.arange(len(labels))
-    fig, ax = plt.subplots(figsize=(3.5, 2.3))
-    w = 0.38
-    ax.bar(x - w / 2, ap50, w, yerr=[lo50, hi50], color=C["blue"], capsize=2, error_kw={"lw": 0.7},
-           label="AP$_{50}$")
-    ax.bar(x + w / 2, ap95, w, yerr=[lo95, hi95], color=C["orange"], capsize=2, error_kw={"lw": 0.7},
-           label="AP$_{50:95}$")
-    ax.axhline(FAB["map50"], color=C["blue"], ls=":", lw=0.8)
-    ax.axhline(FAB["map50_95"], color=C["orange"], ls=":", lw=0.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels([n.replace(" ", "\n") for n in labels], fontsize=5.4)
-    ax.set_ylabel("Average precision")
-    ax.set_ylim(0, 1.05)
-    ax.legend()
-    save(fig, "fig7_perclass_ap.pdf")
-
-
-# ---------------------------------------------------------------- fig 8: qualitative
-def _draw_boxes(ax, w, h, gts, preds, threshold):
-    for g in gts:
-        cx, cy, bw, bh = g["box"]
-        x0 = (cx - bw / 2) * w
-        y0 = (cy - bh / 2) * h
-        ax.add_patch(Rectangle((x0, y0), bw * w, bh * h, fill=False, ec=C["green"], lw=1.2))
-        ax.text(x0, y0 - 1, g["class"], fontsize=4.6, color="white",
-                bbox=dict(fc=C["green"], ec="none", pad=0.5))
-    for p in preds:
-        x0, y0, x1, y1 = [v * s for v, s in zip(p["box_xyxy_norm"], (w, h, w, h))]
-        style = "-" if p["confidence"] >= threshold else ":"
-        color = C["verm"] if p["confidence"] >= threshold else C["grey"]
-        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec=color, lw=1.1, ls=style))
-        ax.text(x0, y1 + 1, f"{p['class']} {p['confidence']:.2f}", fontsize=4.4, color="white",
-                bbox=dict(fc=color, ec="none", pad=0.5))
-
-
-def fig_qualitative():
-    fabric_items = QUAL["fabric"][:4] + QUAL["fabric"][4:6]
-    stitch_items = QUAL["stitch"]
-    n_f = len(fabric_items)
-    fig, axes = plt.subplots(2, n_f, figsize=(6.9, 4.6))
-    thr = fabric_items[0]["display_threshold"]
-    for j, item in enumerate(fabric_items):
-        ax = axes[0, j]
-        im = Image.open(SAMPLES / item["file"]).convert("RGB")
-        ax.imshow(im)
-        _draw_boxes(ax, im.width, im.height, item["ground_truth"], item["predictions"], thr)
-        ax.set_title(item["file"].replace("BDFD9_", ""), fontsize=6)
-        ax.axis("off")
-    for j, item in enumerate(stitch_items):
-        ax = axes[1, j]
-        im = Image.open(SAMPLES / item["file"]).convert("RGB")
-        ax.imshow(im)
-        gt = item["ground_truth"].split("/")[-1].split(". ", 1)[-1]
-        pred = item["predicted"]
-        ok = gt.lower() == pred.lower()
-        ax.set_title(f"GT {gt}\n$\\to$ {pred} {item['top_k'][0]['probability']:.2f}",
-                     fontsize=5.0, color=(C["green"] if ok else C["verm"]))
-        ax.axis("off")
-    axes[0, 0].set_ylabel("detector", fontsize=7)
-    axes[1, 0].set_ylabel("classifier", fontsize=7)
-    fig.tight_layout()
-    save(fig, "fig8_qualitative.pdf")
-
-
-# ---------------------------------------------------------------- fig 9: trade-off
-def fig_tradeoff():
-    fig, ax = plt.subplots(figsize=(3.3, 2.3))
-    for cand in CMP["candidates"]:
-        tag = cand["run_id"].replace("fabric-", "").replace("-seed0", "")
+def swatches(ax, names):
+    for i, name in enumerate(names):
         ax.scatter(
-            cand["val_cpu_median_ms"],
-            cand["val_map"],
-            s=cand["parameters_before_export"] / 1e5,
-            alpha=0.75,
+            -0.022,
+            i,
+            marker="s",
+            s=19,
+            edgecolor=INK,
+            linewidth=0.35,
+            color=COLORS[name],
+            transform=ax.get_yaxis_transform(),
+            clip_on=False,
+        )
+    ax.tick_params(axis="y", pad=8, length=0)
+
+
+def diagram(height):
+    fig, ax = plt.subplots(figsize=(3.5, height))
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis("off")
+
+    def node(x, y, w, h, label, tint=0):
+        bg = ["#EAF3FA", "#DFF3EC", "#FFF0DE", "#F1F2F4"][tint]
+        ax.add_patch(
+            FancyBboxPatch(
+                (x - w / 2, y - h / 2),
+                w,
+                h,
+                boxstyle="round,pad=0.004,rounding_size=0.025",
+                facecolor=bg,
+                edgecolor="#607787",
+                lw=0.65,
+            )
+        )
+        ax.text(x, y, label, va="center", ha="center", fontsize=7, linespacing=1.25)
+
+    def arrow(a, b, both=False):
+        ax.add_patch(
+            FancyArrowPatch(
+                a,
+                b,
+                arrowstyle="<|-|>" if both else "-|>",
+                lw=0.8,
+                mutation_scale=7,
+                color=INK,
+                shrinkA=0.4,
+                shrinkB=0.4,
+            )
+        )
+
+    return fig, node, arrow
+
+
+def architecture():
+    fig, node, arrow = diagram(1.58)
+    node(0.16, 0.73, 0.30, 0.4, "Browser\nPhoto or crop\nReview / export")
+    node(0.16, 0.21, 0.30, 0.32, "IndexedDB\nHistory", 3)
+    node(0.51, 0.73, 0.26, 0.4, "FastAPI\nDecode\nCheck limits", 2)
+    node(0.51, 0.21, 0.26, 0.32, "ONNX Runtime\nCPU", 1)
+    node(0.855, 0.73, 0.27, 0.4, "Surface\nDetector\nBoxes", 1)
+    node(0.855, 0.21, 0.27, 0.32, "Stitch crop\nClass scores", 1)
+    arrow((0.314, 0.73), (0.377, 0.73), True)
+    arrow((0.16, 0.524), (0.16, 0.375), True)
+    arrow((0.51, 0.524), (0.51, 0.375), True)
+    arrow((0.646, 0.21), (0.716, 0.21), True)
+    arrow((0.624, 0.38), (0.735, 0.523), True)
+    save(fig, "fig1_architecture")
+    fig, node, arrow = diagram(1.44)
+    for i, (label, tint) in enumerate(
+        [
+            ("Image audit\nSplit by group", 0),
+            ("Fine-tune\nTrain only", 0),
+            ("Select epoch\nValidation", 2),
+            ("Export ONNX\nVerify digest", 1),
+            ("Fix cutoff\nValidation", 2),
+            ("Score test\nAudit replay", 3),
+        ]
+    ):
+        center = [0.155, 0.5, 0.845, 0.845, 0.5, 0.155][i]
+        node(center, 0.77 if i < 3 else 0.23, 0.29, 0.38, label, tint)
+    for a, b in [(0.305, 0.348), (0.65, 0.695)]:
+        arrow((a, 0.77), (b, 0.77))
+        arrow((b, 0.23), (a, 0.23))
+    arrow((0.845, 0.57), (0.845, 0.43))
+    save(fig, "fig2_pipeline")
+
+
+def distributions():
+    fig, ax = plt.subplots(figsize=(3.5, 2.25), layout="constrained")
+    labels = FAUD["names"]
+    y = np.arange(len(labels))
+    left = np.zeros(len(labels))
+    for split, color in SPLITS.items():
+        values = [FAUD["instances_by_class"][split][name] for name in labels]
+        ax.barh(
+            y,
+            values,
+            left=left,
+            height=0.72,
+            color=color,
+            label=split.title(),
+            edgecolor="white",
+            linewidth=0.35,
+        )
+        left += values
+    ax.set_yticks(y, [short(label) for label in labels])
+    ax.invert_yaxis()
+    swatches(ax, labels)
+    ax.set_xlabel("Annotated boxes")
+    ax.legend(
+        loc="lower left",
+        ncol=3,
+        bbox_to_anchor=(-0.04, 1),
+        columnspacing=1,
+        handlelength=1.2,
+    )
+    save(fig, "fig3_fabric_distribution")
+
+    fig, ax = plt.subplots(figsize=(3.5, 2.48), layout="constrained")
+    cols = [c for split in SPLITS for c in SAUD["fabrics"][split]]
+    counts = np.array([SAUD["counts"][c] for c in cols]).T
+    ax.imshow(counts, aspect="auto", cmap="Blues", vmin=0, vmax=counts.max())
+    for (i, j), v in np.ndenumerate(counts):
+        ax.text(
+            j,
+            i,
+            str(v),
+            ha="center",
+            va="center",
+            fontsize=6,
+            color="white" if v / counts.max() > 0.61 else INK,
+        )
+    ax.set_yticks(range(len(counts)), list(map(short, SAUD["classes"])))
+    ax.set_xticks(range(len(cols)), cols)
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0, pad=2)
+    start = 0
+    for split, c in SPLITS.items():
+        end = start + len(SAUD["fabrics"][split])
+        ax.text(
+            (start + end - 1) / 2,
+            1.105,
+            split.title(),
+            ha="center",
+            transform=ax.get_xaxis_transform(),
+            fontsize=7,
+            weight="bold",
+        )
+        ax.plot(
+            [start - 0.42, end - 0.58],
+            [1.085] * 2,
+            lw=2,
+            color=c,
+            transform=ax.get_xaxis_transform(),
+            clip_on=False,
+        )
+        if start:
+            ax.axvline(start - 0.5, color="white", lw=1.6)
+        start = end
+    save(fig, "fig4_stitch_split")
+
+
+def curves():
+    fig, axes = plt.subplots(
+        2, 2, figsize=(7.05, 2.88), sharex="col", layout="constrained"
+    )
+    for col, report in enumerate([FAB, STC]):
+        run = report["run_id"]
+        best = load(run + "/run")["best_epoch"]
+        with (DATA / run / "results.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as stream:
+            history = list(csv.DictReader(stream, skipinitialspace=True))
+        x = [int(row["epoch"]) for row in history]
+        series = (
+            [
+                [
+                    ("metrics/mAP50(B)", "Val. mAP50"),
+                    ("metrics/mAP50-95(B)", "Val. mAP50–95"),
+                ],
+                [("train/box_loss", "Train"), ("val/box_loss", "Val.")],
+            ]
+            if col == 0
+            else [
+                [("train_macro_f1", "Training"), ("valid_macro_f1", "Validation")],
+                [("train_loss", "Train"), ("valid_loss", "Val.")],
+            ]
+        )
+        for row, lines in enumerate(series):
+            ax = axes[row, col]
+            for (key, label), color, style in zip(
+                lines, [BLUE, ORANGE], ["-", "--"], strict=True
+            ):
+                ax.plot(
+                    x,
+                    [float(r[key]) for r in history],
+                    color=color,
+                    ls=style,
+                    label=label,
+                    lw=1.1,
+                )
+            ax.axvline(best, color=INK, lw=0.9, ls=":")
+            ax.grid(axis="y", alpha=0.25)
+            ax.set_xlim(x[0], x[-1])
+            ax.legend(
+                loc="best", ncol=2, handlelength=1.6, columnspacing=1, fontsize=6.8
+            )
+        axes[0, col].set_title(
+            ("Surface" if not col else "Stitch crop") + f"   /   best epoch {best}",
+            loc="left",
+        )
+        axes[0, col].set_ylim(0, 1.04)
+        axes[0, col].set_ylabel(["Mean AP", "Macro F1"][col])
+        axes[1, col].set_ylabel(["Box loss", "Cross-entropy"][col])
+        axes[1, col].set_xlabel("Epoch")
+    save(fig, "fig5_curves")
+
+
+def confusion():
+    fig, axes = plt.subplots(1, 2, figsize=(7.05, 2.93), layout="constrained")
+    for ax, r, title in zip(
+        axes, [FAB, STC], ["Surface  /  boxes", "Stitch  /  crops"], strict=True
+    ):
+        labels = list(map(short, r["confusion"]["labels"]))
+        matrix = np.array(r["confusion"]["normalized"])
+        ax.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
+        for (i, j), n in np.ndenumerate(np.array(r["confusion"]["counts"])):
+            if n:
+                ax.text(
+                    j,
+                    i,
+                    str(n),
+                    ha="center",
+                    va="center",
+                    fontsize=6.4,
+                    color="white" if matrix[i, j] > 0.6 else INK,
+                )
+        ax.set_yticks(range(len(labels)), labels)
+        ax.set_xticks(range(len(labels)), [chr(65 + i) for i in range(len(labels))])
+        ax.set_yticklabels(
+            [f"{label}   {chr(65 + i)}" for i, label in enumerate(labels)]
+        )
+        ax.tick_params(length=0, pad=3)
+        ax.set_title(title, loc="left")
+        ax.set_xlabel("Prediction (same letters as rows)")
+    save(fig, "fig6_confusion")
+
+
+def scores():
+    fig, axes = plt.subplots(1, 2, figsize=(7.05, 2.55), layout="constrained")
+    for ax, r in zip(axes, [FAB, STC], strict=True):
+        labels = list(r["per_class"])
+        ax.set_xlim(-0.025, 1.025)
+        ax.set_xticks(np.linspace(0, 1, 6))
+        ax.set_ylim(len(labels) - 0.5, -0.5)
+        ax.set_yticks(range(len(labels)), list(map(short, labels)))
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color="#d7e1e6", linewidth=0.55)
+        if r is FAB:
+            swatches(ax, labels)
+        for i, (label, row) in enumerate(r["per_class"].items()):
+            if r is FAB:
+                bounds = r["ci"]["per_class"][i]
+                series = [
+                    (i - 0.15, row["ap50"], bounds["ap50"], BLUE, "o", "AP50"),
+                    (
+                        i + 0.15,
+                        row["ap50_95"],
+                        bounds["ap50_95"],
+                        ORANGE,
+                        "D",
+                        "AP50–95",
+                    ),
+                ]
+            else:
+                series = [
+                    (
+                        i,
+                        row["f1-score"],
+                        PROOF["stitch"]["per_class_f1_ci"][label],
+                        TEAL,
+                        "s",
+                        "F1",
+                    )
+                ]
+            for y, point, (lo, hi), color, mark, legend in series:
+                ax.plot([lo, hi], [y, y], color=color, zorder=3, lw=1.15)
+                ax.plot(
+                    point,
+                    y,
+                    marker=mark,
+                    color=color,
+                    markersize=3.5,
+                    zorder=4,
+                    lw=0,
+                    label=legend if not i else None,
+                )
+        ax.legend(
+            loc="lower right",
+            bbox_to_anchor=(1, 1),
+            ncol=2,
+            columnspacing=1,
+            handlelength=1.1,
+        )
+        ax.set_title("Surface" if r is FAB else "Stitch", loc="left")
+    save(fig, "fig7_perclass_ap")
+
+
+def draw_box(ax, coords, label, predicted):
+    x, y, w, h = coords
+    outline = Rectangle(
+        (x, y),
+        w,
+        h,
+        facecolor="none",
+        edgecolor=COLORS[label],
+        lw=1.35,
+        linestyle="--" if predicted else "-",
+        path_effects=[effects.withStroke(linewidth=2.6, foreground="#141A21")],
+    )
+    ax.add_patch(outline)
+
+
+def qualitative():
+    fig, axes = plt.subplots(2, 3, figsize=(7.05, 3.6), layout="constrained")
+    photos = {sample["file"]: sample for sample in QUAL["fabric"]}
+    names = ["BDFD9_0658.jpg", "BDFD9_0339.webp", "BDFD9_1047.jpg"]
+    for ax, name in zip(axes[0], names, strict=True):
+        item = photos[name]
+        with Image.open(SAMPLES / name) as image:
+            width, height = image.size
+            ax.imshow(image.convert("RGB"))
+        for gt in item["ground_truth"]:
+            x, y, w, h = gt["box"]
+            draw_box(
+                ax,
+                ((x - w / 2) * width, (y - h / 2) * height, w * width, h * height),
+                gt["class"],
+                False,
+            )
+        for p in item["predictions"]:
+            if p["confidence"] >= item["display_threshold"]:
+                l, t, r, b = p["box_xyxy_norm"]
+                draw_box(
+                    ax,
+                    (l * width, t * height, (r - l) * width, (b - t) * height),
+                    p["class"],
+                    True,
+                )
+        labels = " + ".join(g["class"] for g in item["ground_truth"])
+        ax.set_title(name.split("_")[1].split(".")[0] + "   /   " + labels)
+        ax.axis("off")
+    crops = {item["file"]: item for item in QUAL["stitch"]}
+    for ax, name in zip(
+        axes[1], ["G_03_001.jpg", "K_00_001.jpg", "G_09_001.jpg"], strict=True
+    ):
+        item = crops[name]
+        with Image.open(SAMPLES / name) as image:
+            ax.imshow(image.convert("RGB"))
+        ax.set_title(
+            short(item["class"])
+            + "\n→ "
+            + short(item["predicted"])
+            + (" *" if item["is_uncertain"] else ""),
+            fontsize=7.5,
+        )
+        ax.axis("off")
+    save(fig, "fig8_qualitative")
+
+
+def tradeoff():
+    fig, ax = plt.subplots(figsize=(3.5, 2.05), layout="constrained")
+    for row, marker, position in zip(
+        CMP, ["o", "s", "o"], [(9, -5), (7, -10), (-10, 9)], strict=True
+    ):
+        tag = row["run_id"].split("-")[1]
+        x, y = row["val_cpu_median_ms"], row["val_map"]
+        ax.scatter(
+            x,
+            y,
+            s=row["onnx_bytes"] / 1e6 * 3,
+            c=BLUE if marker == "o" else ORANGE,
+            marker=marker,
+            edgecolor=INK,
+            linewidth=0.65,
+            zorder=3,
         )
         ax.annotate(
-            f"{tag}\n{cand['parameters_before_export']/1e6:.1f}M",
-            (cand["val_cpu_median_ms"], cand["val_map"]),
+            tag + f"  /  {row['side']} px",
+            (x, y),
+            xytext=position,
             textcoords="offset points",
-            xytext=(6, -12),
-            fontsize=6,
+            va="center",
+            ha="left" if position[0] > 0 else "right",
+            fontsize=7,
         )
-    ax.set_xscale("log")
-    ax.set_xlabel("CPU forward latency, median (ms, val. images)")
-    ax.set_ylabel("val mAP$_{50:95}$")
-    ax.set_title("Size / speed / accuracy trade-off")
-    save(fig, "fig9_tradeoff.pdf")
+    ax.margins(x=0.1, y=0.25)
+    ax.set_xlabel("CPU median per forward pass (ms)")
+    ax.set_ylabel("Validation mAP50–95")
+    ax.grid(color="#d7e1e6", linewidth=0.55)
+    save(fig, "fig9_tradeoff")
 
 
-fig_architecture()
-fig_pipeline()
-fig_fabric_distribution()
-fig_stitch_split()
-fig_curves()
-fig_confusion()
-fig_perclass()
-fig_qualitative()
-fig_tradeoff()
-print("figures done")
+def screens():
+    fig, axes = plt.subplots(1, 2, figsize=(7.05, 3.35), layout="constrained")
+    for ax, name in zip(
+        axes, ["inspect-1440x900.png", "stitch-inspect.png"], strict=True
+    ):
+        with Image.open(SCREENS / name) as image:
+            ax.imshow(image.convert("RGB"), interpolation="none")
+        ax.axis("off")
+    save(fig, "fig10_app")
+
+
+def operating():
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.05, 1.95), layout="constrained")
+    for field, color, ls in zip(
+        ["precision", "recall", "f1"],
+        [BLUE, ORANGE, TEAL],
+        ["-", "--", "-."],
+        strict=True,
+    ):
+        left.plot(
+            [p["threshold"] for p in POSE["sweep"]],
+            [p[field] for p in POSE["sweep"]],
+            c=color,
+            ls=ls,
+            lw=1.2,
+            label=field.title(),
+        )
+    left.axvline(POSE["threshold"], ls=":", color=INK, lw=1)
+    left.set(xlabel="Validation confidence cutoff", ylabel="Pooled score")
+    left.legend(
+        loc="lower left", ncol=3, fontsize=6.7, columnspacing=0.7, handlelength=1.2
+    )
+    right.plot([0, 1], [0, 1], ls=":", lw=0.9, color=INK)
+    right.plot(STC["roc"]["fpr"], STC["roc"]["tpr"], c=BLUE, lw=1.1)
+    (tn, fp), (fn, tp) = PROOF["stitch"]["binary_confusion"]
+    right.plot(fp / (fp + tn), tp / (tp + fn), "D", color=ORANGE, ms=4)
+    right.set(xlabel="False-positive rate", ylabel="True-positive rate")
+    for ax, title in zip(
+        (left, right), ("Surface: validation", "Stitch: test ROC"), strict=True
+    ):
+        ax.set(xlim=(-0.01, 1.02), ylim=(-0.02, 1.04))
+        ax.set_title(title, loc="left")
+        ax.grid(color="#d7e1e6", linewidth=0.5)
+    save(fig, "fig11_operating")
+
+
+def main():
+    plt.rcParams.update(
+        {
+            "font.size": 8,
+            "axes.titlesize": 8.4,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 7.8,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.edgecolor": "#8098a6",
+            "axes.linewidth": 0.55,
+            "axes.axisbelow": True,
+            "xtick.labelsize": 7,
+            "ytick.labelsize": 7,
+            "xtick.color": INK,
+            "ytick.color": INK,
+            "text.color": INK,
+            "axes.labelcolor": INK,
+            "legend.fontsize": 7,
+            "legend.frameon": False,
+            "pdf.fonttype": 42,
+            "pdf.compression": 8,
+        }
+    )
+    architecture()
+    distributions()
+    curves()
+    confusion()
+    scores()
+    qualitative()
+    tradeoff()
+    screens()
+    operating()
+    print(f"Generated {len(SOURCES)} figures from frozen records and captures.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,6 @@
 """Process-local TeX and graphics environment. Never install into a user profile."""
 
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -51,6 +50,7 @@ def compile_tex(directory, *, offline=False):
         [*args, "main.tex"],
         cwd=directory,
         env=env,
+        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -60,8 +60,4 @@ def compile_tex(directory, *, offline=False):
     (CACHE / "tectonic-build.log").write_text(result.stdout, encoding="utf-8")
     if result.returncode:
         raise RuntimeError(result.stdout[-2500:])
-    for ext in ("pdf", "bbl", "log", "blg"):
-        src = directory / f"main.{ext}"
-        if src.exists():
-            shutil.copyfile(src, CACHE / f"latest-tex.{ext}")
     return result.stdout
