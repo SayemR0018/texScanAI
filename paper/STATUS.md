@@ -160,3 +160,18 @@ not current release evidence. All commands below are PowerShell from
   notes; log PDF QA. Then finish the demo runbook, remove unsupported
   acquisition-device claims and check the real offline UI again. No new
   test selection, hosting or optional presentation materials approved.
+
+## Phase 5d — review and publication QA
+
+- `2d5e45b` contains the rebuilt manuscript, PDF and source package.
+  `scripts.check_numbers` passed in full. R09, R18 and R19 have fix
+  revisions in `docs/FLAW_LOG.md`. `AUDIT.md`, `NOVELTY.md`,
+  `REVIEW_SIMULATION.md` and `QA_REPORT.md` describe what is supported,
+  the review responses, reading limits, final logs and visual checks.
+- Remaining submission work: replace all four identity fields, review
+  image rights, AI disclosure and venue requirements; then rebuild. No
+  public submission or inference deployment has been made here.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.check_release`
+  before pushing `final-review`. Complete `docs/DEMO_RUNBOOK.md` and run
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Test`
+  from the original prepared root. Do not use `-Record`.

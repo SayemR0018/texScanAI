@@ -100,6 +100,25 @@ See [experiment log](docs/EXPERIMENT_LOG.md), [protocol](docs/FABRIC_PROTOCOL.md
 [test report](docs/results/fabric_test_report.json), [confidence intervals](docs/results/fabric_per_class_ap.png)
 and [failure examples](docs/results/fabric_failure_cases.png).
 
+## Research paper
+
+Read the [IEEEtran paper](paper/main.pdf), [claim map](paper/CLAIMS_EVIDENCE.md),
+[reference checks](paper/REFERENCE_CHECK.md) and [QA report](paper/QA_REPORT.md).
+The [source ZIP](paper/texscan-arxiv.zip) was recompiled locally. It is not
+a submission. Author, affiliation, course and venue remain placeholders.
+The `results-freeze` tag identifies the evidence; use `final-review` for
+the manuscript and build tools.
+
+On the prepared Windows machine, from the repository root:
+
+```powershell
+& '.\.venv\Scripts\python.exe' -B '.\paper\build.py' --offline
+```
+
+`make paper` also rebuilds the figures, tables, PDF and archive. A fresh
+checkout needs the [paper dependencies and local TeX setup](paper/README.md)
+and complete Git history. The paper build does not require weights or data.
+
 ## Reproduction
 
 **Fresh source checkout.** Use a full Git clone (`final-review`), Python

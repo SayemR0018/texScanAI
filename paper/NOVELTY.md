@@ -1,41 +1,61 @@
-# Candidate contributions vs repo evidence
+# Contribution boundaries
 
-Verdicts are based only on artifacts in the repo (see AUDIT.md).
-"Partially" means the design exists but the comparative measurement does not;
-such items may be stated only as design choices or honest negative results.
+This is an applied evaluation of existing models. “Supported” means the
+specified observation can be traced to this study, not that the method
+is new. “Partially” separates measured evidence from an untested
+explanation. Values and table rows are indexed in the
+[claim map](CLAIMS_EVIDENCE.md).
 
-| # | Candidate contribution | Repo evidence (path → number) | Verdict |
-|---|---|---|---|
-| a | Leakage-controlled evaluation protocol | docs/DATA_AUDIT.md → official split, 0 cross-split SHA/pHash/group links, 7 reviewed near-dup pairs; ml/audit_stitch.py → fabric-disjoint 9418/2566/2581 split, 0 cross-fabric hash links; ml/evaluation/bootstrap_ci.py → 1000 image resamples, seed 0 | Supported. The leaky-vs-grouped inflation number does NOT exist (no comparison run) → that sub-claim is Not supported |
-| b | Dataset-confounding analysis (class ↔ factory/device) | docs/results/fabric_test_report.json → per-factory/device breakdown; device == factory mapping exactly; F3 test = Setup only | Supported (descriptive quantification, not causal) |
-| c | Orientation-aware augmentation design | args.yaml (degrees/shear/perspective=0, flips=0.5) + docs/FABRIC_PROTOCOL.md rationale (H/V LineMark orientation-defined) | Partially: design implemented and justified; no ablation exists → do NOT claim measured benefit |
-| d | Hole vs DropStitch label ambiguity | test confusion matrix: 0 direct swaps; Hole = weakest class (AP50 0.568, AP50-95 0.234), 8 of its detections are extra predictions; failure gallery shows extra Hole boxes on DropStitch image BDFD9_0302 | Partially: reframed — ambiguity manifests as false positives and low AP, not as confusion swaps; may cite authors' annotation warning qualitatively |
-| e | Resource-constrained end-to-end deployment | ORT CPU graphs + digests (deploy/models/*.json), parity tests (30 img/40 det; 30 crops, Δ<0.02), latency medians (fabric 381 ms fwd-only; stitch 25.8 ms), stateless upload path (no retention), IndexedDB history, local cold/warm smoke | Partially: everything local is supported; NO serverless deployment verified → claim "deployment-ready local system + measured local serving", document cloud blocker |
-| f | Two-module framework + explicit scope statement | docs/LIMITATIONS.md, backend routes for both models, honest UI warnings; classifier Normal-recall=0 disclosed | Supported |
-| g | Additional honest findings | (i) tiny-object failure: 0/2 test targets <0.1% area; (ii) classifier normal-class collapse despite high binary recall (0.998) — a concrete demonstration that grouped splits expose domain shift that random splits hide; (iii) same-run val→test agreement 0.848→0.855 mAP50 | Supported |
+## Supported
 
-## Contribution list for the paper (must stay within this set)
+- **Split-aware evaluation and independent scoring.** The [surface audit](../docs/results/fabric_audit.json)
+  checks official capture groups. The [crop audit](../docs/results/stitch_audit.json)
+  and [split file](../ml/datasets/stitchingnet/splits.json) assign entire
+  fabric–thread combinations to partitions. The [reporting replay](../docs/results/independent_replay.json)
+  checks both scorers and the image bootstrap. These controls address
+  known links; they do not prove independence of every physical sample.
+- **Class–factory association.** The [source audit](../docs/EVALUATION_REPORT.md)
+  and [factory breakdown](../docs/results/fabric_test_report.json) support
+  descriptions of class support and differing within-site estimates.
+  Factory, visit, handset and class are not independently varied. This is
+  evidence of confounding, not proof of shortcut use.
+- **A negative grouped-transfer result.** Compare the Normal row and
+  calibration fields of the [crop report](../docs/results/stitch_test_report.json)
+  with the binary matrix and retained counts in the replay. A classifier
+  that rejects all observed normal crops is unsuitable for acceptance
+  decisions. The cause cannot be assigned to fabric alone.
+- **Distinct local tasks.** [Routes](../backend/app/main.py),
+  [release metadata](../deploy/models), [live browser checks](../frontend/e2e/fabric.spec.ts)
+  and [actual captures](../docs/screenshots) connect surface boxes and
+  user-supplied stitch crops to separately loaded CPU graphs. The detector
+  does not locate seams for the classifier.
 
-1. A reproducible, leakage-controlled evaluation pipeline: audited official
-   split for BDFD9 and a fabric-disjoint split for StitchingNet with
-   automated hash/group checks, validation-only model selection, frozen
-   operating points, and image-level bootstrap intervals. [a]
-2. A quantified account of BDFD9 confounding: per-factory/device
-   breakdowns show disjoint class subsets and an exact device↔factory
-   correspondence, bounding how far the test estimate can generalize. [b]
-3. Evidence that whole-fabric holdout changes conclusions: the classifier
-   reaches 99.8% binary defect recall yet 0/432 Normal recall and
-   macro-F1 0.299 on unseen fabrics — a measurable domain-shift and
-   calibration failure (ECE 0.457). [a,f]
-4. Detector error analysis: weakest classes localized (Hole AP50 0.568,
-   Yarn Dust precision 0.529), label-ambiguity effect appears as false
-   positives rather than confusion swaps, and sub-0.1%-area objects are
-   missed entirely. [d,g]
-5. A complete CPU-only serving path: NMS-free YOLO26 exported to ONNX
-   with digest-verified staging, PyTorch↔ONNX parity tests, per-image
-   latencies, and a stateless no-retention design with browser-side
-   history. [e]
+## Partially
 
-Deliberately NOT claimed: novel architecture, SOTA, orientation-ablation
-effect, leaky-vs-grouped inflation figure, cloud cold-start, segmentation,
-garment-level inspection, multi-seed test results.
+- **Orientation-aware augmentation.** The [saved configuration](../docs/results/fabric-E1-seed0/args.yaml)
+  and [protocol](../docs/FABRIC_PROTOCOL.md) support the label-preservation
+  rationale. No ablation evaluated whether it improved AP.
+- **Hole and DropStitch ambiguity.** The [dataset record](https://doi.org/10.17632/z49cc7zvfc.3)
+  warns about annotation ambiguity. We measured localization misses,
+  extra predictions and no direct swaps at the selected point. The
+  [example coordinates](../docs/results/qualitative_predictions.json)
+  explain the mismatch on `BDFD9_0339.webp`. They cannot attribute the
+  error to an annotator or estimate disagreement between raters.
+- **Validation chronology.** Detector decisions have a separate pre-test
+  commit. The stitch rule predates its evaluation and the value replays
+  on validation, but the separate historical timestamp is unavailable.
+  See [chronology](../docs/EVALUATION_REPORT.md#b-training-checkpoint-identity-and-chronology).
+- **Export and service performance.** The [parity study](../docs/results/parity.json)
+  supports decision agreement on a subset, not numerical identity. The
+  strict stitch comparison failed on a crop; the later acceptance
+  criterion is retrospective. [Memory](../docs/results/runtime_memory.json)
+  and [request costs](../docs/DEPLOYMENT_EVIDENCE.md) are local measurements
+  only. The serverless configuration is not deployment evidence.
+
+## Not supported
+
+No new architecture, external score ranking, gain over a random split,
+causal handset effect, seed-averaged test result, controlled resolution
+effect, production clearance, cloud cold start, segmentation or
+whole-garment inspection is claimed. The [proposed orientation comparison](../docs/BLOCKERS.md)
+requires approval and separate validation runs. It is future work.

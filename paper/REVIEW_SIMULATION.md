@@ -1,56 +1,77 @@
-# Simulated peer review (three reviewers)
+# Simulated peer review and author responses
 
-## Reviewer 1 — methodology
-- "Single seed per test evaluation; seed repeats are validation-only. Weak."
-  Response: stated plainly (single run; repeats documented); test evaluated
-  once by design — multi-seed test repeats would violate the protocol.
-  ACCEPTED AS LIMITATION, disclosed.
-- "142-image test set; per-class CIs span 0.3+ for some classes."
-  Response: CIs reported everywhere; class rankings not over-claimed.
-- "Bootstrap resamples images, but correlated same-group images may inflate
-  tightness." Group-aware bootstrap not implemented — disclosed as
-  limitation (groups were already constrained to one split side).
-- "No ablations for the orientation constraint or grouped split."
-  Response: explicitly framed as design decisions + future work, not
-  measured effects. Verdict: fair but fixable only by new training runs;
-  listed as future work with concrete protocol.
-- "Why E1 over E2 when E2 is cheaper and nearly equal?" — answered in
-  analysis (pre-registered criterion) but arguably arbitrary. Disclosed.
+This is an internal critique of the manuscript, not independent external
+review or a publication decision. The [claim map](CLAIMS_EVIDENCE.md) and
+[evaluation record](../docs/EVALUATION_REPORT.md) are the evidence base.
 
-## Reviewer 2 — novelty / related work
-- "No novel architecture; contribution is a pipeline + honest analysis."
-  Valid — the paper's contribution list is restricted to evidence-backed
-  items (leakage control, confounding quantification, negative result,
-  serving path). No SOTA claimed anywhere.
-- "Grouped cross-validation and leakage awareness are standard practice."
-  True — phrased as 'we show/quantify', not 'we invent'. The specific
-  quantifications (class↔factory↔device exact correspondence;
-  Normal-collapse under fabric holdout) are dataset-specific findings.
-- "Prior stitch work (Jung et al. F1=0.99) not numerically compared."
-  By design — different split/protocol; comparison would be misleading.
-  Explained in analysis.
+## Methodology reviewer — major reservations about transfer
 
-## Reviewer 3 — clarity / reproducibility
-- Fig 1/2 diagrams are functional but plain.
-- Tables are generated from artifacts; macros prevent transcription
-  errors — a strength worth noting to real reviewers.
-- `paper/AUDIT.md`, `CLAIMS_EVIDENCE.md`, `REFERENCE_CHECK.md` exceed
-  typical repro attachments. `make paper` regenerates.
-- Remaining readability debts: stitch per-class table is dense; Fig 6
-  labels small but legible at 100%.
+**What population does the detector test represent?** Most labels are
+associated with one factory each. The group audit can exclude specified
+duplicate links, not background shortcuts. A different class mix changes
+the denominator of site-level mAP. No test scene is entirely negative.
 
-## Likely rejection reasons (and status)
-1. "Small applied project on public datasets" — inherent; mitigated by
-   honest framing, cannot be fixed by editing.
-2. "Single-seed test results" — disclosed; fixable only by more training
-   (seed2 validation replay running; test repeats stay prohibited).
-3. "No deployed system evidence" — local serving verified; cloud deploy
-   blocked (documented in LIMITATIONS, not hidden).
-4. "Classifier performance is poor" — presented as the negative result it
-   is; this is a finding, not a defect of the paper.
+**Revision:** the dataset, results and limitations sections now describe
+the actual shared devices, the labels included at each site and the lack
+of a negative-scene false-alarm estimate. We removed the assertion that
+factories correspond one-to-one with devices. Small-area recall now
+appears beside support, not as a general localization limit.
 
-## Fixes applied after this review
-- Hole FP count corrected to computed 6/12 (was drafted 8/12).
-- All prose numbers replaced by generated macros.
-- Factory table redesigned (wrapped p{} column) to remove overfull.
-- RT-DETR, Ishakian, Hendrycks identifiers corrected during verification.
+**Are the intervals and selection defensible?** Whole-image resampling
+is reasonable for correlated boxes within photographs, but neighboring
+crops may be related. The held-out materials are too few to estimate
+between-material variance. A later Git tag cannot prove when the stitch
+threshold was chosen. Rechecking an existing test set is not replication
+on independent subjects.
+
+**Revision:** report single-model, marginal image intervals; distinguish
+the completed validation restart from interrupted runs. State the
+detector tie-break, pooled versus macro averaging, validation uncertainty
+quantile, fixed binary rule and the unresolved chronology. Disclose
+reporting replay and post-test parity criteria. More training, new
+materials and adjudicated labels are outside this review.
+
+## Novelty and related-work reviewer — contribution is empirical
+
+**What is new if the backbones, split controls and bootstrap are known?**
+No architecture contribution is demonstrated. Comparing against published
+scores from other tasks or acquisition regimes would mislead. No
+random-frame or augmentation control was run.
+
+**Revision:** the introduction restricts the contribution to the audited
+protocol, site and error analysis and the measured local system.
+Related work distinguishes masks, boxes, normal-only training and
+whole-crop labels, and describes dataset reuse conditions separately from
+software licensing. The [reading log](REFERENCE_CHECK.md) identifies the
+edition and depth of each check. The orientation comparison is a proposed
+experiment, not evidence of improvement.
+
+**Is the annotation caveat being used to excuse errors?** The confusion
+matrix does not show direct swaps between Hole and DropStitch. A large
+box of the correct category can still fail matching.
+
+**Revision:** the discussion computes overlap from the example coordinates
+and explains why the same defect can count as both an extra and a miss.
+It treats annotation disagreement and shortcut use as hypotheses. The
+stitch failure is explicit in the abstract and the discussion contrasts
+binary recall with Normal recall, not with another paper's accuracy.
+
+## Clarity and reproducibility reviewer — evidence must survive a clone
+
+**Can a reader tell which latency, graph and operating point were used?**
+The old draft mixed benchmark scopes and relied on a stale PDF. A static
+repository does not supply the model binaries.
+
+**Revision:** validation profiles, original forward times, repeated
+requests and fresh local processes are reported separately. Actual app
+captures and selected successes and failures are labeled. The appendix
+gives artifact checks, reporting commands and requirements for inference.
+The pinned build renders the paper without model files and recompiles
+the extracted archive. See [QA](QA_REPORT.md).
+
+**Residual limitations:** the class matrix is dense in print. Use the
+vector original and full-size screenshots when projecting. There is no
+external serving test, independently timestamped stitch decision, new
+site or new-machine study. Submitting authors must verify attribution,
+permissions, disclosure and the target venue's page rules. The current
+evidence supports a research demonstration, not a deployment claim.
