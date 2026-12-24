@@ -1,0 +1,79 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Fabric defect detection}
+Classical approaches to automated fabric inspection---filter banks,
+statistics over co-occurrence matrices, and thresholding---are surveyed by
+Kumar~\cite{kumar2008survey} and Ngan et al.~\cite{ngan2011survey}; Hanbay
+et al.~\cite{hanbay2016survey} provide a later systematic review. Deep
+methods largely displaced these: the AITEX fabric image
+database~\cite{silvestre2019afid} became a standard benchmark for
+classification and detection pipelines, and Mobile-UNet showed efficient
+convolutional segmentation of defects~\cite{jing2022mobileunet}. Recent
+reviews track the YOLO family from v1 to v11 for real-time textile
+inspection~\cite{mao2025yoloreview,khanam2024yolov11}; we use YOLO26, a
+single-pass end-to-end (NMS-free) detector in that
+lineage~\cite{ultralytics_yolo26}, following the single-stage design
+popularized by YOLO~\cite{redmon2016yolo} in contrast to two-stage
+region-proposal detectors~\cite{ren2017faster} and transformer-based
+DETR-style detectors~\cite{carion2020detr,zhao2024rtdetr}. NMS-free heads
+were also explored in YOLOv10~\cite{wang2024yolov10}. Anomaly-detection
+lines of work (MVTec AD~\cite{bergmann2019mvtec,bergmann2021mvtec},
+PatchCore~\cite{roth2022patchcore}) target a different regime where defect
+labels are unavailable; our setting is supervised detection with box
+labels.
+
+\subsection{Textile and garment datasets}
+Most public fabric defect data is either synthetic, small, or collected
+under controlled rather than factory conditions; licensing and
+availability vary. BDFD9~\cite{nath2026bdfd9} is unusual in being captured
+on production floors, but seven of its nine classes come from a single
+factory and one visit. StitchingNet~\cite{jung2025stitchdata} provides
+over 14k stitch crops from one sewing machine under CC BY-NC, restricting
+commercial use. Both gaps matter: there is, to our knowledge, no public
+dataset covering garment-level attributes such as buttons, measurements or
+whole-garment views, which bounds what open-data systems can claim.
+
+\subsection{Sewing and seam inspection}
+Jung et al.~\cite{jung2025stitchingnet} introduced StitchingNet together
+with a two-stage transfer-learning protocol reporting F1 up to 0.99 for a
+fine-tuned MobileNet variant under their split. Detection-style sewing
+inspection has followed YOLO releases: YOLOv8 for multi-class stitch
+defects~\cite{rjta2025yolov8sewing}, YOLOv11 for crooked seams and skipped
+stitches~\cite{abdallah2026yolo11seams} and for broader sewing defect
+categories~\cite{benabdallah2026sewingyolo11}, and CNN transfer learning
+over factory-captured stitch images in Tekstilec~\cite{tekstilec2025sewing}.
+These works evaluate on the same-fabric or same-collection regimes; our
+fabric-disjoint holdout explicitly measures cross-fabric generalization
+instead.
+
+\subsection{Evaluation pitfalls}
+Dataset bias~\cite{torralba2011bias}, leakage~\cite{kaufman2012leakage},
+leaky model selection~\cite{cawley2010overfit}, and shortcut
+learning~\cite{geirhos2020shortcut} are documented threats to reported
+accuracy; Kapoor and Narayanan connect leakage to the reproducibility
+crisis in applied ML~\cite{kapoor2023leakage}. Blocked and grouped
+cross-validation controls structured leakage~\cite{roberts2017blocked};
+site-shifted evaluation has exposed large generalization gaps in medical
+imaging~\cite{zech2018hospital} and on new ImageNet test
+sets~\cite{recht2019imagenet}. We apply bootstrap interval
+estimation~\cite{efron1979bootstrap} at the image level and adopt standard
+metric definitions for detection~\cite{everingham2010voc,lin2014coco,%
+padilla2021metrics} and calibration~\cite{guo2017calibration,naeini2015ece},
+with the max-softmax abstention baseline of Hendrycks and
+Gimpel~\cite{hendrycks2017baseline}. Broader evaluation methodology follows
+Raschka~\cite{raschka2018evaluation}; reporting follows model
+cards~\cite{mitchell2019modelcard} and datasheets~\cite{gebru2021datasheets}.
+
+\subsection{Efficient backbones and deployment}
+Our classifier follows EfficientNet's compound-scaling design built on
+inverted-residual (MBConv) blocks~\cite{tan2019efficientnet,%
+sandler2018mobilenetv2,hu2018senet}, fine-tuned in two phases with decoupled
+weight decay~\cite{loshchilov2019adamw,loshchilov2017sgdr} and label
+smoothing~\cite{szegedy2016smooth}. Serving uses ONNX
+Runtime~\cite{onnxruntime} on CPU; serverless ML serving and its cold-start
+costs are described by Ishakian et al.~\cite{ishakian2018serving} and the
+Berkeley view~\cite{jonas2019berkeley}. Training used
+PyTorch~\cite{paszke2019pytorch}; transfer from
+ImageNet~\cite{deng2009imagenet} and COCO~\cite{lin2014coco} provides the
+backbone initializations.

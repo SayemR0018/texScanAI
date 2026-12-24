@@ -1,0 +1,38 @@
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Single test evaluation, single seed.} Each model was
+evaluated on its test set once; final models use seed 0. Seed repeats
+(seeds 1--2) are validation-only variability checks, not independent test
+runs; we cannot quote test-set seed variance.
+\item \textbf{Small, confounded test data.} 142 detector images; Setup
+comes only from factory F3; device = factory; two <0.1\%-area targets.
+CIs are wide on weak classes.
+\item \textbf{Within-collection detection.} No cross-factory or
+cross-device holdout exists for BDFD9 because classes do not overlap
+between factories---a property of the data, not our protocol.
+\item \textbf{Classifier does not generalize to unseen fabrics.} Normal
+recall is \NumStkNormalRec{}; soft-max abstention (threshold
+\NumStkThresh{}) still retains \NumStkCover{} of test crops at
+\NumStkRetain{} accuracy; ECE \NumStkEce{} means confidence scores are
+not probabilities users can trust. The model must not screen garments
+unsupervised.
+\item \textbf{Closed-set, single-machine classifier.} StitchingNet comes
+from one sewing machine; the model is closed-set and can output
+confident wrong labels on out-of-distribution crops.
+\item \textbf{No defect-free or garment-level data.} No anomaly-detection
+baseline and no coverage of buttons, sizing, seams-in-context or
+whole-garment inspection.
+\item \textbf{Licensing.} Ultralytics is AGPL-3.0; StitchingNet is
+CC BY-NC 4.0---the classifier artifact is non-commercial.
+\item \textbf{No ablations or baselines.} The orientation constraint and
+the fabric-disjoint split are design decisions supported by the audit,
+not measured effects; no leaky-split or augmentation ablation was run.
+\item \textbf{Local serving only.} Cold-start numbers are local process
+restarts; no serverless deployment was reachable at evaluation time, so
+serverless cold-start and multi-user behavior are unmeasured.
+\item \textbf{Parity is behavioral, not bitwise.} The stitch parity
+contract tolerates softmax deviations up to 0.02 (observed max
+$1.8{\times}10^{-3}$).
+\end{itemize}

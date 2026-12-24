@@ -1,0 +1,47 @@
+\section{Hyperparameters and Environment}
+\label{app:hyper}
+
+\begin{table}[h]
+\centering
+\caption{Logged training configuration (from committed args files).}
+\label{tab:hyper}
+\input{tables/tab_hyperparams.tex}
+\end{table}
+
+Software: Windows 11, Python 3.12.3, torch 2.11.0+cu128, torchvision
+0.26.0, ultralytics 8.4.250, onnx 1.24.0, onnxruntime 1.32.0,
+matplotlib 3.11.2, Node 26.15.1, Vite 8.4.4. Hardware: Ryzen 5 7535HS,
+RTX 3050 Laptop 4\,GB (\texttt{docs/hardware.json}).
+
+\section{Application Screenshots}
+\label{app:shots}
+
+Fig.~\ref{fig:app} shows the running application executing the released
+ONNX graphs on a real upload (frontend served locally).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{../docs/screenshots/inspect-1440x900.png}
+\caption{Fabric inspection view in the local web app, showing a real
+model output on an uploaded BDFD9 image.}
+\label{fig:app}
+\end{figure}
+
+\section{Reproducibility Checklist}
+\label{app:repro}
+
+\begin{itemize}[leftmargin=*]
+\item Datasets: download links and audits in \texttt{docs/DATASETS.md},
+\texttt{docs/DATA\_AUDIT*.md}; licenses CC BY 4.0 (BDFD9) and CC BY-NC 4.0
+(StitchingNet).
+\item Splits: official for BDFD9; \texttt{ml/datasets/stitchingnet/splits.json}
+for the grouped StitchingNet split (seed recorded inside).
+\item Training: commands and env in \texttt{docs/EXPERIMENT\_LOG.md};
+full args in \texttt{docs/results/<run>/args.\{yaml,json\}}.
+\item Evaluation: \texttt{scripts/}\allowbreak\texttt{evaluate\_all.sh} (frozen command,
+commit and model SHA embedded in every report JSON).
+\item Serving evidence: \texttt{docs/}\allowbreak\texttt{DEPLOYMENT\_EVIDENCE.md};
+test suite: 18 backend tests (88\% coverage), 2 vitest, 2 Playwright e2e.
+\item Paper: \texttt{make paper} regenerates tables, figures and the PDF
+from committed artifacts.
+\end{itemize}

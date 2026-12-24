@@ -1,0 +1,23 @@
+\section{Ethics, Reproducibility and Availability}
+\label{sec:ethics}
+
+\textbf{Licensing and attribution.} BDFD9~\cite{nath2026bdfd9} is
+CC BY 4.0; StitchingNet~\cite{jung2025stitchdata} is CC BY-NC 4.0 and
+used here for non-commercial research; Ultralytics YOLO26 is AGPL-3.0.
+Dataset authors are credited in the acknowledgements.
+
+\textbf{Privacy.} The backend retains no uploads and the app keeps
+history in browser-side IndexedDB; all evaluation images are public
+dataset images. No human subjects data was collected.
+
+\textbf{Reproducibility.} Code, audits, run logs and every artifact cited
+here are in the repository at the commit recorded below; all tables and
+figures regenerate via \texttt{python paper/tables/make\_tables.py} and
+\texttt{python paper/figures/make\_figures.py}, then \texttt{make paper}.
+Total measured compute is modest (all training ${\leq}5$~GPU-hours on
+a 4\,GB card). Results are research artifacts: the system is \emph{not}
+validated for production inspection, and the stitch classifier in
+particular must not be deployed unsupervised (Sec.~\ref{sec:limitations}).
+
+\textbf{Repository.} \url{https://github.com/SayemR0018/texScanAI} ---
+paper commit: \texttt{\PaperCommit}.

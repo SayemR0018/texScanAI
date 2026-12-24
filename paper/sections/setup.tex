@@ -1,0 +1,49 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Environment}
+Training ran on a single consumer laptop: AMD Ryzen 5 7535HS (12 threads)
+and an RTX 3050 Laptop GPU (4\,GB), with PyTorch 2.11.0+cu128,
+Ultralytics 8.4.250, ONNX 1.24.0 and ONNX Runtime 1.32.0
+(\texttt{requirements-gpu.txt}, \texttt{requirements-cpu.txt}).
+CPU inference is ONNX Runtime with one intra-op thread, batch 1.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5_curves.pdf}
+\caption{Training curves (single runs). Left: detector validation mAP and
+scaled box loss, best epoch marked. Right: classifier train vs.\ valid
+macro-F1---the widening gap shows overfitting before fabric-disjoint
+holdout even tests domain shift.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Candidates and selection}
+Three detector candidates were trained with seed 0
+(Table~\ref{tab:comparison}): E1 (YOLO26s, \NumEoneImgsz), E2 (YOLO26n,
+640) and E3 (YOLO26s, 960, batch 3 for VRAM). Selection compared
+validation mAP$_{50:95}$ and CPU latency on \NumCmpProfileCount{}
+validation images (\NumCmpThreads{} thread); E1 was frozen.
+The fabric test evaluation ran once on the frozen checkpoint. To gauge
+validation variability we additionally replayed the E1 configuration with
+seeds 1 and 2 (validation only): seed 1 reached val mAP$_{50:95}$
+\NumSeedOneValMap{} over \NumSeedOneEpochs{} epochs\ifdefined\NumSeedTwoValMap,
+and seed 2 reached \NumSeedTwoValMap{} over \NumSeedTwoEpochs{} epochs\fi.
+These repeats never touch the test set and do not alter the frozen model.
+
+For the classifier a single seeded run (stitch-b0-seed0) was trained and
+evaluated; the two-phase schedule stopped at epoch \NumStkEpochs{} with
+best epoch \NumStkBestEpoch{}.
+
+\subsection{Metrics}
+Detection: per-class and macro AP$_{50}$ and AP$_{50:95}$ (COCO
+convention~\cite{lin2014coco,padilla2021metrics}), precision, recall and
+F1 at the frozen threshold $\tau$; confusion including an unmatched
+\emph{background} row/column; recall stratified by normalized box area;
+per-factory/device breakdowns; CPU forward latency (median, p95).
+Classification: accuracy, macro-F1, per-class P/R/F1, binary
+defect-vs-Normal P/R/F1 and AUROC, expected calibration error (15-bin
+ECE~\cite{naeini2015ece,guo2017calibration}), coverage and retained
+accuracy at the abstention threshold, and latency. All intervals are
+image-level bootstrap, 1,000 resamples, seed~0~\cite{efron1979bootstrap};
+single-run quantities are reported as single runs.

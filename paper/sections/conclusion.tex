@@ -1,0 +1,20 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We presented TexScan AI: a YOLO26s fabric-defect detector and an
+EfficientNet-B0 stitch classifier trained, audited and served entirely on
+public data and consumer hardware. On the leakage-controlled BDFD9 test
+split the detector reaches mAP$_{50}$ \NumFabMapFifty{} at
+\NumFabLatMed{}\,ms CPU latency, while the honest headline for the
+classifier is a negative result---near-zero Normal recall on unseen
+fabrics---that grouped evaluation makes visible. The strongest takeaway
+is methodological: on small factory-captured datasets, what a test number
+can mean is bounded by confounding the audit must expose, and validation
+must never touch test.
+
+Future work: a measured orientation-augmentation ablation; a
+leaky-vs-grouped StitchingNet split comparison to quantify inflation;
+tiling or multi-scale inference for sub-0.1\%-area defects; polygon-based
+segmentation using BDFD9's second label set; additional factories and
+sewing machines to break the confounding; and a verified serverless
+deployment with real cold-start measurement.

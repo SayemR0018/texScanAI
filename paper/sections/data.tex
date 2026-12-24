@@ -1,0 +1,98 @@
+\section{Datasets and Evaluation Protocol}
+\label{sec:data}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_fabric_distribution.pdf}
+\caption{BDFD9 v3: annotated instances per class per split (from the
+committed audit). Classes are stratified across splits but instance
+counts are small.}
+\label{fig:fabricdist}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{BDFD9 v3 instance counts per class and split (from the committed
+audit artifact). The official split stratifies by class and constrains
+near-duplicate and burst groups to one side.}
+\label{tab:fabricdata}
+\resizebox{0.9\columnwidth}{!}{\input{tables/tab_fabric_dataset.tex}}
+\end{table}
+
+\subsection{BDFD9 v3}
+BDFD9~\cite{nath2026bdfd9} (Mendeley Data V3, DOI 10.17632/z49cc7zvfc.3,
+CC BY 4.0) contains 1,088 photographs of knit and woven fabric captured on
+production and inspection floors of four Bangladeshi textile/garment
+groups using two handsets (Google Pixel 6; Apple iPhone 14 Pro Max) under
+ambient factory lighting. Boxes are provided in YOLO format for nine
+classes: DropStitch, Hole, Horizontal LineMark, Knot, Oil Spot, Setup,
+Slub, Vertical LineMark and Yarn Dust; polygon labels exist but are unused
+here. We keep the official split: \NumFabTrainImages{} training,
+\NumFabValidImages{} validation and \NumFabTestImages{} test images with
+\NumFabInstances{} annotated instances in total (Table~\ref{tab:fabricdata},
+Fig.~\ref{fig:fabricdist}). The authors state that the split was
+constrained so near-duplicate and burst captures never cross boundaries;
+our audit confirms \NumAudCrossSha{} cross-split SHA-256 matches,
+\NumAudCrossGroups{} cross-split duplicate groups, and reviews the
+\NumAudPhashPairs{} perceptual-hash near-pairs that remain
+(\texttt{docs/DATA\_AUDIT.md}).
+
+Two documented confounds bound interpretation. First, device is perfectly
+aligned with factory: all factory-F4 images come from the iPhone and every
+other factory from the Pixel, so device and site effects cannot be
+separated. Second, test classes form disjoint subsets across factories
+(Table~\ref{tab:factory}); for example Setup appears only in factory F3
+test images. Box sizes span several orders of magnitude: \NumAudTinyBelow{} instances
+cover under 0.1\% of the frame, only \NumAreaTinySupport{} of which fall
+in the test split.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_stitch_split.pdf}
+\caption{StitchingNet grouped split: fabrics A--K assigned wholly to
+train/valid/test (left); crops per class per fabric (right).}
+\label{fig:stitchsplit}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{StitchingNet fabric-disjoint split: crop counts per class.
+Splits are disjoint by fabric--thread combination, not by random crops.}
+\label{tab:stitchdata}
+\input{tables/tab_stitch_dataset.tex}
+\end{table}
+
+\subsection{StitchingNet}
+StitchingNet~\cite{jung2025stitchdata} (Mendeley Data V1, DOI
+10.17632/6tdthsjgfc.1, CC BY-NC 4.0; related
+article~\cite{jung2025stitchingnet}) contains \NumStkTotalImages{}
+224$\times$224 crops from one sewing machine across eleven fabric--thread
+combinations (fabrics A--K) and eleven classes: Normal plus ten defect
+types. Because crops from the same fabric share capture conditions,
+background and defect realizations, a random crop split would leak fabric
+identity into training. We therefore split by fabric: fabrics
+A,B,C,D,E,H,J for training (\NumStkTrainImages{} crops), F,I for
+validation (\NumStkValidImages{}), and G,K for test (\NumStkTestImages{}),
+holding both thread types in every split
+(Fig.~\ref{fig:stitchsplit}, Table~\ref{tab:stitchdata}). The audit
+verifies \NumAudStkCrossLinks{} cross-fabric hash links and a minimum of
+\NumAudStkMinPerClass{} crops per class per fabric
+(\texttt{docs/DATA\_AUDIT\_stitching.md}).
+
+\subsection{Protocol}
+Model selection, early stopping, operating-threshold choice and the
+uncertainty threshold are all computed on validation only. Each test set
+was evaluated exactly once, on the frozen checkpoint and threshold, and
+the full configuration (command, commit, model SHA-256, threshold) is
+recorded inside every result JSON. Confidence intervals use image-level
+nonparametric bootstrap: \NumFabResamples{} resamples, seed \NumCiSeed,
+\NumCiLevel\% percentile intervals~\cite{efron1979bootstrap}. For the detector we additionally
+freeze the Ultralytics confidence floor at 0.1 during evaluation so the
+metric is insensitive to threshold choice~\cite{ultralytics_yolo26}.
+
+\subsection{Scope}
+The datasets cover surface-level fabric defects and close-up stitch crops.
+They do not cover garment-level attributes (buttons, sizing,
+whole-garment views), defect-free garment images for anomaly methods, or
+multi-factory stitch variation; Section~\ref{sec:limitations} treats the
+consequences.

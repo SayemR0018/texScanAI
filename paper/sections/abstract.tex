@@ -1,0 +1,28 @@
+\begin{abstract}
+Fabric and sewing defects are a persistent quality cost in garment
+manufacturing, yet open models and reproducible evaluations for the
+industrial setting remain scarce. We present TexScan AI, a two-module
+inspection system built entirely on public data: a YOLO26s detector for
+nine fabric surface defect classes and an EfficientNet-B0 classifier for
+ten stitch defect classes, both exported to ONNX and served on CPU through
+a stateless API that retains no images. Every claim in this paper is
+generated from repository artifacts. On the held-out BDFD9 test split
+(\NumFabImages{} images, \NumFabInstances{} instances), evaluated once
+after validation-only model selection, the detector attains
+mAP$_{50}$~=~\NumFabMapFifty{} (95\% CI [\NumFabMapFiftyLo,
+\NumFabMapFiftyHi]) and mAP$_{50:95}$~=~\NumFabMap{} [\NumFabMapLo,
+\NumFabMapHi] at a median CPU forward latency of \NumFabLatMed{}~ms.
+The stitch classifier, evaluated on whole fabrics unseen during training,
+attains only \NumStkAcc{} accuracy [\NumStkAccLo, \NumStkAccHi] and
+macro-F1 \NumStkFone{}, with \NumStkNormalRec{} recall on the Normal
+class; its binary defect recall is \NumStkBinRec{} but calibration is
+poor (ECE \NumStkEce). We document how class--factory--device confounding
+in BDFD9 bounds what the test estimate can mean, and how grouped splits
+surface failures that random splits conceal. Code, audits, and all
+evaluation artifacts are publicly released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fabric defect detection, sewing stitch classification, object detection,
+evaluation methodology, data leakage, ONNX deployment
+\end{IEEEkeywords}

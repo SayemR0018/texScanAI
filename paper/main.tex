@@ -1,0 +1,52 @@
+% TexScan AI paper. Build: python paper/tables/make_tables.py &&
+%   python paper/figures/make_figures.py && tectonic -X build (or Makefile)
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\input{tables/macros.tex}
+\newcommand{\PaperCommit}{71c5c5c} % artifact commit on branch `paper`
+
+\begin{document}
+
+\title{TexScan AI: Leakage-Controlled Evaluation and CPU Deployment\\
+of Fabric Surface Defect Detection and Stitch Defect Classification\\
+on Small Public Datasets}
+
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+Institution Name\\
+City, Country\\
+email@example.com}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/data}
+\input{sections/methods}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/analysis}
+\input{sections/limitations}
+\input{sections/ethics}
+\input{sections/conclusion}
+\input{sections/acknowledgements}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}

@@ -1,0 +1,16 @@
+\begin{tabular}{p{3.0cm}p{3.8cm}}
+\toprule
+Quantity & Value \\
+\midrule
+\multicolumn{2}{l}{\emph{Detector (YOLO26s, Ultralytics 8.4.250)}} \\
+Image size / batch & 640 / 8 \\
+Epochs (patience) & 150 (30) \\
+Optimizer & AdamW (auto; lr 7.69e-4, momentum 0.9) \\
+Augmentation & fliplr/flipud 0.5, translate 0.1, scale 0.5, mosaic 1.0 (close 10); degrees 0.0, shear 0.0, perspective 0.0 \\
+\multicolumn{2}{l}{\emph{Classifier (EfficientNet-B0)}} \\
+Phases & head 5 ep @ 1e-3, then full $\le$25 ep @ 1e-4 (cosine) \\
+Optimizer / wd / smoothing & AdamW / 0.0001 / 0.1 \\
+Batch / patience & 24 / 6 \\
+Augmentation & hflip/vflip 0.5, brightness/contrast $\pm$0.1 \\
+\bottomrule
+\end{tabular}

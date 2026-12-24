@@ -1,0 +1,84 @@
+\section{Introduction}
+\label{sec:intro}
+
+Visual quality inspection in garment manufacturing is still largely manual.
+Sewing defects alone have been reported to occur at rates around ten percent
+in clothing production~\cite{jung2025stitchingnet}, and fabric surface
+defects---holes, dropped stitches, oil spots, line marks---further reduce
+usable material. Automating this inspection with deep learning is
+attractive, but progress is limited less by architectures than by data:
+public defect datasets are small, often collected under narrow conditions,
+and frequently evaluated with leakage-prone splits that overstate
+performance~\cite{ngan2011survey,kaufman2012leakage}. Our motivation is the
+ready-made garment (RMG) industry of Bangladesh, where inspection is
+labor-intensive and compute budgets are modest; we use this only as
+motivation and make no claims about production deployments.
+
+This paper describes and evaluates \emph{TexScan AI}, a two-module system
+built entirely on two public datasets: BDFD9 v3, a dataset of nine fabric
+defect types photographed inside four Bangladeshi textile and garment
+factories~\cite{nath2026bdfd9}, and StitchingNet, a dataset of sewing stitch
+crops spanning eleven fabric--thread combinations~\cite{jung2025stitchdata}.
+The system pairs a YOLO26s single-pass detector for surface defects with an
+EfficientNet-B0 classifier for stitch crops, exports both to ONNX, and
+serves them on CPU behind a stateless API that stores no user images
+(Fig.~\ref{fig:arch}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_architecture.pdf}
+\caption{System architecture. The backend is stateless: uploads are
+inference inputs only, and history lives in browser IndexedDB.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_pipeline.pdf}
+\caption{End-to-end pipeline; selection and thresholds are frozen on
+validation before a single test evaluation.}
+\label{fig:pipeline}
+\end{figure}
+
+The project does not propose a new architecture. Its contribution is
+methodological and empirical, and deliberately conservative:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{A leakage-controlled, reproducible evaluation pipeline.}
+For BDFD9 we keep the authors' official split---constructed so
+near-duplicate and burst captures never cross a boundary---and verify it
+with automated hash, perceptual-hash and group checks. For StitchingNet we
+construct a fabric-disjoint split (seven fabrics for training, two for
+validation, two held out for test) with automated cross-fabric hash checks.
+Model selection uses validation only; the operating threshold is frozen on
+validation; the test set is evaluated exactly once; image-level bootstrap
+intervals accompany every metric (Sec.~\ref{sec:data},
+Sec.~\ref{sec:setup}).
+\item \textbf{A quantified account of dataset confounding.} In BDFD9,
+capture device is perfectly confounded with factory (factory F4 is the
+iPhone, all others are the Pixel) and test classes form disjoint subsets
+per factory. We report per-factory performance so readers can bound how
+far the pooled test number can generalize (Sec.~\ref{sec:analysis}).
+\item \textbf{Evidence that grouped holdout changes conclusions.} On
+unseen fabrics the stitch classifier retains \NumStkBinRec{} binary defect
+recall yet scores \NumStkNormalRec{} recall on Normal crops and
+macro-F1 \NumStkFone{} overall---a measurable domain-shift and
+calibration failure (ECE \NumStkEce) that a random crop-level split would
+conceal (Sec.~\ref{sec:results}).
+\item \textbf{Detector error analysis.} We localize the weakest classes
+(Hole AP$_{50}$ \NumHoleApFifty{}, Yarn Dust precision \NumYarnPrec{}),
+show that the dataset authors' warned Hole/DropStitch label ambiguity
+manifests as extra detections rather than class swaps, and show that
+defects below 0.1\% of frame area are missed entirely
+(Sec.~\ref{sec:analysis}).
+\item \textbf{A complete CPU serving path.} NMS-free YOLO26 exported to
+ONNX with digest-pinned artifacts, PyTorch$\leftrightarrow$ONNX parity
+tests, per-image latencies, and a no-retention stateless design with
+browser-side history (Sec.~\ref{sec:methods}).
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work. Sections~\ref{sec:data}
+and~\ref{sec:methods} describe data, protocol and models.
+Sections~\ref{sec:setup}--\ref{sec:results} give the experimental setup and
+results. Sections~\ref{sec:analysis}--\ref{sec:limitations} analyze errors
+and state threats to validity.

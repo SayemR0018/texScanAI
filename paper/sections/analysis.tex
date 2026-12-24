@@ -1,0 +1,59 @@
+\section{Analysis and Discussion}
+\label{sec:analysis}
+
+\subsection{Where the detector fails}
+Three failure modes dominate. (1)~\emph{Label ambiguity}: the dataset
+authors warn that Hole and DropStitch are hard to distinguish even for
+annotators. Our confusion matrix shows the ambiguity never materializes
+as class swaps---instead it appears as duplicate/extra Hole predictions
+(\NumHoleFpShare{} recorded false positives are Hole, several on images that also
+contain DropStitch) and the lowest per-class AP. (2)~\emph{Scale}: recall
+is \NumAreaTinyRecalled/\NumAreaTinySupport{} below 0.1\% frame area and
+\NumAreaLowRecall{} in the 0.1--1\% bucket
+(Table~\ref{tab:area}); tiny defects need either higher input resolution
+or tiling, but E3 shows naive upscaling is not free---960\,px lowered
+validation mAP on this dataset. (3)~\emph{Straggler classes}: Yarn Dust's
+precision (\NumYarnPrec{}) is half the macro average, consistent with a
+low-contrast, dust-like class producing extra low-IoU detections.
+
+\subsection{What the confounding means}
+Because classes partition by factory and device by factory, the pooled
+mAP describes within-collection performance. A practitioner deploying to
+a different factory should not expect the pooled number to transfer: e.g.\
+Setup is only ever seen in factory F3 images, and all iPhone captures are
+F4. This is an instance of shortcut-learning
+risk~\cite{geirhos2020shortcut} realized in the data itself rather than
+the model---the audit makes the bound explicit instead of discovering it
+post-hoc.
+
+\subsection{The classifier's negative result}
+The stitch classifier is a clean demonstration that grouped holdout
+changes conclusions. On validation fabrics F,I it reached macro-F1
+\NumStkValFone{}; on test fabrics G,K accuracy collapses to \NumStkAcc{}
+with Normal recall \NumStkNormalRec{}. Train accuracy approached 1.0
+(Fig.~\ref{fig:curves}), so the gap is domain shift, not underfitting: the
+network learned fabric-specific appearance of ``normal'' stitching. The
+near-perfect binary defect recall (\NumStkBinRec{}) with AUROC only
+\NumStkAuroc{} means it flags everything---a behavior that reads well in
+aggregate defect-rate terms yet is near-chance at separating normal from
+defective crops of \emph{new} fabrics. Prior same-fabric-regime
+results~\cite{jung2025stitchingnet,tekstilec2025sewing} are therefore not
+comparable to ours; we deliberately do not place their numbers in our
+results tables. A random crop-level split on the same data would report
+substantially higher figures while measuring memorized fabric appearance;
+we flag that comparison as future work rather than claim it.
+
+\subsection{Why we froze E1 despite E2's efficiency}
+E2 (YOLO26n) is within \NumGapEtwo{} val mAP$_{50:95}$ of E1 at
+${\sim}\NumRatioEtwoParams\times$ fewer parameters. We selected E1 on the pre-registered criterion (validation
+mAP$_{50:95}$, tie-broken by latency); reporting the comparison
+(Table~\ref{tab:comparison}) preserves the evidence for a production user
+to prefer E2. The point of the comparison is transparency, not claim
+inflation.
+
+\subsection{What the numbers do not show}
+Both test sets are small (142 images; 2,581 crops but only two held-out
+fabrics), evaluated once. Per-class intervals are wide
+(Fig.~\ref{fig:perclass}); class rankings should not be over-read.
+Detector results are within-collection; classifier results show
+cross-fabric transfer is currently unsolved for this model.

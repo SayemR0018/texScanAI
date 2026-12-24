@@ -1,0 +1,61 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Fabric detector}
+The detector is Ultralytics YOLO26s~\cite{ultralytics_yolo26}, a
+single-pass anchor-free detector with an end-to-end (NMS-free) head that
+emits at most 300 predictions per image as a fixed $1{\times}300{\times}6$
+tensor; the non-maximum-suppression step used by earlier YOLO
+generations~\cite{redmon2016yolo,bochkovskiy2020yolov4} is absent, which
+simplifies exported graphs. The model is pretrained on
+COCO~\cite{lin2014coco} and fine-tuned on BDFD9 training images at
+$\NumEoneImgsz\times\NumEoneImgsz$ input size. Training used AdamW
+(auto-selected by Ultralytics; lr~\NumEoneLr, momentum 0.9), mixed
+precision, deterministic mode, batch \NumEoneBatch{} and up to
+\NumEoneEpochsMax{} epochs with patience-driven early stopping; the
+best-epoch checkpoint (epoch \NumEoneBest) is selected on validation
+mAP$_{50:95}$. Table~\ref{tab:hyper} lists the full configuration as
+logged.
+
+\paragraph{Orientation constraint}
+Two classes---Horizontal LineMark and Vertical LineMark---are defined by
+orientation, so 90$^\circ$ rotations or transpose-type augmentations would
+relabel data silently; copy--paste could likewise move orientation-defined
+patches onto rotated content. We therefore disable rotation, shear,
+perspective and copy--paste (\texttt{degrees=shear=perspective=0}) and
+keep axis-aligned flips, translation, scale, mosaic and mild HSV jitter.
+This is a design constraint, not a measured benefit; no ablation was run
+(Sec.~\ref{sec:limitations}).
+
+\subsection{Stitch classifier}
+The classifier is EfficientNet-B0~\cite{tan2019efficientnet} initialized
+from ImageNet weights~\cite{deng2009imagenet} (SHA-verified checkpoint)
+with a dropout head over the eleven StitchingNet classes. Training is
+two-phase: five epochs of head-only updates at lr $10^{-3}$, then up to 25
+epochs of full-network fine-tuning at lr $10^{-4}$ with cosine decay,
+AdamW (weight decay $10^{-4}$), label smoothing 0.1, inverse-frequency
+class weights, batch 24 and patience 6~\cite{loshchilov2019adamw,%
+loshchilov2017sgdr,szegedy2016smooth}. Augmentation is horizontal/vertical
+flips and $\pm$10\% brightness/contrast jitter. The epoch-23 checkpoint
+(best validation macro-F1) is frozen and exported.
+
+\subsection{Inference pipeline}
+The detector applies letterboxing and EXIF orientation handling, runs the
+ONNX graph, filters at the validation-frozen threshold
+$\tau$~=~\NumFabThresh{} and returns normalized boxes. The classifier
+crops are resized to \NumStkInputSize$^2$, scored by softmax, and the
+max-probability abstention baseline~\cite{hendrycks2017baseline} flags
+predictions below \NumStkThresh{} (the 20th percentile of validation
+max-softmax values) as uncertain. A binary defect score $1-p(\text{Normal})$
+is also returned.
+
+\subsection{System}
+The backend is a stateless FastAPI service: both ONNX sessions are loaded
+once at startup, uploads are capped at 10\,MB and two concurrent
+inferences, images are processed in memory and never written or retained,
+and CORS is restricted to the local frontend origin. The frontend is a
+React/Vite single-page app with dedicated fabric- and stitch-inspection
+views; inspection history is stored in browser IndexedDB, so no result
+leaves the user's machine (Fig.~\ref{fig:arch}). Both models are exported
+to ONNX with pinned SHA-256 digests, and parity tests compare PyTorch and
+ONNX outputs before release (Sec.~\ref{sec:results}).
