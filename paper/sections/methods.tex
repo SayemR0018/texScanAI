@@ -2,60 +2,70 @@
 \label{sec:methods}
 
 \subsection{Fabric detector}
-The detector is Ultralytics YOLO26s~\cite{ultralytics_yolo26}, a
-single-pass anchor-free detector with an end-to-end (NMS-free) head that
-emits at most 300 predictions per image as a fixed $1{\times}300{\times}6$
-tensor; the non-maximum-suppression step used by earlier YOLO
-generations~\cite{redmon2016yolo,bochkovskiy2020yolov4} is absent, which
-simplifies exported graphs. The model is pretrained on
-COCO~\cite{lin2014coco} and fine-tuned on BDFD9 training images at
-$\NumEoneImgsz\times\NumEoneImgsz$ input size. Training used AdamW
-(auto-selected by Ultralytics; lr~\NumEoneLr, momentum 0.9), mixed
-precision, deterministic mode, batch \NumEoneBatch{} and up to
-\NumEoneEpochsMax{} epochs with patience-driven early stopping; the
-best-epoch checkpoint (epoch \NumEoneBest) is selected on validation
-mAP$_{50:95}$. Table~\ref{tab:hyper} lists the full configuration as
-logged.
+We fine-tuned Ultralytics YOLO26 models~\cite{ultralytics_yolo26}
+from COCO weights~\cite{lin2014coco}. The selected YOLO26s accepts
+a square input of side \NumFabSide{} pixels. The fixed-shape ONNX
+export emits up to \NumMaxDet{} rows per photograph, each containing
+box corners, confidence and a class index. This export uses the
+end-to-end head. We apply no additional non-maximum suppression.
+The trainer used mixed precision and deterministic settings. Its
+automatic optimizer selection resolved to AdamW. The initial rate in
+Table~\ref{tab:hyper} is the resolved rate, not the generic default
+in the argument file.
 
 \paragraph{Orientation constraint}
-Two classes---Horizontal LineMark and Vertical LineMark---are defined by
-orientation, so 90$^\circ$ rotations or transpose-type augmentations would
-relabel data silently; copy--paste could likewise move orientation-defined
-patches onto rotated content. We therefore disable rotation, shear,
-perspective and copy--paste (\texttt{degrees=shear=perspective=0}) and
-keep axis-aligned flips, translation, scale, mosaic and mild HSV jitter.
-This is a design constraint, not a measured benefit; no ablation was run
-(Sec.~\ref{sec:limitations}).
+Horizontal LineMark and Vertical LineMark are separate labels. A quarter
+turn of the image and box without remapping the class would present a
+horizontal mark as a vertical one, or vice versa. Reflections about
+the image axes preserve this distinction. We used those reflections,
+translation, scale, mosaic and mild hue, saturation and value jitter.
+Rotation, shear, perspective and copy--paste were off; there were no
+transposes or quarter turns. This is a label-preservation argument.
+We did not perform an augmentation ablation.
 
 \subsection{Stitch classifier}
-The classifier is EfficientNet-B0~\cite{tan2019efficientnet} initialized
-from ImageNet weights~\cite{deng2009imagenet} (SHA-verified checkpoint)
-with a dropout head over the eleven StitchingNet classes. Training is
-two-phase: five epochs of head-only updates at lr $10^{-3}$, then up to 25
-epochs of full-network fine-tuning at lr $10^{-4}$ with cosine decay,
-AdamW (weight decay $10^{-4}$), label smoothing 0.1, inverse-frequency
-class weights, batch 24 and patience 6~\cite{loshchilov2019adamw,%
-loshchilov2017sgdr,szegedy2016smooth}. Augmentation is horizontal/vertical
-flips and $\pm$10\% brightness/contrast jitter. The epoch-23 checkpoint
-(best validation macro-F1) is frozen and exported.
+We initialized EfficientNet-B0~\cite{tan2019efficientnet} with ImageNet
+weights and replaced its classification layer. First we updated only
+the head parameters, then fine-tuned the full network with a lower
+initial learning rate and cosine decay. Both phases used
+AdamW~\cite{adamw}. For $N$ training crops across $K$ classes, class
+$c$ with count $n_c$ receives weight $N/(K n_c)$ in the smoothed
+cross-entropy loss. These weights use no validation or test counts.
+We applied horizontal and vertical flips and varied brightness and
+contrast. Validation macro \Fscore{} determined the saved epoch.
 
 \subsection{Inference pipeline}
-The detector applies letterboxing and EXIF orientation handling, runs the
-ONNX graph, filters at the validation-frozen threshold
-$\tau$~=~\NumFabThresh{} and returns normalized boxes. The classifier
-crops are resized to \NumStkInputSize$^2$, scored by softmax, and the
-max-probability abstention baseline~\cite{hendrycks2017baseline} flags
-predictions below \NumStkThresh{} (the 20th percentile of validation
-max-softmax values) as uncertain. A binary defect score $1-p(\text{Normal})$
-is also returned.
+Both routes apply EXIF orientation and convert to RGB. For detection
+we preserve aspect ratio and pad to a square. Given a horizontal box
+coordinate $x$ on that square, integer left padding $p$ and rounded
+resized width $w$, the normalized coordinate is $(x-p)/w$ before
+clipping. The same calculation uses the actual resized height on the
+vertical axis. This avoids treating a rounded resize as an exact
+scalar transform. The API returns normalized and original oriented
+pixel coordinates.
+
+The user supplies the stitch crop. We resize it bilinearly to the
+training dimensions, apply the stored per-channel normalization and
+convert logits to softmax scores. The top label is the highest scoring
+class. Following the maximum-softmax baseline of Hendrycks and
+Gimpel~\cite{hendrycks2016baseline}, we flag low maxima for review.
+Separate from the top label, we combine the scores of all classes
+other than Normal as a binary defect score. A crop can receive a
+large combined score even when no single class has a large score.
 
 \subsection{System}
-The backend is a stateless FastAPI service: both ONNX sessions are loaded
-once at startup, uploads are capped at 10\,MB and two concurrent
-inferences, images are processed in memory and never written or retained,
-and CORS is restricted to the local frontend origin. The frontend is a
-React/Vite single-page app with dedicated fabric- and stitch-inspection
-views; inspection history is stored in browser IndexedDB, so no result
-leaves the user's machine (Fig.~\ref{fig:arch}). Both models are exported
-to ONNX with pinned SHA-256 digests, and parity tests compare PyTorch and
-ONNX outputs before release (Sec.~\ref{sec:results}).
+At startup FastAPI checks graph digests, label order and thresholds
+against the release metadata and initializes both CPU sessions.
+Requests pass through a gate of capacity \NumGate{}. The service caps
+uploads at \NumUpload{}~MiB during streaming, checks the content and
+decodes the image in memory. An explicit origin list governs browser
+cross-origin requests; it is not authentication. The runtime
+inference path needs neither PyTorch nor the training framework.
+
+The React client uses a lower transport floor of \NumFabFloor{} for
+detector proposals so users can change the display cutoff without
+another request. The slider and class switches filter the overlay,
+not the stored report. Inspection history contains the response and
+a thumbnail in browser IndexedDB. The dashboard summarizes those
+records, not a factory defect rate. The Model Information view uses
+the release reports, not the visitor's inspection history.

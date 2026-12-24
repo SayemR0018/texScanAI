@@ -1,31 +1,36 @@
-% TexScan AI paper. Build: python paper/tables/make_tables.py &&
-%   python paper/figures/make_figures.py && tectonic -X build (or Makefile)
+% Rebuild the evidence, figures and paper from the repository root: make paper
+\RequirePackage[T1]{fontenc}
 \documentclass[conference]{IEEEtran}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{url}
 \usepackage{xurl}
-\usepackage{array}
-\usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
 
 \input{tables/macros.tex}
-\newcommand{\PaperCommit}{71c5c5c} % artifact commit on branch `paper`
+\newcommand{\PaperCommit}{\NumPaperCommit}
+\newcommand{\Fscore}{\ensuremath{F_1}}
+\newcommand{\APE}{AP\ensuremath{_{50}}}
+\newcommand{\APA}{AP\ensuremath{_{50:95}}}
+\newcommand{\mAPE}{m\APE}
+\newcommand{\mAPA}{m\APA}
+\newcommand{\tighttable}{\centering\footnotesize\setlength{\tabcolsep}{.46em}}
+\newcommand{\PaperAuthor}{[Author name]}
+\newcommand{\PaperAffiliation}{[Department and institution]}
+\newcommand{\PaperCourse}{[Course]}
+\newcommand{\PaperVenue}{[Venue]}
 
 \begin{document}
 
-\title{TexScan AI: Leakage-Controlled Evaluation and CPU Deployment\\
-of Fabric Surface Defect Detection and Stitch Defect Classification\\
-on Small Public Datasets}
+\title{TexScan AI: Fabric Surface Defect Detection\\
+and Cross-Fabric Stitch Classification}
 
-\author{\IEEEauthorblockN{Author Name}
-\IEEEauthorblockA{Department of Computer Science and Engineering\\
-Institution Name\\
-City, Country\\
-email@example.com}
+\author{\IEEEauthorblockN{\PaperAuthor}
+\IEEEauthorblockA{\PaperAffiliation\\
+{\PaperCourse{} \quad \PaperVenue}}
 }
 
 \maketitle
@@ -47,6 +52,9 @@ email@example.com}
 \bibliography{references}
 
 \appendices
+\input{sections/appendix_data}
 \input{sections/appendix}
+\input{sections/appendix_ui}
+\input{sections/appendix_repro}
 
 \end{document}

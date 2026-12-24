@@ -1,0 +1,39 @@
+\section{Reproducibility Checklist}
+\label{app:repro}
+
+Use the repository root, a full Git history with tags and a
+project-local Python environment. The commands below refer to the
+prepared environment. The paper build never trains a model.
+
+\begin{itemize}[leftmargin=*]
+\item \emph{Reports.} Run \texttt{python -m scripts.check\_numbers}.
+This verifies the manifest, epoch histories, class scores, release
+copies and generated claims. Check the evidence and known exceptions
+in \path{docs/EVALUATION_REPORT.md}.
+\item \emph{Data.} For a full reproduction, obtain the versioned
+archives in \path{docs/DATASETS.md}. Verify group membership against
+\path{ml/datasets/stitchingnet/splits.json}. On the original ML
+checkout run \texttt{python -m scripts.verify\_inputs} to check data,
+local checkpoints and decisions. Per-run arguments and epoch CSVs
+are under \path{docs/results/}.
+\item \emph{Scoring.} With the required artifacts, a separately
+authorized reporting replay uses the following commands with the
+same unused identifier, omitting any recording flag:
+\end{itemize}
+{\footnotesize
+\begin{verbatim}
+python -m scripts.replay_results --predict --id qa
+python -m scripts.replay_results --score --id qa
+\end{verbatim}
+}
+\begin{itemize}[leftmargin=*]
+\item \emph{Application.} Supply the digest-matched graphs in
+\path{deploy/models/}. In PowerShell, run
+\path{.\scripts\run_local.ps1} with \texttt{-Check} for both routes.
+See \path{docs/DEPLOYMENT_EVIDENCE.md} for loopback observations.
+\item \emph{Paper.} Install the dependencies listed in
+\path{paper/requirements.txt} and local Tectonic. Run
+\texttt{python paper/build.py} to regenerate tables, figures, the
+claim map, PDF and source archive. The source archive alone is for
+typesetting, not recomputation.
+\end{itemize}

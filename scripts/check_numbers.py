@@ -17,10 +17,55 @@ from ml.common import DOCS, MODELS, RESULTS, ROOT, read, sha
 from scripts.render_results import END, START, blocks, rendered
 from scripts.verify_results import verify
 
+# A new study must explicitly review the binding as well as create its own tag.
+FREEZE = "a99d66fdccbce965692ff75d635c99a1b8a7442f"
+FROZEN_INPUTS = (
+    "docs/results",
+    "docs/hardware.json",
+    "docs/screenshots",
+    "docs/EXPERIMENT_LOG.md",
+    "ml/datasets/stitchingnet/splits.json",
+    "ml/evaluation/detection.py",
+    "ml/evaluation/evaluate_stitch.py",
+    "backend/app/main.py",
+    "backend/tests/test_fabric_parity.py",
+    "requirements-ml.txt",
+    "deploy/models",
+    "frontend/public/samples",
+    "frontend/src/samples.json",
+    "frontend/src/headlines.json",
+)
+
 
 def require(test, message):
     if not test:
         raise ValueError(message)
+
+
+def check_freeze():
+    tag = subprocess.run(
+        [
+            "git",
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            "refs/tags/results-freeze^{commit}",
+        ],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    require(
+        tag.returncode == 0 and tag.stdout.strip() == FREEZE,
+        "Missing or moved results-freeze; use a full clone with the reviewed tag",
+    )
+    diff = subprocess.run(
+        ["git", "diff", "--quiet", FREEZE, "--", *FROZEN_INPUTS],
+        cwd=ROOT,
+        check=False,
+    )
+    require(diff.returncode == 0, "Evidence or manifest changed after results-freeze")
 
 
 def same(actual, expected, field):
@@ -406,26 +451,11 @@ def main():
     parser.add_argument(
         "--pre-freeze",
         action="store_true",
-        help="Before paper work: omit the quarantined draft",
+        help="Check the frozen inputs before regenerating the paper (skip TeX audit)",
     )
     args = parser.parse_args()
+    check_freeze()
     verify(False)
-    frozen = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", "refs/tags/results-freeze"],
-        cwd=ROOT,
-        capture_output=True,
-        check=False,
-    )
-    if not frozen.returncode:
-        raw = subprocess.check_output(
-            ["git", "show", "results-freeze:docs/results/results_manifest.json"],
-            cwd=ROOT,
-        )
-        require(
-            raw
-            == (RESULTS / "results_manifest.json").read_bytes().replace(b"\r\n", b"\n"),
-            "manifest changed after results-freeze",
-        )
     check_sources()
     published()
     print(

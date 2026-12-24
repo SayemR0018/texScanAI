@@ -1,6 +1,7 @@
 """Process-local TeX and graphics environment. Never install into a user profile."""
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -30,6 +31,24 @@ def environment():
         env[key] = str(folder)
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     return env
+
+
+def sources():
+    return [
+        PAPER / "main.tex",
+        PAPER / "references.bib",
+        *sorted((PAPER / "sections").glob("*.tex")),
+        *sorted((PAPER / "tables").glob("*.tex")),
+        *sorted((PAPER / "figures").glob("fig*.pdf")),
+    ]
+
+
+def stage(directory):
+    """No previous BBL, AUX, PDF or files outside the source package."""
+    for src in sources():
+        target = directory / src.relative_to(PAPER)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, target)
 
 
 def compile_tex(directory, *, offline=False):

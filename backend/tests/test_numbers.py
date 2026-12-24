@@ -1,8 +1,26 @@
+from subprocess import CompletedProcess
+
 import pytest
 
 from ml.common import RESULTS, ROOT, read
+from scripts import check_numbers
 from scripts.check_numbers import check_matrix, check_text
 from scripts.render_results import blocks
+
+
+@pytest.mark.parametrize("fault", ["missing", "moved", "changed"])
+def test_wrong_or_modified_freeze(monkeypatch, fault):
+    def git(args, **kwargs):
+        if args[1] == "rev-parse":
+            value = "0" * 40 if fault == "moved" else check_numbers.FREEZE
+            return CompletedProcess(args, int(fault == "missing"), stdout=value)
+        assert args[1:4] == ["diff", "--quiet", check_numbers.FREEZE]
+        assert {"docs/results", "docs/screenshots", "docs/hardware.json"} <= set(args)
+        return CompletedProcess(args, 1)
+
+    monkeypatch.setattr(check_numbers.subprocess, "run", git)
+    with pytest.raises(ValueError, match="results-freeze"):
+        check_numbers.check_freeze()
 
 
 @pytest.mark.parametrize("name", ["fabric", "stitch"])

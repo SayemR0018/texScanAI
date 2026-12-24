@@ -143,3 +143,20 @@ not current release evidence. All commands below are PowerShell from
 - Next: `& '.\.venv\Scripts\python.exe' -B 'paper\tools\preview.py' --figures`
   to inspect regenerated panels. Complete section reconciliation, the
   replacement claims guard, TeX build, PDF QA and archive before release.
+
+## Phase 5c — compiled manuscript and archive
+
+- `99b18cb` supplies the generators. Reconciled all sections and captions,
+  retained IEEEtran, produced `main.pdf`, `main.bbl`, `CLAIMS_EVIDENCE.md`
+  and `texscan-arxiv.zip`. The tag check now fails on a missing or moved
+  tag, modified manifest, screenshots or other frozen inputs.
+- `python -B paper/build.py --offline` and `make paper ARGS=--offline`
+  both rebuilt from reports and recompiled the isolated 41-file ZIP.
+  Matching page text, 12 pages, references on 9, appendices from 10;
+  35 entries, 18 embedded font names, no unresolved references or overfull
+  boxes. Read every rendered page. Publication and number tests: 25 passed.
+- Next: `& '.\.venv\Scripts\python.exe' -B -m scripts.check_numbers`.
+  Replace the obsolete internal paper audit, novelty and simulated-review
+  notes; log PDF QA. Then finish the demo runbook, remove unsupported
+  acquisition-device claims and check the real offline UI again. No new
+  test selection, hosting or optional presentation materials approved.
