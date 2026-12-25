@@ -1,0 +1,93 @@
+\section{Datasets and Evaluation Protocol}
+\label{sec:data}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_fabric_distribution.pdf}
+\caption{BDFD9 v3 box counts by class and official split. Bars stack
+train, validation and test. Swatches beside labels identify the class
+colors used in the example overlays. LM denotes LineMark.}
+\label{fig:fabricdist}
+\end{figure}
+
+\subsection{BDFD9 v3}
+BDFD9~\cite{nath2026bdfd9} contains \NumFabTotal{} photographs of knit
+and woven fabric captured under ambient factory lighting. These are
+transferred and often downscaled files, not raw camera data. The dataset
+provides both rectangles and polygons for the same instances. Counting
+only the detection labels gives \NumFabAllBoxes{} boxes across
+\NumFabClasses{} classes. We keep the official split of \NumFabTrain{}
+training, \NumFabValid{} validation and \NumFabTest{} test images
+(Table~\ref{tab:fabricdata}, Fig.~\ref{fig:fabricdist}).
+
+We matched extracted bytes to the archive, decoded every frame, checked
+dimensions and compared class order to the original dataset YAML.
+We checked integer class indices and normalized box coordinates including
+the box edges. The only empty label files belong to \NumFabBackground{}
+documented training backgrounds. Every test photograph has an annotation.
+Consequently the test set can reveal extra boxes in positive scenes
+but cannot estimate the probability of alarming on a negative scene.
+
+The authors assign bursts and related views to groups. None of the
+\NumFabGroups{} group identifiers crosses a partition. Neither an equal
+file digest nor an equal perceptual hash crosses one. We also flagged
+\NumFabNear{} pairs across splits at perceptual-hash Hamming distance at
+most four. The recorded review retained the official split. Similarity
+of texture is not proof of shared material, and a difference in hashes
+is not proof that captures are physically independent.
+
+Across the collection, seven classes occur at a single site each.
+Hole occurs at F2, F3 and F4, and Yarn Dust at F1, F2 and F3. The
+authors used a Pixel handset at the first three sites and an iPhone at
+F4, with one visit per site~\cite{nath2026bdfd9}. Holding out a factory
+can therefore remove entire labels from training. We retain the authors'
+within-collection question and describe the site subsets rather than
+interpreting them as independent transfer experiments.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_stitch_split.pdf}
+\caption{StitchingNet grouped split. Columns are fabric--thread codes;
+each belongs to one partition. Cells give crop counts; darker cells
+contain more crops. Bobbin pull-up denotes Bobbin thread pulling up.}
+\label{fig:stitchsplit}
+\end{figure}
+
+\subsection{StitchingNet}
+StitchingNet~\cite{jung2025stitchdata} contains \NumStkTotal{} square
+crops of side \NumStkSide{} pixels. The \NumStkClasses{} labels comprise
+Normal and ten stitch defect categories. Filenames encode a fabric,
+class and frame index but do not reliably identify separate sewing
+sequences. Random assignment of frames could share fabric appearance
+and closely spaced captures. We use the complete fabric code, which
+includes one associated thread type, as the grouping unit.
+
+The seeded partition search uses counts and duplicate constraints, not
+model predictions. It minimizes the sum of the ranges of class
+proportions across partitions, requiring both thread types and minimum
+class support in each. The resulting assignments are \NumCodesTrain{}
+for training (\NumStkTrain{} crops), \NumCodesValid{} for validation
+(\NumStkValid{}) and \NumCodesTest{} for test (\NumStkTest{}).
+The test groups are chiffon with poly thread and coated polyester with
+core thread. No file digest, decoded RGB digest or equal perceptual hash
+links different groups. All classes occur in all partitions
+(Fig.~\ref{fig:stitchsplit}, Table~\ref{tab:stitchdata}).
+This design keeps the fabric codes separate but does not vary thread
+independently within a fabric.
+
+\subsection{Decision history and test access}
+Training updates use the training partition. Validation determines
+the saved epochs, detector configuration and both operating points.
+For the detector, the choice and cutoff were committed before test
+scoring. For the classifier, the quantile policy predates scoring and
+the original code computes the validation cutoff first. The actual
+cutoff and test score, however, first appear together in version
+control. Local timestamps are consistent with the intended sequence
+but cannot independently establish it.
+
+We found no evidence of choosing models or cutoffs on test data.
+We did access the test sets again to verify the fixed reports, check
+exports, analyze errors and illustrate the application. Repeating a
+measurement on the same examples is not another independent experiment.
+These partitions should no longer be treated as untouched test data
+for a revised model.

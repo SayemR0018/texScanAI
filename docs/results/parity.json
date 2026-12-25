@@ -1,0 +1,26 @@
+{
+  "command": "python -m scripts.parity --record",
+  "commit": "0b2bbd3a499ad0fed3e7c052c3842354ff02b471",
+  "utc": "2026-12-24T13:59:00.429716+00:00",
+  "seed": 0,
+  "split": "test",
+  "fabric": {
+    "samples": 30,
+    "matched": 40,
+    "cutoff": 0.25,
+    "onnx_sha256": "4326d66f71b476e8659942ab2e7ace59dfae041f5b4c1aaeea90035cd65f0307",
+    "checkpoint_sha256": "84567654842afa7ea493a4a5cecac3fa40038b90fc268a73a1b5aa5804f625f0"
+  },
+  "stitch": {
+    "samples": 30,
+    "max_absolute_delta": 0.0018115142270717088,
+    "rtol": 0.0001,
+    "atol": 1e-05,
+    "strict_failures": [
+      "K_00_036.jpg"
+    ],
+    "decision_disagreements": 0,
+    "onnx_sha256": "1d2d683892f5b7daf4ac42b7700fe37cd8e671c38c573deb858e16dacc7dda94",
+    "checkpoint_sha256": "19f8e557e17425f3ac5b4e0f1921cfa92676644c1a2f2804b72285c95d7d43e9"
+  }
+}

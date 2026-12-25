@@ -1,5 +1,19 @@
 # Experiment log
 
+**Reading the historical entries:** training "Completed" and "Frozen"
+headings reuse the launch timestamp of their run. They are not finish
+timestamps. Wall times and validation optima are in the run JSONs. The
+pre-test detector decision is separately committed; for stitch only the
+policy and code were committed in advance, not the selected values.
+See [independent chronology and reproduction](EVALUATION_REPORT.md).
+
+The first seed-one detector attempt was interrupted and a separate restart
+completed. The final local seed-two CSV stops at epoch 77, trainer time
+2,451.11 s; no completion record exists. Neither interrupted attempt is
+counted as a finished run. No run was restarted in the final review.
+The original RSS entry is superseded: it sampled after calls in one
+interpreter, not the two-process high-water measurement now in the manifest.
+
 ## Local environment
 
 Python platform, Windows GlobalMemoryStatusEx, Get-CimInstance, shutil.disk_usage, nvidia-smi and node -v:
@@ -146,3 +160,39 @@ Stitch test accuracy 0.29795, macro-F1 0.29924, binary AUROC 0.57680, ECE 0.4569
 `python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart` at `155b5500a4168f0b98bb0aec9757581df5b09efb`
 
 Starting `fabric-E1-seed1-restart` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 1, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-20T16:05:05.415668+00:00
+
+`python -m ml.training.train_fabric --seed 1 --experiment E1 --batch 8 --epochs 150 --workers 2 --suffix=-restart` at `155b5500a4168f0b98bb0aec9757581df5b09efb`
+
+Completed `fabric-E1-seed1-restart` in 4613.3 s. Validation mAP50-95 0.44902, mAP50 0.84794. [Full configuration](results/fabric-E1-seed1-restart/args.yaml).
+
+## 2026-12-20T17:22:08.331462+00:00
+
+`python -m ml.training.train_fabric --seed 2 --experiment E1 --batch 8 --epochs 150 --workers 2` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Starting `fabric-E1-seed2` on NVIDIA GeForce RTX 3050 Laptop GPU from `yolo26s.pt`. Seed 2, epochs 150, batch 8, side 640, workers 2.
+
+## 2026-12-20T17:35:12.415457+00:00
+
+`python -m scripts.measure_memory` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Runtime RSS: fabric load +47.7 MiB, peak +225.8 MiB; stitch load +17.4 MiB, peak +43.2 MiB.
+
+## 2026-12-20T17:42:56.482183+00:00
+
+`python -m scripts.qualitative_predictions` at `52c2de4a454cd2dbd69a8d3478f1b1d32c200f84`
+
+Recorded released-ONNX predictions and ground truth for committed sample images.
+
+## 2026-12-24T14:05:30.995158+00:00
+
+`python -m scripts.measure_memory --record` at `0b2bbd3a499ad0fed3e7c052c3842354ff02b471`
+
+Runtime RSS: fabric load +47.2 MiB, peak +240.4 MiB; stitch load +24.4 MiB, peak +50.8 MiB.
+
+## 2026-12-24T14:23:07.234909+00:00
+
+`python -m scripts.qualitative_predictions --record` at `2627fe76d45210460fd2b375a667f2b610cbea2f` (run started 2026-12-24T14:23:01.240516+00:00)
+
+Recorded released-ONNX predictions and ground truth for committed sample images.

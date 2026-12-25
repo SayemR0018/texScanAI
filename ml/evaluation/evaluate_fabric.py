@@ -15,6 +15,7 @@ from ml.common import (
     provenance,
     read,
     register,
+    require_pretest_commit,
     save,
     sha,
 )
@@ -29,6 +30,9 @@ def evaluate():
     if dest.exists():
         print("Already evaluated. Reading saved report only:", dest)
         return
+    require_pretest_commit(
+        RESULTS / "fabric_selection.json", RESULTS / "fabric_operating_point.json"
+    )
     run = provenance("bash scripts/evaluate_all.sh fabric")
     start = time.perf_counter()
     selected = read(RESULTS / "fabric_selection.json")["selected"]

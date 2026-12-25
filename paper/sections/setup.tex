@@ -1,0 +1,101 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Environment}
+We trained on a laptop with an \NumCpu{} and an \NumGpu{}, using
+PyTorch \NumTorch{} and Ultralytics \NumUltra{}. The \NumCompleted{}
+completed run records sum to \NumHours{} hours of wall time. This
+includes a startup benchmark and a validation restart, excludes
+interrupted attempts and is not a measurement of GPU utilization.
+We served the exported graphs with ONNX Runtime \NumOrt{} in sequential
+CPU mode, batch one, with \NumThreads{} intra-op thread and the same
+inter-op setting.
+
+\begin{table*}[!t]
+\centering\small
+\caption{BDFD9 v3 candidate comparison, one training run per row in
+experiment order. Side is in pixels, best is the selected epoch and
+both mAP columns are trainer validation scores. Parameter counts
+precede export; MB denotes decimal ONNX size. CPU median and p95 are
+milliseconds per forward pass over \NumProfileCount{} validation frames
+after warm-up.}
+\label{tab:comparison}
+\input{tables/tab_comparison.tex}
+\end{table*}
+
+\subsection{Candidates and selection}
+Table~\ref{tab:comparison} lists the detector candidates. All used
+seed \NumSeed{}. Selection maximized validation mean average precision
+over multiple overlaps (\mAPA{}), with \mAPE{} as the tie-breaker.
+Latency was profiled separately and did not determine the winner.
+The selected detector checkpoint was from epoch \NumBest{}.
+The classifier stopped at epoch \NumStkEpochs{}; its best epoch
+was \NumStkBest{} (curves in Appendix~\ref{app:hyper},
+Fig.~\ref{fig:curves}).
+
+After the primary detector report, a seed-one attempt stopped at
+epoch \NumStoppedFirst{}. A fresh seed-one run reached validation
+\mAPA{} of \NumSeedRestart{} at epoch \NumSeedRestartEpoch{}. The
+seed-two history ends at epoch \NumStoppedSecond{} without a completed
+run. None of these attempts entered selection. We report no test
+variance across seeds.
+
+\subsection{Detection metrics and operating point}
+Average precision (AP) depends on ranking, interpolation and matching
+conventions~\cite{padilla2021metrics}. For each class we sort predictions
+by decreasing confidence. Within each image we pair a prediction
+with the highest-overlap unmatched target of that class, subject to
+an intersection-over-union (IoU) minimum. We repeat matching at each
+minimum and sample the nonincreasing precision envelope
+at \NumFabRecallGrid{} evenly spaced recall levels and assign zero
+above the attained recall. \APE{} uses IoU \NumIouStart{};
+\APA{} averages AP from \NumIouStart{} to \NumIouEnd{} in steps
+of \NumIouStep{}. The prefix m denotes an unweighted average over
+represented classes. AP retains predictions down to \NumFabApFloor{},
+well below the interface floor.
+
+For a single operating point we evaluated \NumSweep{} confidence
+cutoffs on the exported detector's validation outputs. At IoU
+\NumIouStart{}, pooled \Fscore{} was maximal at
+$\tau=\NumFabThresh{}$ (validation \Fscore{} \NumValFone{}), preferring
+the higher cutoff on ties. We use this point for test precision,
+recall, \Fscore{}, area strata and confusion counts. We pool by
+summing true positives, false positives and false negatives before
+computing the score. Macro \Fscore{} averages class scores instead.
+For the confusion matrix only, we pair remaining overlaps without a
+class constraint before assigning unmatched rows and columns to
+background.
+
+\subsection{Crop metrics and uncertainty}
+We compute top-label accuracy, class precision, recall and \Fscore{},
+giving zero to an undefined score. Macro \Fscore{} weights all labels
+equally. The constant baseline predicts the most common training label.
+For the auxiliary binary task we use a fixed defect-score cutoff of
+\NumBinThresh{}, not a fitted optimum. Area under the receiver operating
+characteristic curve (AUROC) evaluates the continuous ranking.
+
+Expected calibration error (ECE) partitions maximum softmax scores into
+\NumStkBins{} equal-width bins. We average the absolute gap between
+mean confidence and empirical accuracy in each nonempty bin, weighted by
+its crop fraction~\cite{guo2017calibration}. Separately, we use the
+\NumQuantile{}th percentile of validation confidence
+(\NumStkThresh{}, rounded) to flag uncertain results. Coverage is the
+fraction at or above that cutoff. The primary scores include uncertain
+crops; retained accuracy uses only those above or at the cutoff.
+
+\subsection{Recomputation and intervals}
+We regenerated predictions from the fixed ONNX graphs into an isolated
+cache. We compared the project's AP implementation to COCOeval with
+the same prediction floor, all areas and a limit of \NumMaxDet{} rows,
+and used a separate matcher for thresholded counts. For the classifier,
+direct counts and a rank-based AUROC provided independent checks against
+scikit-learn. This tests metric code, not the correctness of the shared
+image preprocessing.
+
+Reported \NumCiLevel{} intervals use the percentile bootstrap~\cite{efron1979bootstrap}
+with \NumCiResamples{} draws and seed \NumCiSeed{}. Each draw samples
+as many images as the original test partition, with replacement. All
+boxes and classes in one photograph share its multiplicity. Every
+detector macro draw contained all classes. We resample whole crops for
+classification, retaining the complete label list. These are marginal
+intervals conditional on the fitted model and the sampled collection.

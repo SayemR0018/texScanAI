@@ -1,9 +1,37 @@
 # Deployment runbook
 
-**Not deployed.** Use the machine with the evaluated local artifacts, not a
-source-only checkout. The two ONNX files together exceed the project Git
-size budget. `bash scripts/export_models.sh` checks both digests before
+**No public application verified.** Use the machine with the evaluated
+local artifacts, not a source-only checkout. Both ONNX files are deliberately
+ignored. `bash scripts/export_models.sh` checks both digests before
 staging. Do not upload training data, credentials or raw checkpoints.
+
+## Windows operator steps (pending account and budget approval)
+
+In a private PowerShell session, confirm the workspace, non-commercial
+rights, allowed usage and a spending limit. Use the prepared development
+venv, not the runtime-only venv. Supply actual origins when prompted; do
+not copy sign-in material into version control, chat or public build variables.
+
+```powershell
+Set-Location -LiteralPath 'D:\Projects\TexScan AI'
+. '.\scripts\env.ps1'
+& '.\.venv\Scripts\modal.exe' token new --verify
+& '.\.venv\Scripts\modal.exe' secret create texscan-settings 'ALLOWED_ORIGINS=http://127.0.0.1:5173' 'MAX_UPLOAD_MB=10'
+& '.\scripts\deploy.ps1' -Target Backend
+$env:VITE_API_BASE_URL = (Read-Host 'Actual HTTPS API origin').TrimEnd('/')
+& '.\scripts\deploy.ps1' -Target Frontend
+$env:TEXSCAN_FRONTEND_URL = (Read-Host 'Actual HTTPS frontend origin').TrimEnd('/')
+# In Modal, edit texscan-settings: set ALLOWED_ORIGINS to this exact frontend origin.
+& '.\scripts\deploy.ps1' -Target Backend
+& '.\.venv\Scripts\python.exe' -B -m scripts.smoke_test --url "$env:VITE_API_BASE_URL" --origin "$env:TEXSCAN_FRONTEND_URL" --record
+npm.cmd --prefix 'frontend' run e2e
+```
+
+If `texscan-settings` already exists, edit it instead of creating another.
+Use the provider's interactive sign-in and verify the intended account and
+project before confirming the frontend deploy. Stop on any failure. Keep
+provider logs and new evidence clearly separate from the frozen local study;
+new quantitative claims require a new freeze.
 
 ## Modal and Vercel
 
@@ -26,7 +54,7 @@ read -r -p 'Static HTTPS origin: ' TEXSCAN_FRONTEND_URL
 export TEXSCAN_FRONTEND_URL
 # Update texscan-settings in the Modal workspace to the exact static origin.
 bash scripts/deploy_backend_modal.sh
-python scripts/smoke_test.py --url "$VITE_API_BASE_URL" --origin "$TEXSCAN_FRONTEND_URL" --idle-seconds 360
+python -m scripts.smoke_test --url "$VITE_API_BASE_URL" --origin "$TEXSCAN_FRONTEND_URL" --record
 npm --prefix frontend run e2e
 ```
 
@@ -37,23 +65,18 @@ For rollback, build from a separate checkout of a previously verified
 revision with its matching saved ONNX exports; redeploy both, repeat
 verification and preserve the deployment IDs. Do not assume a paid
 one-click rollback feature. Public verification requires the saved smoke
-report, actual container startup logs for cold samples, curl CORS responses
+report, actual container startup logs for cold samples, HTTP CORS responses
 and public Playwright results. An idle gap alone cannot prove a cold start.
 
 ## Cost and limits
 
-- [Modal Starter](https://modal.com/pricing) lists $30 monthly credit.
-  Confirm actual workspace credit and billing before running. At the listed
-  CPU and RAM unit rates, one illustrative hour per month at the configured
-  request costs `3600 * (2 * 0.0000131 + 3 * 0.00000222)` USD before credits,
-  not including additional usage, storage, bursts or network. This is a
-  scenario, not a measured bill. A container cap is not a spending cap.
-- CPU only, scales to zero after idle, no persistent image storage. The
+- Check [Modal pricing](https://modal.com/pricing) and actual workspace
+  billing before running. A container cap is not a spending cap.
+- CPU only, configured to scale to zero after idle, no persistent image storage. The
   app limits uploads to 10 MiB by default and times out the function after
-  120 seconds. Modal's [HTTP limit](https://modal.com/docs/guide/webhook-timeouts)
-  is 150 seconds; redirects are unsuitable for cross-origin uploads.
-- [Render Free](https://render.com/docs/free) uses ephemeral storage,
-  spins down after 15 idle minutes and can take about a minute to wake.
+  120 seconds. Check the current [HTTP limit](https://modal.com/docs/guide/webhook-timeouts)
+  before deployment.
+- Check [Render eligibility and limits](https://render.com/docs/free).
   A source-only Docker build cannot load the ignored models. Build locally
   with `docker build -f deploy/Dockerfile.backend -t texscan-api .`, test
   peak memory under the target CPU quota, and use an approved image registry
@@ -61,5 +84,5 @@ and public Playwright results. An idle gap alone cannot prove a cold start.
   that actual image reference before submitting. Docker was unavailable;
   free-tier viability remains unverified.
 - Hugging Face Docker Spaces are not assumed to be available. Check the
-  account plan before creating a paid Space. Free CPU hardware can sleep
-  after 48 hours idle. Static hosting cannot execute this Python service.
+  account plan before creating a paid Space. Static hosting cannot execute
+  this Python service.

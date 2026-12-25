@@ -1,0 +1,63 @@
+\section{Introduction}
+\label{sec:intro}
+
+An inspector reviewing a fabric photograph needs to know where to
+look. With a close-up of stitching, the question may instead be
+whether the thread is broken. These tasks require different
+annotations. A predicted rectangle can be checked against a marked
+defect. A class label for a crop says nothing about where that stitch
+lies on a garment.
+
+We study these tasks separately in \emph{TexScan AI}. BDFD9 v3 provides
+photographs of production fabric from four Bangladeshi factories with
+surface defect annotations~\cite{nath2026bdfd9}. StitchingNet provides
+close-ups from eleven fabric--thread combinations~\cite{jung2025stitchdata}.
+The former supports a question about new images from known capture
+contexts. The latter lets us ask what happens when a combination is
+absent from training. Neither collection supports whole-garment
+inspection. The user selects the task; the detector does not supply
+inputs to the classifier.
+
+A detector can associate a background with a defect photographed
+only at one site. A classifier that calls nearly every crop defective
+can have high recall yet fail to recognize acceptable stitches.
+In either case a correctly calculated score can answer the wrong
+question.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_architecture.pdf}
+\caption{Local inference architecture. An upload goes to one selected
+model. The browser stores a thumbnail and result; the API returns
+predictions and does not persist the uploaded image.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_pipeline.pdf}
+\caption{Evaluation sequence for both tasks. Arrows show data flow,
+not proof of historical timing. The independent replay used fixed
+exports and operating points.}
+\label{fig:pipeline}
+\end{figure}
+
+Our contribution is an evaluation of existing models and the limits
+of their use, with three linked pieces of evidence.
+
+\begin{itemize}[leftmargin=*]
+\item We audit the official image groups and construct a fabric-disjoint
+crop split. We reconstruct both operating points on validation data
+and check the exported models' test scores with independent metrics
+and image-level intervals (Fig.~\ref{fig:pipeline}).
+\item We relate site-specific scores to the classes present at each
+site. We separate poor localization from label swaps in the detector
+and contrast defect recall with Normal recall in the classifier.
+\item We link the graphs being scored to those served by a local
+CPU application (Fig.~\ref{fig:arch}). We report numerical disagreements
+as well as decision agreement, and distinguish graph execution from
+request and process startup costs.
+\end{itemize}
+
+We compare only runs in this protocol. No random-split experiment
+was run; we cannot quantify any inflation from sharing fabric codes.

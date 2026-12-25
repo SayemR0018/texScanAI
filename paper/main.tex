@@ -1,0 +1,60 @@
+% Rebuild the evidence, figures and paper from the repository root: make paper
+\RequirePackage[T1]{fontenc}
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\input{tables/macros.tex}
+\newcommand{\PaperCommit}{\NumPaperCommit}
+\newcommand{\Fscore}{\ensuremath{F_1}}
+\newcommand{\APE}{AP\ensuremath{_{50}}}
+\newcommand{\APA}{AP\ensuremath{_{50:95}}}
+\newcommand{\mAPE}{m\APE}
+\newcommand{\mAPA}{m\APA}
+\newcommand{\tighttable}{\centering\footnotesize\setlength{\tabcolsep}{.46em}}
+\newcommand{\PaperAuthor}{[Author name]}
+\newcommand{\PaperAffiliation}{[Department and institution]}
+\newcommand{\PaperCourse}{[Course]}
+\newcommand{\PaperVenue}{[Venue]}
+
+\begin{document}
+
+\title{TexScan AI: Fabric Surface Defect Detection\\
+and Cross-Fabric Stitch Classification}
+
+\author{\IEEEauthorblockN{\PaperAuthor}
+\IEEEauthorblockA{\PaperAffiliation\\
+{\PaperCourse{} \quad \PaperVenue}}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/data}
+\input{sections/methods}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/analysis}
+\input{sections/limitations}
+\input{sections/ethics}
+\input{sections/conclusion}
+\input{sections/acknowledgements}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendices
+\input{sections/appendix_data}
+\input{sections/appendix}
+\input{sections/appendix_ui}
+\input{sections/appendix_repro}
+
+\end{document}

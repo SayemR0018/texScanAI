@@ -1,0 +1,165 @@
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[!t]
+\centering\small
+\caption{BDFD9 v3 test boxes. AP integrates rankings; precision (P),
+recall (R) and \Fscore{} use confidence \NumFabThresh{} and IoU
+\NumIouStart{}. The last row gives total support and unweighted class
+means, not pooled scores. Brackets are \NumCiLevel{} whole-image
+bootstrap intervals for AP.}
+\label{tab:detector}
+\input{tables/tab_detector_main.tex}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig9_tradeoff.pdf}
+\caption{BDFD9 validation score versus median CPU forward time. Labels
+follow the row order of Table~\ref{tab:comparison}. Marker area scales
+with ONNX bytes; the square denotes the nano model. Each point represents
+one run, not a mean over training seeds.}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{What validation selected}
+The small model at \NumFabSide{} pixels led the nano variant by
+\NumGap{} validation \mAPA{}, but its median forward time was
+\NumRatio{} times as long (Fig.~\ref{fig:tradeoff}). The small model
+at \NumLargeSide{} pixels had the highest latency and the lowest
+validation \mAPA{}. Its physical batch was also smaller. The comparison
+cannot isolate the effect of resolution. Only the selected configuration
+has a test score here.
+
+\subsection{Surface detection}
+On \NumFabImages{} test photographs, \mAPE{} was \NumFabMapFifty{}
+\NumFabMapFiftyCI{} and \mAPA{} was \NumFabMap{} \NumFabMapCI{}.
+Independent AP estimates agreed with the stored report to numerical
+roundoff for every class. At the fixed operating point the matcher
+found \NumFabTp{} correct boxes, \NumFabFp{} false positives and
+\NumFabFn{} missed targets. These counts imply pooled precision
+\NumFabPrec{}, recall \NumFabRec{} and \Fscore{} \NumFabFone{}.
+The macro \Fscore{} of \NumFabMacro{} gives equal weight to classes
+with quite different numbers of false positives.
+
+Oil Spot retains high AP across overlaps, whereas Knot and Hole
+lose substantial AP under stricter matching (Table~\ref{tab:detector}).
+Several class intervals overlap considerably (Fig.~\ref{fig:perclass}
+in the appendix). We use these estimates to identify errors to
+inspect, not to establish a ranking.
+
+\begin{table*}[!t]
+\centering\small
+\caption{BDFD9 v3 test results by source factory. Each mAP averages
+only over listed classes. Pooled \Fscore{} uses the fixed operating
+point. H-LM and V-LM denote horizontal and vertical LineMarks.
+The site subsets are not matched by device, class or support.}
+\label{tab:factory}
+\input{tables/tab_factory.tex}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_confusion.pdf}
+\caption{BDFD9 v3 and StitchingNet test confusion matrices. Rows are
+reference labels; columns use the corresponding letters. Numbers are
+counts, blanks are zero and shading is the within-row fraction. At
+confidence \NumFabThresh{}, the detector background row counts unmatched
+predictions and the last column counts misses. The crop matrix includes
+uncertain predictions.}
+\label{fig:confusion}
+\end{figure*}
+
+\subsection{Factory subsets}
+The factory with the largest \mAPE{} is not the one with the largest
+\mAPA{} (Table~\ref{tab:factory}). F1 contributes Knot and Yarn Dust,
+whereas F2 contributes Oil Spot and Yarn Dust. F3 contains only Setup.
+Although Hole appears at several sites in the full collection, all
+test Hole annotations come from F4. Thus the site estimates change
+both the images and the set of classes averaged. A mean of the site
+estimates would not reconstruct the class average for the whole test.
+
+\subsection{Close-up stitch classification}
+The classifier attained validation macro \Fscore{} of \NumStkValFone{}
+but only \NumStkFone{} \NumStkFoneCI{} on the held-out fabrics.
+Accuracy was \NumStkAcc{} \NumStkAccCI{}, compared with \NumStkMajority{}
+for the training-majority rule (Table~\ref{tab:stitchagg}). The
+classifier's strongest class by \Fscore{} was Pinched fabric.
+Crooked seam had high precision but low recall. No Normal crop was
+correctly classified (Table~\ref{tab:stitchperclass}).
+
+\begin{table}[!t]
+\tighttable
+\caption{StitchingNet test crops, single model. Brackets are
+\NumCiLevel{} crop bootstrap intervals. Defect P, R and \Fscore{}
+use a fixed binary cutoff of \NumBinThresh{}. Retained accuracy
+alone excludes low-confidence crops.}
+\label{tab:stitchagg}
+\input{tables/tab_stitch_agg.tex}
+\end{table}
+
+\begin{table}[!t]
+\tighttable
+\caption{StitchingNet test by class, all crops. Precision, recall,
+and \Fscore{} use the top label. Brackets are \NumCiLevel{} crop
+bootstrap intervals for class \Fscore{}.}
+\label{tab:stitchperclass}
+\resizebox{\columnwidth}{!}{\input{tables/tab_stitch_perclass.tex}}
+\end{table}
+
+The binary rule correctly flagged \NumBinTp{} defective crops and
+missed \NumBinFn{}. It also flagged all \NumBinFp{} Normal crops.
+Binary recall was therefore \NumBinRec{} despite zero specificity.
+Its precision was close to the fraction of defective crops,
+\NumBinPrevalence{}. The continuous score gave AUROC \NumBinAuc{}.
+The distinction between a ranking and one operating point is visible
+in Fig.~\ref{fig:operating} in the appendix.
+
+The uncertainty flag did not reliably identify errors on these fabrics.
+Validation coverage was \NumStkValCover{} with retained accuracy
+\NumStkValRetain{}. Test coverage rose to \NumStkCover{}
+(\NumStkRetained{} crops), yet retained accuracy fell to
+\NumStkRetain{}. Top-label ECE was \NumStkEce{}. These measurements
+do not support treating an unflagged crop as a reliable decision.
+
+\subsection{Export agreement and local serving}
+Across \NumParityImages{} test photographs, \NumParityBoxes{} detector
+boxes matched one-to-one between PyTorch and ONNX, requiring the same
+label, IoU greater than \NumMinOverlap{} and absolute score difference
+below \NumMinDelta{}. For \NumParityCrops{} test crops, the maximum
+absolute probability difference was \NumParityDelta{}. The original
+elementwise diagnostic (relative tolerance \NumParityRel{}, absolute
+tolerance \NumParityAbs{}) failed on \NumParityFailures{} crop.
+The later decision-based acceptance rule was adopted after inspecting
+test outputs. We report both outcomes: \NumParityDecisions{} top-label,
+binary or uncertainty disagreements in this subset, but no numerical
+equivalence claim.
+
+\begin{table}[!t]
+\tighttable
+\caption{Local CPU measurements. Graph sizes use decimal MB. One
+fresh process per graph recorded load, warm validation forwards and
+peak working set. The separate original test run includes its first
+forward. Neither series includes HTTP.}
+\label{tab:serving}
+\input{tables/tab_serving.tex}
+\end{table}
+
+Table~\ref{tab:serving} separates the original test series from a
+controlled profile. We cycled through \NumProfileFiles{} validation
+images per model, discarded \NumWarmup{} warm-up calls and timed
+\NumForwards{} forwards. Peak memory is the Windows lifetime working
+set high-water mark for the isolated process, not an increment
+attributable solely to weights. Candidate timings use more distinct
+inputs in a separate run. The different medians should not be
+interpreted as a speed change between releases.
+
+All \NumHttpUploads{} gallery responses passed comparison with direct
+local inference. Repeated requests for one surface image took
+\NumWarmMed{}~ms median and \NumWarmTail{}~ms at p95 over
+\NumWarmN{} calls. Across \NumFreshN{} new local processes, the
+median from launch through the first response was \NumFreshMed{}~ms
+and p95 was \NumFreshTail{}~ms. We used the mean of the two middle
+values for even sample medians and linear interpolation for p95.
+The restart includes imports, loading both graphs and the first
+response. It excludes cloud provisioning and wide-area networking.

@@ -1,6 +1,7 @@
 SHELL := bash
 .SHELLFLAGS := -ec
-.PHONY: setup data train-fabric train-stitch evaluate export test dev
+.PHONY: setup data train-fabric train-stitch evaluate export test dev paper
+PAPER_PYTHON := $(if $(wildcard .venv/Scripts/python.exe),.venv/Scripts/python.exe,.venv/bin/python)
 setup:
 	bash scripts/setup.sh
 data:
@@ -19,3 +20,5 @@ dev:
 test:
 	source scripts/env.sh; python -m pytest backend/tests --cov=backend --cov=ml.inference --cov-report=term-missing
 	source scripts/env.sh; cd frontend; npm run lint; npm test; npm run build; npm run e2e
+paper:
+	"$(PAPER_PYTHON)" -B "paper/build.py" $(ARGS)

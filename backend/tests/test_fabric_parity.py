@@ -51,16 +51,22 @@ def check_split(run, graph, split):
     )
     paths = np.random.default_rng(0).choice(paths, 30, replace=False)
     count = 0
+    cutoff = (
+        0.25
+        if run["benchmark"]
+        else read(RESULTS / "fabric_operating_point.json")["threshold"]
+    )
     for path in paths:
         with Image.open(path) as image:
             tensor, transform = letterbox(image, side)
         rows, _ = timed_forward(session, tensor)
-        actual = boxes_from_rows(rows, transform, names, 0.25)
-        reference = boxes_from_rows(forward(tensor), transform, names, 0.25)
+        actual = boxes_from_rows(rows, transform, names, cutoff)
+        reference = boxes_from_rows(forward(tensor), transform, names, cutoff)
         assert_boxes(actual, reference, path.name)
         count += len(reference)
     assert count > 0, "No matched detections; cannot establish non-empty parity"
     print(f"Fabric: {len(paths)} {split} images, {count} matched detections")
+    return {"samples": len(paths), "matched": count, "cutoff": cutoff}
 
 
 if __name__ == "__main__":

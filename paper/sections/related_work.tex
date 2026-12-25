@@ -1,0 +1,88 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Fabric inspection and public annotations}
+The AITEX work of Silvestre-Blanes et al.~\cite{silvestre2019afid}
+addressed a practical difficulty with private inspection collections:
+different methods could not be run on the same examples. Their public
+benchmark includes fabric both with and without defects. FabricSpotDefect
+instead documents spot annotations on varied materials and distinguishes
+original photographs from augmented copies~\cite{fabricspot}. A split
+of transformed files without regard to their source could put variants
+of the same photograph on opposite sides of the evaluation.
+
+The geometry of the label also changes the task. Mobile-Unet decodes
+features into a defect mask and uses frequency balancing to address
+class imbalance~\cite{jing2022mobileunet}. In contrast, Mao and
+Hong~\cite{mao2025yoloreview} review YOLO-based fabric inspection and
+identify limited training data, transfer across domains and the
+computational cost of resolution as practical constraints. We study
+rectangles, not segmentation masks. The two target datasets also
+illustrate why public access is not a uniform right to reuse:
+BDFD9~\cite{nath2026bdfd9} permits attribution-based reuse whereas
+StitchingNet~\cite{jung2025stitchdata} adds a non-commercial condition.
+Neither a mirror nor a permissive software licence would settle rights
+to the underlying photographs.
+
+\subsection{Supervised detection and anomaly detection}
+YOLO predicts boxes and class scores directly from an
+image~\cite{redmon2016yolo}. Faster R-CNN first produces candidate regions
+using features shared with the detector~\cite{ren2017faster}. Later
+designs such as YOLOv10 studied assigning targets during training so
+that inference can omit a separate suppression step~\cite{wang2024yolov10}.
+Our chosen implementation supports an end-to-end export
+path~\cite{ultralytics_yolo26}. The experiment compares configurations
+within that implementation, not detector families.
+
+An alternative is to learn the appearance of acceptable material. MVTec
+AD supplies normal training examples and pixel annotations for test
+anomalies~\cite{bergmann2019mvtec}; the journal study also examines how
+threshold estimation and metric choice affect evaluation~\cite{bergmann2021mvtec}.
+PatchCore stores a representative subset of patch features from
+nominal examples~\cite{roth2022patchcore}. Such methods ask whether a
+region looks atypical. Our box experiment asks which annotated
+defect is present and where. Sparse negative scenes in BDFD9 prevent
+the latter result from serving as a false-alarm estimate on normal rolls.
+
+\subsection{Stitches, seams and transfer}
+Jung et al.~\cite{jung2025stitchingnet} introduced StitchingNet,
+screened pretrained networks and fine-tuned selected candidates for
+stitch recognition. They also studied feasibility and visualized
+activation patterns. Latha et al.~\cite{sewingyolo} instead annotate
+sewing defects for detection, including skipped and overlapped
+stitches. Abdallah et al.~\cite{abdallah2026yolo11seams} localize crooked
+seams and skipped stitches. These tasks differ in the field of view
+and the output required. A crop label cannot be evaluated as a
+correctly localized seam. We therefore report neither a cross-paper
+ranking nor a numerical gap to these studies.
+
+\subsection{Evaluation under dependence}
+Kaufman et al.~\cite{kaufman2012leakage} define leakage relative to
+what information would legitimately be available at prediction time.
+Kapoor and Narayanan~\cite{kapoor2023leakage} document how leakage can
+undermine empirical conclusions in applied science. Even with disjoint
+examples, optimizing a noisy model selection criterion can bias a
+comparison~\cite{cawley2010overfit}. Roberts et al.~\cite{roberts2017blocked}
+show why the blocking strategy should reflect whether the intended use
+is interpolation or extrapolation. We adopt that distinction for
+fabric identity without assuming that grouping removes every dependence.
+
+These problems differ from shortcut learning. A background can be
+predictive within a collection even if no image is duplicated; the
+correlation may then disappear elsewhere~\cite{geirhos2020shortcut}.
+Recht et al.~\cite{recht2019imagenet} found that rebuilding image test
+sets under similar collection rules could still change observed
+accuracy. Here we examine the joint support of labels and factories
+before interpreting differences in factory scores.
+
+\subsection{Efficient inference}
+MobileNets use depthwise separable convolutions to reduce computational
+cost~\cite{mobilenet}. MobileNetV2 uses inverted residual blocks with
+linear bottlenecks~\cite{sandler2018mobilenetv2}; EfficientNet studies
+how depth, width and resolution can be scaled together~\cite{tan2019efficientnet}.
+Parameter counts alone do not determine request latency. ONNX Runtime
+maps graph operations to execution providers~\cite{onnxruntime}, whereas
+serving systems such as Clipper also manage batching and caching under
+load~\cite{clipper}. Ishakian et al.~\cite{ishakian2018serving} measured
+the effect of container startup on serverless inference. Our local
+process restarts measure only the costs observable on the host.

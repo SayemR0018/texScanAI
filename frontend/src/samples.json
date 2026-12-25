@@ -1,0 +1,97 @@
+{
+  "fabric": [
+    {
+      "file": "BDFD9_0339.webp",
+      "label": "DropStitch, Hole"
+    },
+    {
+      "file": "BDFD9_0658.jpg",
+      "label": "Knot"
+    },
+    {
+      "file": "BDFD9_1047.jpg",
+      "label": "Setup"
+    },
+    {
+      "file": "BDFD9_0724.jpg",
+      "label": "Oil Spot"
+    },
+    {
+      "file": "BDFD9_0200.webp",
+      "label": "DropStitch"
+    },
+    {
+      "file": "BDFD9_0151.webp",
+      "label": "Slub"
+    },
+    {
+      "file": "BDFD9_0008.webp",
+      "label": "Horizontal LineMark"
+    },
+    {
+      "file": "BDFD9_0017.webp",
+      "label": "Vertical LineMark"
+    },
+    {
+      "file": "BDFD9_0971.jpg",
+      "label": "Yarn Dust"
+    }
+  ],
+  "stitch": [
+    {
+      "file": "K_00_001.jpg",
+      "label": "Normal"
+    },
+    {
+      "file": "G_03_001.jpg",
+      "label": "Pinched fabric"
+    },
+    {
+      "file": "K_02_001.jpg",
+      "label": "Broken stitch"
+    },
+    {
+      "file": "G_01_001.jpg",
+      "label": "Skipped stitch"
+    },
+    {
+      "file": "G_04_002.jpg",
+      "label": "Crooked seam"
+    },
+    {
+      "file": "G_05_001.jpg",
+      "label": "Thread sagging"
+    },
+    {
+      "file": "G_06_002.jpg",
+      "label": "Puckering"
+    },
+    {
+      "file": "G_07_003.jpg",
+      "label": "Stain and damage"
+    },
+    {
+      "file": "G_08_001.jpg",
+      "label": "Needle mark"
+    },
+    {
+      "file": "G_09_001.jpg",
+      "label": "Bobbin thread pulling up"
+    },
+    {
+      "file": "G_10_001.jpg",
+      "label": "Overlapped stitch"
+    }
+  ],
+  "colors": [
+    "#56B4E9",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#88CCEE",
+    "#AA4499"
+  ]
+}

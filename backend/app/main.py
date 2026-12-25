@@ -5,13 +5,13 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from time import monotonic
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from PIL import Image
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from starlette.concurrency import run_in_threadpool
@@ -73,9 +73,20 @@ def error(status, message):
 def create_app(settings=None):
     cfg = settings or Settings()
     origins = [o.strip() for o in cfg.allowed_origins.split(",") if o.strip()]
-    if "*" in origins:
-        raise ValueError("List exact allowed origins")
-    Image.MAX_IMAGE_PIXELS = cfg.max_image_pixels
+    for origin in origins:
+        parsed = urlsplit(origin)
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username is not None
+            or "*" in origin
+            or any(c.isspace() for c in origin)
+            or origin != f"{parsed.scheme}://{parsed.netloc}"
+        ):
+            raise ValueError("List exact HTTP(S) origins without credentials or paths")
+        # Accessing .port also rejects non-numeric or out-of-range values.
+        if parsed.port == 0:
+            raise ValueError("Invalid origin port")
     clients = defaultdict(deque)
     models, metadata = {}, {}
     gate = asyncio.Semaphore(2)
@@ -90,15 +101,33 @@ def create_app(settings=None):
             models["stitch"] = StitchClassifier(cfg.model_dir, max_side=cfg.max_side)
         for name, model in models.items():
             report = read(cfg.model_dir / f"{name}_test_report.json")
-            if model.info["sha256"] != report["onnx_sha256"]:
-                raise ValueError("Report and graph do not match")
+            if (
+                model.info["sha256"] != report["onnx_sha256"]
+                or model.info["version"] != report["run_id"]
+                or model.info["threshold"] != report["threshold"]
+                or model.info["classes"] != list(report["per_class"])
+            ):
+                raise ValueError("Report, class order, threshold or graph do not match")
             metadata[name] = {**model.info, "evaluation": report}
         metadata["fabric"]["conf_floor"] = models["fabric"].floor
-        yield
-        models.clear()
-        metadata.clear()
+        try:
+            yield
+        finally:
+            models.clear()
+            metadata.clear()
 
     api = FastAPI(title="TexScan AI", lifespan=lifespan)
+
+    # Inside CORS, outside routing. Starlette's generic exception handler
+    # re-raises to the ASGI host, which otherwise logs exception details.
+    @api.middleware("http")
+    async def private_failures(request, call_next):
+        try:
+            return await call_next(request)
+        except Exception:  # noqa: BLE001 - last HTTP boundary; never log upload details
+            logger.error('{"event":"request_failed"}')
+            return error(500, "Inspection failed. Please retry.")
+
     api.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
@@ -113,13 +142,6 @@ def create_app(settings=None):
     @api.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
         return error(422, "Check request parameters.")
-
-    @api.exception_handler(Exception)
-    async def server_error(request, exc):
-        logger.exception(
-            json.dumps({"event": "request_failed", "path": request.url.path})
-        )
-        return error(500, "Inspection failed. Please retry.")
 
     @api.get("/api/health")
     async def health():

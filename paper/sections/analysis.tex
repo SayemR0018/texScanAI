@@ -1,0 +1,89 @@
+\section{Analysis and Discussion}
+\label{sec:analysis}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_qualitative.pdf}
+\caption{Selected test examples, not a random sample. Top: BDFD9 v3
+reference boxes (solid) and predictions at \NumFabThresh{} (dashed),
+colored by class. The middle Hole box fails the IoU requirement; no
+box clears the cutoff on the right. Bottom: StitchingNet reference label
+above the predicted label; the asterisk indicates uncertainty. Bobbin
+pull-up abbreviates Bobbin thread pulling up. Resized and annotated
+from Nath et al.~\cite{nath2026bdfd9} (CC BY 4.0) and Jung and
+Kim~\cite{jung2025stitchdata} (CC BY-NC 4.0).}
+\label{fig:qualitative}
+\end{figure*}
+
+\subsection{A label can be right while the box is wrong}
+The authors of BDFD9 warn that annotators have difficulty separating
+Hole and DropStitch~\cite{nath2026bdfd9}. At the chosen operating
+point the confusion matrix contains no direct swaps between them
+(Fig.~\ref{fig:confusion}). That observation does not establish that
+the distinction is reliable. Hole accounts for \NumHoleFp{} of
+\NumFabFp{} extra detections and \NumHoleMiss{} missed targets.
+The two types of error need not describe different physical defects.
+
+Consider the middle photograph in Fig.~\ref{fig:qualitative}. Both
+class names in the overlay agree with the annotations, but the Hole
+box covers more fabric than the reference. From the stored normalized
+coordinates its IoU is \NumHoleOverlap{}, below \NumIouStart{}.
+The prediction counts as an extra box and the reference remains
+unmatched. This is a localization failure under the specified rule.
+Distinguishing inaccurate localization from ambiguous ground truth
+would require a second annotation study, not a looser rule chosen
+after looking at the test example.
+
+Yarn Dust contributes \NumYarnFp{} extra boxes and Vertical LineMark
+\NumVerticalFp{}. Yarn Dust precision is \NumYarnPrec{}. Thus the
+annotation caveat about Hole cannot explain most false positives.
+In the Setup example the highest stored score is \NumSetupScore{}.
+The interface can reveal that proposal below the default cutoff, but
+revealing a proposal is not equivalent to recovering a correct box.
+
+\begin{table}[!t]
+\tighttable
+\caption{BDFD9 v3 test recall by reference box area divided by frame
+area. Hits require a same-class match at confidence \NumFabThresh{}
+and IoU \NumIouStart{}. Lower bounds are inclusive where present.}
+\label{tab:area}
+\input{tables/tab_area_recall.tex}
+\end{table}
+
+\subsection{Scale and acquisition context}
+Only \NumTinySupport{} test targets cover less than \NumTiny{} of
+the frame; \NumTinyRecalled{} were found (Table~\ref{tab:area}).
+Recall is not monotonic across the intermediate bins. Area is not
+the only geometric variable: a long, narrow mark can have the same
+area as a compact spot, yet a small lateral shift costs the mark
+more overlap. Whether aspect ratio explains these errors is a
+hypothesis. The resolution comparison was neither a controlled
+ablation nor an evaluation of tiling.
+
+A different concern arises even for well-localized boxes. A background
+feature associated with F3 could help identify Setup in this sample.
+However, no comparison holds class, lighting and handset constant
+while changing site. The observed support identifies a route to
+shortcut learning~\cite{geirhos2020shortcut}, not proof that this
+network used it. A stronger design would photograph the same defect
+types at multiple sites, switch devices within sites and reserve
+entire visits for evaluation.
+
+\subsection{Why binary recall is a poor summary here}
+The classifier did not merely replace Normal with a single dominant
+label. Among the Normal crops, \NumStkCommon{} went to Overlapped
+stitch and \NumStkSag{} to Thread sagging, with further errors across
+other classes. The example in Fig.~\ref{fig:qualitative} receives
+Broken stitch without an uncertainty warning. By contrast, the
+misclassified Bobbin thread pulling up crop is flagged. A selective
+system needs to reject errors consistently, not just occasionally.
+
+High training scores and much lower validation scores are consistent
+with fitting details of the training combinations. The further decline
+on the two test fabrics is consistent with domain shift. They do not
+identify fabric appearance as the cause: thread contrast, capture
+conditions and variation in the physical realization of a stitch
+could contribute. Even a rule that always predicts a defect would
+obtain perfect binary recall. A useful screening evaluation must
+account for the cost of inspecting false alarms and missing acceptable
+material as well as the cost of passing a defect.

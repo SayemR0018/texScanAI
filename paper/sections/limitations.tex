@@ -1,0 +1,30 @@
+\section{Limitations and Threats to Validity}
+\label{sec:limitations}
+
+\textbf{Sampling.} The detector test contains \NumFabImages{} images
+from sites also seen in training. Multiple similar views can remain
+within a partition. The stitch test has many crops but only two
+fabric groups. Resampling images preserves dependence between boxes
+in a photograph, not dependence between photographs or crops.
+Intervals can therefore be too narrow for a new capture session.
+They do not quantify variation across training seeds, factories,
+devices or sewing machines. A class with no observed successes
+also has no successes in any ordinary crop bootstrap draw.
+
+\textbf{Selection and replication.} There is a single trained model
+per reported test task. The validation restart is not enough to
+estimate training variance. The classifier operating point lacks
+an independent pre-test commit; the revised export tolerance is
+post hoc. Reproducing the metrics cannot repair either historical
+limitation. We did not measure the effects of changing the grouping
+unit, remapping rotated labels or replacing the backbone.
+
+\textbf{Scope and deployment.} The detector sees only the submitted
+surface photograph. An empty overlay is not evidence that a roll
+is free of defects. The classifier assumes a close-up from a known
+label set; it is not a seam locator. Neither model inspects buttons,
+measures garments or assesses a whole garment. Local single-client
+tests provide no evidence about cloud latency, concurrent production
+traffic or performance on a new line. No public deployment was
+verified. In particular the classifier should not be used to
+automate inspection decisions.

@@ -126,6 +126,12 @@ def epoch(net, loader, loss_fn, device, nc, optimizer=None, scaler=None):
 
 
 def train(batch, workers):
+    if not __debug__:
+        raise RuntimeError("Training requires assertions enabled")
+    if (RESULTS / RUN_ID).exists():
+        raise FileExistsError(
+            "Archived classifier exists; use a separate experiment checkout"
+        )
     seed = 0
     random.seed(seed)
     np.random.seed(seed)
@@ -286,6 +292,8 @@ def train(batch, workers):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--batch", type=int, default=24)
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--workers", type=int, default=0 if sys.platform == "win32" else 1
+    )
     args = parser.parse_args()
     train(args.batch, args.workers)

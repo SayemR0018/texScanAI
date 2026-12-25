@@ -1,0 +1,26 @@
+\section{Ethics, Reproducibility and Availability}
+\label{sec:ethics}
+
+\textbf{Licensing.} BDFD9~\cite{nath2026bdfd9} is CC BY 4.0 and
+StitchingNet~\cite{jung2025stitchdata} is CC BY-NC 4.0. This is a
+non-commercial research use. We credit the source photographs and
+identify changes in the captions. The project code and Ultralytics
+distribution use AGPL-3.0. The software licence does not confer rights
+to data or pretrained weights. Separate third-party terms apply.
+
+\textbf{Privacy and intended use.} The server receives the image; it
+does not retain it. Browser thumbnails can persist on a shared machine
+until cleared. Demonstrations use public samples, not proprietary
+factory images. The accompanying model cards document intended inputs,
+subgroup risks and failure modes following the reporting approach of
+Mitchell et al.~\cite{mitchell2019modelcard}.
+
+\textbf{Availability.} The repository is
+\url{https://github.com/SayemR0018/texScanAI}. The tag
+\texttt{results-freeze} (\texttt{\PaperCommit}) identifies the
+evidence, not the subsequent manuscript. The paper and build scripts
+are on \texttt{final-review}. A full checkout suffices for checking
+report consistency and rebuilding the paper with its toolchain
+(Appendix~\ref{app:repro}). Independent inference additionally requires
+the correct graph binaries and source data. Full archives, training
+caches, checkpoints and exported weights are not in Git.

@@ -1,0 +1,27 @@
+\begin{abstract}
+How much does a held-out textile image tell us about a new inspection
+setting? We examine two distinct tasks in TexScan AI: locating fabric
+surface defects in photographs and classifying close-up sewing-stitch
+crops. For detection we retain the official BDFD9 v3 split and audit
+capture groups. For classification we assign whole StitchingNet
+fabric--thread combinations to separate partitions. We fine-tune a
+YOLO26s detector and an EfficientNet-B0 classifier, then independently
+rescore their exported graphs. On \NumFabImages{} test photographs
+with \NumFabInstances{} boxes, detector \mAPE{} is \NumFabMapFifty{}
+(\NumCiLevel{} image bootstrap interval \NumFabMapFiftyCI); averaging
+across overlap thresholds gives \mAPA{} of \NumFabMap{}. Most classes occur
+at only one factory each, limiting this result to the sampled collection.
+On \NumStkImages{} crops from two held-out fabrics, classification
+accuracy is \NumStkAcc{} and macro \Fscore{} is \NumStkFone{}.
+Despite binary defect recall of \NumBinRec{}, the classifier correctly
+labels \NumStkCorrect{} of \NumStkNormal{} Normal crops. A validation
+confidence cutoff does little to remedy this failure. We report local
+CPU serving costs separately from prediction quality. The detector
+supports visual review within this collection; the stitch results argue
+against automatic acceptance or rejection.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fabric defect detection, sewing stitch classification, object detection,
+grouped evaluation, domain shift, ONNX Runtime
+\end{IEEEkeywords}

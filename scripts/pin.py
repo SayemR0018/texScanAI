@@ -38,4 +38,4 @@ Path("requirements-torch.txt").write_text("".join(
 ))
 lock("requirements-ml.txt", "torch torchvision ultralytics scikit-learn imagehash pandas matplotlib pyyaml onnx onnxscript",
      "-r requirements.txt\n")
-lock("requirements-dev.txt", "pytest pytest-cov httpx nbclient ipykernel modal ruff", "-r requirements-ml.txt\n")
+lock("requirements-dev.txt", "pytest pytest-cov httpx nbclient ipykernel modal ruff pycocotools", "-r requirements-ml.txt\n")

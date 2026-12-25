@@ -1,5 +1,6 @@
 """Freeze the abstention threshold on validation; report unfiltered test metrics."""
 
+import argparse
 import csv
 import time
 
@@ -16,7 +17,18 @@ from sklearn.metrics import (
 )
 
 from ml.audit_stitch import SPLITS, samples
-from ml.common import MODELS, RESULTS, RUNS, log, provenance, read, register, save, sha
+from ml.common import (
+    MODELS,
+    RESULTS,
+    RUNS,
+    log,
+    provenance,
+    read,
+    register,
+    require_pretest_commit,
+    save,
+    sha,
+)
 from ml.evaluation.figures import confusion, finish
 from ml.evaluation.prediction_cache import predict_once
 from ml.inference.fabric import cpu_session, timed_forward
@@ -41,7 +53,7 @@ def export(summary, graph):
     onnx.checker.check_model(str(graph))
 
 
-def infer(split, summary, graph):
+def infer(split, summary, graph, *, cache=None):
     session = cpu_session(graph)
     pairs = samples(split)
     targets = np.array([label for _, label in pairs])
@@ -59,7 +71,10 @@ def infer(split, summary, graph):
         "normalization": summary["normalization"],
     }
     records = predict_once(
-        RUNS / RUN_ID / f"{split}_predictions", identity, [p for p, _ in pairs], predict
+        cache if cache is not None else RUNS / RUN_ID / f"{split}_predictions",
+        identity,
+        [p for p, _ in pairs],
+        predict,
     )
     return (
         targets,
@@ -78,7 +93,7 @@ def freeze(summary, graph):
         ):
             raise ValueError("Classifier differs from the validation freeze")
         return point
-    run = provenance("bash scripts/evaluate_all.sh stitch")
+    run = provenance("python -m ml.evaluation.evaluate_stitch --freeze-only")
     export(summary, graph)
     y, p, _ = infer("valid", summary, graph)
     # Abstain on the least confident validation fifth, without tuning on test.
@@ -119,7 +134,7 @@ def bootstrap(y, pred, n):
     }
 
 
-def evaluate():
+def evaluate(*, freeze_only=False):
     dest = RESULTS / "stitch_test_report.json"
     if dest.exists():
         print("Already scored:", dest)
@@ -132,7 +147,19 @@ def evaluate():
     names = split["classes"]
     assert names[0] == "Normal"
     graph = RUNS / RUN_ID / "weights/best.onnx"
+    if not freeze_only and not (RESULTS / "stitch_operating_point.json").exists():
+        raise RuntimeError(
+            "First run with --freeze-only and commit the validation decision"
+        )
     point = freeze(summary, graph)
+    if freeze_only:
+        print(
+            "Validation complete. Commit run.json, operating point and experiment log before scoring."
+        )
+        return
+    require_pretest_commit(
+        RESULTS / RUN_ID / "run.json", RESULTS / "stitch_operating_point.json"
+    )
     run = provenance("bash scripts/evaluate_all.sh stitch")
     y, p, ms = infer("test", summary, graph)
     pred = p.argmax(1)
@@ -268,4 +295,6 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    evaluate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--freeze-only", action="store_true")
+    evaluate(freeze_only=parser.parse_args().freeze_only)

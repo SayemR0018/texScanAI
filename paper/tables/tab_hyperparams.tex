@@ -1,0 +1,22 @@
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Side, batch, workers & 640 / 8 / 2 \\
+Epoch cap, patience, seed & 150 / 30 / 0 \\
+Resolved optimizer, rate & AdamW / 0.000769 \\
+HSV & 0.01 / 0.3 / 0.25 \\
+Flip LR, UD & 0.5 / 0.5 \\
+Translation, scale & 0.1 / 0.5 \\
+Mosaic, close & 1.0 / 10 \\
+Degrees, shear, perspective & 0.0 / 0.0 / 0.0 \\
+Mixup, CutMix, copy-paste & 0.0 / 0.0 / 0.0 \\
+\midrule
+Side, batch, workers & 224 / 24 / 1 \\
+Head cap, initial rate & 5 / 0.001 \\
+Full cap, initial rate & 25 / 0.0001 \\
+Weight decay, smoothing & 0.0001 / 0.1 \\
+Patience, seed & 6 / 0 \\
+Flip LR, UD; brightness, contrast & 0.5 / 0.5 / 0.1 / 0.1 \\
+\bottomrule
+\end{tabular}

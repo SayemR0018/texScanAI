@@ -1,0 +1,19 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+The detector often located surface defects in the sampled factories,
+but its \mAPE{} of \NumFabMapFifty{} does not measure transfer to a
+new site. In the separate crop task a classifier could exceed a
+majority baseline while missing every Normal example. Reporting the
+operating point and the reference counts makes both limits visible.
+Replaying the exported models confirmed the scores, not their
+applicability outside the test design.
+
+The next study should reserve new sites and capture sessions before
+model development, include normal surface scenes and independently
+adjudicate small or ambiguous boxes. A validation-only comparison
+of axis-preserving transforms with label-remapped quarter turns could
+test the augmentation rationale. For stitching, collecting multiple
+threads per fabric and multiple machines would help separate sources
+of shift. Any revised system would require a new independent test and
+separate measurements on its intended serving platform.

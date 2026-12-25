@@ -1,0 +1,34 @@
+\section{Split Counts and Class Intervals}
+\label{app:data}
+
+The units in Tables~\ref{tab:fabricdata} and~\ref{tab:stitchdata}
+differ. A surface photograph may contribute multiple boxes. A stitch
+crop contributes exactly once. Fig.~\ref{fig:perclass} shows how
+uncertainty varies across tasks and labels.
+
+\begin{table}[!ht]
+\tighttable
+\caption{BDFD9 v3 official split. Rows count boxes except for the last
+row, which counts distinct photographs.}
+\label{tab:fabricdata}
+\input{tables/tab_fabric_dataset.tex}
+\end{table}
+
+\begin{table}[!ht]
+\tighttable
+\caption{StitchingNet crop counts by class after assigning complete
+fabric--thread groups to training, validation and test.}
+\label{tab:stitchdata}
+\input{tables/tab_stitch_dataset.tex}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_perclass_ap.pdf}
+\caption{BDFD9 v3 test AP and StitchingNet test \Fscore{} by reference
+class. Markers are point estimates. Lines span marginal \NumCiLevel{}
+percentile intervals from \NumCiResamples{} image resamples. A collapsed
+line at Normal reflects no correct observations in this sample, not
+certainty on future fabrics. LM denotes LineMark.}
+\label{fig:perclass}
+\end{figure*}

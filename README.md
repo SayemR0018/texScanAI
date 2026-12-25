@@ -1,9 +1,24 @@
 # TexScan AI
 
-AI-powered fabric and ready-made garment (RMG) research prototype. A fabric
-inspector can upload a photograph, inspect localized findings, adjust the
-confidence cutoff and download a machine-readable result. The goal is to aid
-human review, not certify a production batch.
+A research prototype for **fabric surface detection** and **close-up
+sewing-stitch crop classification**. Upload a photo, review actual CPU
+model output, adjust visible detections and export the evidence. The
+classifier did not recognize Normal on the held-out fabrics. Neither
+module can certify a garment or production batch.
+
+## Local demonstration on the prepared Windows machine
+
+```powershell
+Set-Location -LiteralPath 'D:\Projects\TexScan AI'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1'
+```
+
+Wait for `Ready`, open `http://127.0.0.1:5173` and stop with Ctrl+C.
+The command builds offline with installed dependencies and serves locally.
+Add `-Check` for two real uploads and automatic shutdown or `-Test` for
+Vitest and Playwright with local Chromium installed. [Faculty runbook](docs/DEMO_RUNBOOK.md).
+**No public inference endpoint is verified.** A fresh clone requires
+the two evaluated exports; Git alone is not a runnable demo.
 
 ![Local inspection of a held-out BDFD9 frame](docs/screenshots/inspect-1440x900.png)
 
@@ -13,12 +28,11 @@ human review, not certify a production batch.
   DropStitch, Hole, Horizontal LineMark, Knot, Oil Spot, Setup, Slub,
   Vertical LineMark and Yarn Dust.
 - Module B targets **close-up sewing-stitch crops** from StitchingNet, not
-  whole garments. The Raspberry Pi camera, eleven fabrics and single sewing
-  machine constrain applicability. Training is separate from the detector;
+  whole garments. Each fabric code is paired with one thread type; the
+  holdout does not isolate their effects. Training is separate from the detector;
   check `/api/health` for model availability.
-- No verified open dataset was available here for missing buttons, button-hole
-  defects, garment measurements or dimensions, or whole-garment defect
-  localization. These are **not implemented**. They remain future work.
+- Buttons, buttonholes, measurements and whole-garment inspection are
+  **not implemented**.
 
 See [limitations](docs/LIMITATIONS.md) before interpreting results.
 
@@ -62,7 +76,7 @@ Fabric test: `fabric-E1-seed0`, scored by `bash scripts/evaluate_all.sh fabric` 
 | mAP50 | 85.54% | 81.17% to 91.75% |
 | mAP50-95 | 47.05% | 44.20% to 52.28% |
 
-At the validation-selected confidence of 25%: precision 75.14%, recall 82.10%, F1 78.47%. 133 matches, 44 false positives and 29 misses. ONNX Runtime CPU (1 thread, forward only): median 381.1 ms, p95 400.0 ms.
+At the validation-selected confidence of 25%: precision 75.14%, recall 82.10%, F1 78.47%. 133 matches, 44 false positives and 29 misses. Original test ONNX Runtime CPU (1 thread, forward only, first call included): median 381.1 ms, p95 400.0 ms.
 
 StitchingNet: `stitch-b0-seed0` scored by `bash scripts/evaluate_all.sh stitch` at `a71391a26574c539c5b10fda81700accb3b978cf`. Training took 36.9 min. Best validation macro-F1 42.50% at epoch 23.
 
@@ -75,20 +89,86 @@ Majority baseline accuracy: 16.74%. Defect-vs-normal AUROC: 0.5768; multiclass E
 <!-- generated:end -->
 
 These are within-collection scores, not a guarantee on unseen factories.
+The [independent replay](docs/EVALUATION_REPORT.md) reproduced the frozen
+scores with COCOeval and direct confusion counts. Test access was repeated
+for reporting, not selection. The detector decisions have a separate
+pre-test commit. The stitch decision and report first appeared together;
+one crop also failed the earlier strict numerical parity diagnostic. No
+sampled class, uncertainty or binary decision changed. See
+[limitations](docs/LIMITATIONS.md) and [review findings](docs/FLAW_LOG.md).
 See [experiment log](docs/EXPERIMENT_LOG.md), [protocol](docs/FABRIC_PROTOCOL.md),
 [test report](docs/results/fabric_test_report.json), [confidence intervals](docs/results/fabric_per_class_ap.png)
 and [failure examples](docs/results/fabric_failure_cases.png).
 
+## Research paper
+
+Read the [IEEEtran paper](paper/main.pdf), [claim map](paper/CLAIMS_EVIDENCE.md),
+[reference checks](paper/REFERENCE_CHECK.md) and [QA report](paper/QA_REPORT.md).
+The [source ZIP](paper/texscan-arxiv.zip) was recompiled locally. It is not
+a submission. Author, affiliation, course and venue remain placeholders.
+The `results-freeze` tag identifies the evidence; use `final-review` for
+the manuscript and build tools.
+
+On the prepared Windows machine, from the repository root:
+
+```powershell
+& '.\.venv\Scripts\python.exe' -B '.\paper\build.py' --offline
+```
+
+`make paper` also rebuilds the figures, tables, PDF and archive. A fresh
+checkout needs the [paper dependencies and local TeX setup](paper/README.md)
+and complete Git history. The paper build does not require weights or data.
+
 ## Reproduction
 
-Use Git Bash on Windows with Python 3.12, Node from `.nvmrc` and the
-project-local tools. Review [hardware](docs/hardware.json) and
-[data acquisition](docs/DATASETS.md) first. The dataset archives, raw
-checkpoints and exported graph binaries are deliberately outside Git.
-An existing evidence checkout does not contain the trained weights.
-For an independent training run use a separate checkout with fresh run and
-result directories. Preserve the reference reports; freeze guards refuse to
-overwrite a previous model choice or score.
+**Fresh source checkout.** Use a full Git clone (`final-review`), Python
+3.12 and Node from `.nvmrc`. Start in the quoted project root. The first
+command verifies tracked artifacts using only the standard library. The
+runtime setup installs local dependencies; it does not download trained
+graphs. Obtain the exact exports from the project owner and put them at
+`deploy/models/fabric.onnx` and `deploy/models/stitch.onnx`. If unavailable,
+review the reports and screenshots; there is no simulated prediction mode.
+
+```powershell
+py -3.12 -B -m scripts.verify_results --committed
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\setup_windows.ps1' -Browser
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\scripts\run_local.ps1' -Check
+```
+
+The [clean-clone check](docs/DEPLOYMENT_EVIDENCE.md) also exercised
+cache-only installation using `py -3.12 -m venv '.\.venv'`,
+`uv pip install --offline --python '.\.venv\Scripts\python.exe' -r 'requirements.txt'`
+and `npm.cmd --prefix 'frontend' ci --offline --no-audit --no-fund`.
+Review [blockers](docs/BLOCKERS.md), [hardware](docs/hardware.json) and
+[data acquisition](docs/DATASETS.md) first. Datasets, checkpoints, training
+and validation caches, and graph binaries are deliberately outside Git.
+
+**Review in the prepared ML environment.** For a new full environment,
+`scripts\setup_windows.ps1 -ML -Browser` also installs development packages;
+add `-Cuda` only for an approved CUDA installation. The complete tests
+require the original local artifacts. No check below starts training.
+
+```powershell
+. '.\scripts\env.ps1'
+& '.\.venv\Scripts\python.exe' -B -m scripts.check_numbers
+& '.\.venv\Scripts\python.exe' -B -m scripts.verify_inputs
+& '.\.venv\Scripts\python.exe' -B -m pytest -q 'backend/tests'
+& '.\.venv\Scripts\python.exe' -B -m scripts.check_release
+```
+
+**Optional independent experiment, not demo setup.** The sequence below
+requires separate approval, a new experiment checkout with empty run and
+result directories, and a fresh holdout for any new modeling claim.
+Do not run it in the evidence checkout. Preserve the reference reports;
+do not retune against the published test set. In PowerShell, dot-source
+`scripts\env.ps1`, use the Python commands below, replace `make setup`
+with the ML setup above and use the data acquisition commands in
+[DATASETS.md](docs/DATASETS.md). Windows defaults to zero loader workers;
+the archived runs' actual worker counts are in their run configs.
+`python -m scripts.release_tasks train-candidates --confirmed-training`,
+`python -m scripts.release_tasks evaluate fabric` (or `stitch`) and
+`python -m scripts.release_tasks stage` replace the corresponding Bash
+steps. In Git Bash:
 
 ```bash
 source scripts/env.sh
@@ -99,10 +179,15 @@ bash scripts/train_all.sh
 python -m ml.training.train_fabric --freeze
 python -m ml.training.compare_fabric
 python -m ml.training.validate_fabric
+git add docs/EXPERIMENT_LOG.md docs/results
+git commit -m "Record detector validation decision before test"
 bash scripts/evaluate_all.sh fabric
 bash scripts/export_models.sh fabric
 python -m ml.training.resolution_probe
 python -m ml.training.train_stitch --batch 24 --workers 1
+python -m ml.evaluation.evaluate_stitch --freeze-only
+git add docs/EXPERIMENT_LOG.md docs/results
+git commit -m "Record stitch validation decision before test"
 bash scripts/evaluate_all.sh stitch
 bash scripts/export_models.sh stitch
 python -m scripts.landing
@@ -115,7 +200,7 @@ Local fabric inference with a staged export:
 
 ```bash
 source scripts/env.sh
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 In another Git Bash terminal:

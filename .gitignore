@@ -11,8 +11,9 @@ ml/checkpoints/
 runs/
 *.pt
 *.pth
-deploy/models/*.onnx
+*.onnx
 *.zip
+!paper/texscan-arxiv.zip
 .env*
 !.env.example
 .modal*
@@ -26,3 +27,7 @@ __pycache__/
 test-results/
 playwright-report/
 *.log
+paper/*.aux
+paper/*.out
+paper/*.blg
+paper/*.synctex.gz

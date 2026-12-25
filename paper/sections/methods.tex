@@ -1,0 +1,71 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Fabric detector}
+We fine-tuned Ultralytics YOLO26 models~\cite{ultralytics_yolo26}
+from COCO weights~\cite{lin2014coco}. The selected YOLO26s accepts
+a square input of side \NumFabSide{} pixels. The fixed-shape ONNX
+export emits up to \NumMaxDet{} rows per photograph, each containing
+box corners, confidence and a class index. This export uses the
+end-to-end head. We apply no additional non-maximum suppression.
+The trainer used mixed precision and deterministic settings. Its
+automatic optimizer selection resolved to AdamW. The initial rate in
+Table~\ref{tab:hyper} is the resolved rate, not the generic default
+in the argument file.
+
+\paragraph{Orientation constraint}
+Horizontal LineMark and Vertical LineMark are separate labels. A quarter
+turn of the image and box without remapping the class would present a
+horizontal mark as a vertical one, or vice versa. Reflections about
+the image axes preserve this distinction. We used those reflections,
+translation, scale, mosaic and mild hue, saturation and value jitter.
+Rotation, shear, perspective and copy--paste were off; there were no
+transposes or quarter turns. This is a label-preservation argument.
+We did not perform an augmentation ablation.
+
+\subsection{Stitch classifier}
+We initialized EfficientNet-B0~\cite{tan2019efficientnet} with ImageNet
+weights and replaced its classification layer. First we updated only
+the head parameters, then fine-tuned the full network with a lower
+initial learning rate and cosine decay. Both phases used
+AdamW~\cite{adamw}. For $N$ training crops across $K$ classes, class
+$c$ with count $n_c$ receives weight $N/(K n_c)$ in the smoothed
+cross-entropy loss. These weights use no validation or test counts.
+We applied horizontal and vertical flips and varied brightness and
+contrast. Validation macro \Fscore{} determined the saved epoch.
+
+\subsection{Inference pipeline}
+Both routes apply EXIF orientation and convert to RGB. For detection
+we preserve aspect ratio and pad to a square. Given a horizontal box
+coordinate $x$ on that square, integer left padding $p$ and rounded
+resized width $w$, the normalized coordinate is $(x-p)/w$ before
+clipping. The same calculation uses the actual resized height on the
+vertical axis. This avoids treating a rounded resize as an exact
+scalar transform. The API returns normalized and original oriented
+pixel coordinates.
+
+The user supplies the stitch crop. We resize it bilinearly to the
+training dimensions, apply the stored per-channel normalization and
+convert logits to softmax scores. The top label is the highest scoring
+class. Following the maximum-softmax baseline of Hendrycks and
+Gimpel~\cite{hendrycks2016baseline}, we flag low maxima for review.
+Separate from the top label, we combine the scores of all classes
+other than Normal as a binary defect score. A crop can receive a
+large combined score even when no single class has a large score.
+
+\subsection{System}
+At startup FastAPI checks graph digests, label order and thresholds
+against the release metadata and initializes both CPU sessions.
+Requests pass through a gate of capacity \NumGate{}. The service caps
+uploads at \NumUpload{}~MiB during streaming, checks the content and
+decodes the image in memory. An explicit origin list governs browser
+cross-origin requests; it is not authentication. The runtime
+inference path needs neither PyTorch nor the training framework.
+
+The React client uses a lower transport floor of \NumFabFloor{} for
+detector proposals so users can change the display cutoff without
+another request. The slider and class switches filter the overlay,
+not the stored report. Inspection history contains the response and
+a thumbnail in browser IndexedDB. The dashboard summarizes those
+records, not a factory defect rate. The Model Information view uses
+the release reports, not the visitor's inspection history.

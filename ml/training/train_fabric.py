@@ -77,7 +77,7 @@ def curves(df, output):
 def archive(directory, run, seconds):
     name = directory.name
     dest = RESULTS / name
-    dest.mkdir(exist_ok=True)
+    dest.mkdir(exist_ok=False)
     for file in ("args.yaml", "results.csv"):
         shutil.copyfile(directory / file, dest / file)
     df = pd.read_csv(dest / "results.csv", skipinitialspace=True)
@@ -106,9 +106,13 @@ def archive(directory, run, seconds):
 
 
 def train(args):
-    audit = read(RESULTS / "fabric_audit.json")
-    assert audit["source"] == read(FABRIC / ".source.json")
-    assert not (audit["cross_split_groups"] or audit["cross_split_sha256"])
+    if not __debug__:
+        raise RuntimeError("Training requires assertions enabled")
+    if any(
+        c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+        for c in args.suffix
+    ):
+        raise ValueError("Use a simple run suffix")
     variant, size = EXPERIMENTS[args.experiment]
     name = (
         f"fabric-{args.experiment}-seed{args.seed}"
@@ -116,8 +120,11 @@ def train(args):
         + args.suffix
     )
     directory = RUNS / name
-    if directory.exists():
+    if directory.exists() or (RESULTS / name).exists():
         raise FileExistsError(f"{name} exists; use a new --suffix")
+    audit = read(RESULTS / "fabric_audit.json")
+    assert audit["source"] == read(FABRIC / ".source.json")
+    assert not (audit["cross_split_groups"] or audit["cross_split_sha256"])
     cuda = torch.cuda.is_available()
     epochs = 1 if args.benchmark else args.epochs
     pretrained = weights(variant)
@@ -238,7 +245,9 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epochs", type=int, default=150)
     parser.add_argument("--batch", type=int, default=4)
-    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument(
+        "--workers", type=int, default=0 if sys.platform == "win32" else 2
+    )
     parser.add_argument("--benchmark", action="store_true")
     parser.add_argument("--suffix", default="")
     parser.add_argument("--freeze", action="store_true")
